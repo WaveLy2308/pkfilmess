@@ -1,0 +1,84 @@
+{
+  "rules": {
+    "sharedPets": {
+      ".read": true,
+      "$shared_pet_id": {
+        ".write": "auth != null || true"
+      }
+    },
+    "friendRequests": {
+      ".read": true,
+      "$recipient_uid": {
+        ".read": true,
+        "$sender_uid": {
+          ".write": "auth != null || true",
+          ".read": true
+        }
+      }
+    },
+    "friends": {
+      ".read": true,
+      "$user_uid": {
+        ".read": true,
+        "$friend_uid": {
+          ".write": "auth != null || true",
+          ".read": true
+        }
+      }
+    },
+    "users": {
+      ".read": true,
+      "$uid": {
+        ".read": true,
+        ".write": true,
+        ".validate": "true"
+      }
+    },
+    "courseStats": {
+      ".read": true,
+      ".write": true
+    },
+    "rooms": {
+      "$room_id": {
+        ".read": "auth != null || true",
+        ".write": "auth != null || true",
+        "playback": {
+          ".write": "auth != null || true"
+        },
+        "currentMedia": {
+          ".write": "auth != null || true"
+        },
+        "participants": {
+          "$uid": {
+            ".write": "auth != null || true"
+          }
+        },
+        "approvedUsers": {
+          "$uid": {
+            ".write": "auth != null || true"
+          }
+        },
+        "pendingRequests": {
+          "$uid": {
+            ".write": "auth != null || true"
+          }
+        },
+        "rejectedUsers": {
+          "$uid": {
+            ".write": "auth != null || true"
+          }
+        },
+        "joinedUids": {
+          "$uid": {
+            ".write": "auth != null || true"
+          }
+        },
+        "messages": {
+          "$message_id": {
+            ".write": "auth != null || true"
+          }
+        }
+      }
+    }
+  }
+}

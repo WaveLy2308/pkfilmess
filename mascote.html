@@ -1,0 +1,1614 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PK FILMES - Faísca</title>
+    
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;600;700;800;900&display=swap" rel="stylesheet">
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- LOTTIE WEB COMPONENT -->
+    <script src="https://unpkg.com/@lottiefiles/dotlottie-wc@0.9.14/dist/dotlottie-wc.js" type="module"></script>
+    
+    <style>
+        :root {
+            --bg-color: #050505;
+            --sidebar-bg: #0a0a0a;
+            --text-color: #ffffff;
+            --accent-color: #6A5ACD;
+            --gray-text: #b3b3b3;
+            --sidebar-width: 70px;
+            --sidebar-expanded-width: 240px;
+            --transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            min-height: 100vh;
+            display: flex;
+            overflow-x: hidden;
+        }
+
+        /* SIDEBAR */
+        .sidebar {
+            width: var(--sidebar-width);
+            height: 100vh;
+            max-height: 100vh;
+            background-color: var(--sidebar-bg);
+            position: fixed;
+            left: 0;
+            top: 0;
+            display: flex;
+            flex-direction: column;
+            align-items: flex-start;
+            padding: 20px 0;
+            z-index: 1000;
+            border-right: 1px solid rgba(255, 255, 255, 0.05);
+            transition: var(--transition);
+            overflow-y: auto;
+            overflow-x: hidden;
+            overscroll-behavior: contain;
+            -webkit-overflow-scrolling: touch;
+        }
+        .sidebar::-webkit-scrollbar, .nav-icons::-webkit-scrollbar { width: 4px; }
+        .sidebar::-webkit-scrollbar-thumb, .nav-icons::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.2); border-radius: 4px; }
+
+        .sidebar:hover, .sidebar.mobile-active { width: var(--sidebar-expanded-width); }
+        .sidebar:hover ~ .page-overlay { opacity: 1; pointer-events: auto; }
+
+        .sidebar-header { width: 100%; padding: 0 17px; margin-bottom: 30px; display: flex; align-items: center; justify-content: space-between; flex-shrink: 0; }
+        .sidebar-logo { width: 35px; height: 35px; background: white; border-radius: 10px; display: flex; justify-content: center; align-items: center; color: black; font-weight: 800; font-size: 18px; text-decoration: none; flex-shrink: 0; }
+        .logo-text { margin-left: 15px; font-weight: 800; font-size: 18px; white-space: nowrap; opacity: 0; transition: var(--transition); color: white; }
+        .sidebar:hover .logo-text, .sidebar.mobile-active .logo-text { opacity: 1; }
+
+        .nav-icons { display: flex; flex-direction: column; gap: 12px; flex-grow: 1; width: 100%; overflow-y: auto; overflow-x: hidden; min-height: 0; overscroll-behavior: contain; }
+        .nav-item { color: var(--gray-text); text-decoration: none; display: flex; align-items: center; width: 100%; height: 50px; padding: 0 22px; transition: var(--transition); white-space: nowrap; border-left: 3px solid transparent; flex-shrink: 0; }
+        .nav-item i { font-size: 18px; width: 25px; text-align: center; flex-shrink: 0; }
+        .nav-item span { margin-left: 20px; font-size: 15px; font-weight: 500; opacity: 0; transition: var(--transition); }
+        .sidebar:hover .nav-item span, .sidebar.mobile-active .nav-item span { opacity: 1; }
+        .nav-item:hover, .nav-item.active { color: white; background: rgba(255, 255, 255, 0.05); }
+        .nav-item.active { color: var(--accent-color); border-left-color: var(--accent-color); }
+
+        /* Floating Sidebar Scroll Down Button */
+        .sidebar-scroll-down {
+            position: fixed;
+            bottom: 16px;
+            left: 120px;
+            transform: translateX(-50%);
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            background: rgba(18, 18, 26, 0.95);
+            border: 1px solid rgba(236, 72, 153, 0.5);
+            color: #ec4899;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 11px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.7);
+            z-index: 1005;
+            cursor: pointer;
+            transition: opacity 0.25s ease, transform 0.25s ease;
+            animation: sidebarBounce 2s infinite;
+        }
+        .sidebar-scroll-down.hidden {
+            opacity: 0 !important;
+            pointer-events: none !important;
+            transform: translateX(-50%) translateY(10px) !important;
+        }
+        @keyframes sidebarBounce {
+            0%, 100% { transform: translateX(-50%) translateY(0); }
+            50% { transform: translateX(-50%) translateY(4px); }
+        }
+
+        .main-content {
+            margin-left: var(--sidebar-width);
+            flex-grow: 1;
+            padding: 24px 32px;
+            width: calc(100% - var(--sidebar-width));
+            transition: var(--transition);
+        }
+
+        @media (max-width: 768px) {
+            .sidebar { width: 0; padding: 0; overflow-y: auto !important; overscroll-behavior: contain !important; }
+            .sidebar.mobile-active { width: var(--sidebar-expanded-width); padding: 20px 0; }
+            .main-content { margin-left: 0; width: 100%; padding: 16px; }
+            body.sidebar-open { overflow: hidden !important; }
+        }
+
+        /* CUSTOM GLASS CARDS */
+        .glass-card {
+            background: rgba(18, 18, 24, 0.75);
+            backdrop-filter: blur(16px);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            border-radius: 24px;
+        }
+
+        /* FLOATING HEARTS ANIMATION */
+        .floating-heart {
+            position: absolute;
+            pointer-events: none;
+            animation: floatUp 1.5s ease-out forwards;
+            color: #ec4899;
+            font-size: 24px;
+            z-index: 50;
+        }
+        @keyframes floatUp {
+            0% { transform: translateY(0) scale(0.8); opacity: 1; }
+            100% { transform: translateY(-100px) scale(1.4); opacity: 0; }
+        }
+
+        /* SHIMMER EFFECT */
+        @keyframes pulseGlow {
+            0%, 100% { box-shadow: 0 0 25px rgba(106, 90, 205, 0.25); }
+            50% { box-shadow: 0 0 45px rgba(236, 72, 153, 0.4); }
+        }
+        .glow-card {
+            animation: pulseGlow 4s infinite ease-in-out;
+        }
+    </style>
+</head>
+<body class="selection:bg-purple-600 selection:text-white bg-zinc-950">
+
+    <!-- SIDEBAR -->
+    <aside class="sidebar" id="sidebar">
+        <div class="sidebar-header">
+            <a href="index.html" class="sidebar-logo">PK</a>
+            <span class="logo-text">PK FILMES</span>
+        </div>
+        <div class="nav-icons">
+            <a href="index.html" class="nav-item"><i class="fas fa-home"></i><span>Início</span></a>
+            <a href="search.html" class="nav-item"><i class="fas fa-search"></i><span>Pesquisar</span></a>
+            <a href="catalogo.html" class="nav-item"><i class="fas fa-th-large"></i><span>Catálogo</span></a>
+            <a href="cartaz.html" class="nav-item"><i class="fas fa-calendar-alt"></i><span>Agenda</span></a>
+            <a href="pkparty.html" class="nav-item"><i class="fas fa-users"></i><span>PK PARTY</span></a>
+            <a href="mascote.html" class="nav-item active"><i class="fas fa-paw"></i><span>Mascote</span></a>
+            <a href="perfil.html" class="nav-item"><i class="fas fa-user"></i><span>Meu Perfil</span></a>
+        </div>
+    </aside>
+
+    <!-- MOBILE OVERLAY -->
+    <div class="page-overlay fixed inset-0 bg-black/60 z-40 opacity-0 pointer-events-none transition duration-300" id="pageOverlay"></div>
+
+    <!-- MAIN CONTENT AREA -->
+    <main class="main-content">
+        <!-- HEADER TOP BAR -->
+        <header class="flex items-center justify-between mb-6 sm:mb-8 pb-3 sm:pb-4 border-b border-white/5">
+            <div class="flex items-center gap-3 sm:gap-4">
+                <button id="mobileSidebarToggle" class="md:hidden p-1.5 text-lg text-gray-300 hover:text-white focus:outline-none">
+                    <i class="fas fa-bars"></i>
+                </button>
+                <div>
+                    <div class="flex items-center gap-2">
+                        <h1 class="text-lg sm:text-2xl md:text-3xl font-black text-white tracking-tight flex items-center gap-1.5 sm:gap-2">
+                            🐾 <span class="text-transparent bg-clip-text bg-gradient-to-r from-purple-400 via-pink-400 to-amber-300" id="headerPetNameTitle">Faísca</span>
+                        </h1>
+                        <span id="headerVipBadge" class="px-2 sm:px-2.5 py-0.5 bg-amber-400/15 text-amber-400 text-[9px] sm:text-[10px] font-black rounded-full border border-amber-400/30 uppercase tracking-wider items-center gap-1 hidden">
+                            <i class="fas fa-crown"></i> VIP
+                        </span>
+                    </div>
+                    <p class="text-[11px] sm:text-xs md:text-sm text-gray-400 font-medium">Crie, alimente, evolua assistindo filmes e compartilhe seu mascote!</p>
+                </div>
+            </div>
+
+            <!-- USER AVATAR TOP RIGHT -->
+            <a href="perfil.html" class="flex items-center gap-2 sm:gap-3 glass-card px-2.5 sm:px-4 py-1.5 sm:py-2 hover:border-purple-500/50 transition">
+                <img id="headerUserAvatar" src="https://urobotsy.com/storage/avatars/viloes-disney/c62fcfe1-a45b-48b5-9e1f-7e8ac6252c4f.png" class="w-7 h-7 sm:w-9 sm:h-9 rounded-full object-cover border border-white/10">
+                <div class="hidden sm:block text-left">
+                    <div id="headerUserName" class="text-xs font-bold text-white">Carregando...</div>
+                    <div id="headerUserStatus" class="text-[10px] text-gray-400 font-semibold">Membro</div>
+                </div>
+            </a>
+        </header>
+
+        <!-- LOADING SHIMMER -->
+        <div id="loadingState" class="flex flex-col items-center justify-center py-20 text-center">
+            <div class="w-12 h-12 border-4 border-purple-500/30 border-t-purple-500 rounded-full animate-spin mb-4"></div>
+            <p class="text-sm font-semibold text-gray-400">Carregando dados do mascote...</p>
+        </div>
+
+        <!-- VIEW 1: NON-VIP LOCKED SCREEN -->
+        <div id="nonVipScreen" class="hidden max-w-4xl mx-auto">
+            <div class="glass-card glow-card p-6 sm:p-8 md:p-12 text-center relative overflow-hidden">
+                <div class="absolute -top-24 -left-24 w-60 h-60 bg-amber-500/10 rounded-full blur-3xl pointer-events-none"></div>
+                <div class="absolute -bottom-24 -right-24 w-60 h-60 bg-purple-500/10 rounded-full blur-3xl pointer-events-none"></div>
+
+                <div class="inline-flex items-center gap-2 px-3.5 py-1 bg-amber-400/15 border border-amber-400/30 text-amber-300 rounded-full text-[10px] sm:text-xs font-extrabold uppercase tracking-wider mb-5 animate-pulse">
+                    <i class="fas fa-crown"></i> RECURSO VIP EXCLUSIVO
+                </div>
+
+                <div class="w-36 h-36 sm:w-48 sm:h-48 mx-auto mb-5 relative flex items-center justify-center">
+                    <iframe src="https://lottie.host/embed/8e29e8f5-04e0-435a-ad98-c656ff9c4942/mpOAR9Ur8d.json" style="width: 180px; height: 180px; border: none; background: transparent; pointer-events: none;"></iframe>
+                </div>
+
+                <h2 class="text-xl sm:text-2xl md:text-4xl font-black text-white mb-2 sm:mb-3 tracking-tight">
+                    Adote Seu Mascote <span class="text-transparent bg-clip-text bg-gradient-to-r from-amber-300 via-amber-400 to-yellow-500">Faísca</span>!
+                </h2>
+                
+                <p class="text-xs sm:text-sm md:text-base text-gray-300 max-w-2xl mx-auto mb-6 sm:mb-8 font-medium leading-relaxed">
+                    O mascote virtual é um benefício especial para os membros <strong>VIP do PK FILMES</strong>.
+                    Com a assinatura VIP, você poderá nomear seu mascote, acumular XP a cada minuto que assiste a filmes e criar um <strong>vínculo compartilhado (como um filho)</strong> com seus amigos!
+                </p>
+
+                <!-- BENEFIT GRID -->
+                <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-3 sm:gap-4 mb-8 sm:mb-10 text-left">
+                    <div class="p-3.5 sm:p-4 rounded-2xl bg-white/5 border border-white/5">
+                        <div class="text-amber-400 text-lg sm:text-xl mb-1.5"><i class="fas fa-pen-fancy"></i></div>
+                        <h4 class="text-[11px] sm:text-xs font-bold text-white uppercase tracking-wider mb-1">Nome Único</h4>
+                        <p class="text-[10px] sm:text-[11px] text-gray-400">Personalize o nome original Faísca do seu jeito.</p>
+                    </div>
+                    <div class="p-3.5 sm:p-4 rounded-2xl bg-white/5 border border-white/5">
+                        <div class="text-purple-400 text-lg sm:text-xl mb-1.5"><i class="fas fa-play-circle"></i></div>
+                        <h4 class="text-[11px] sm:text-xs font-bold text-white uppercase tracking-wider mb-1">+10 XP por Minuto</h4>
+                        <p class="text-[10px] sm:text-[11px] text-gray-400">Maratone filmes para fazer seu pet evoluir.</p>
+                    </div>
+                    <div class="p-3.5 sm:p-4 rounded-2xl bg-white/5 border border-white/5">
+                        <div class="text-pink-400 text-lg sm:text-xl mb-1.5"><i class="fas fa-egg"></i></div>
+                        <h4 class="text-[11px] sm:text-xs font-bold text-white uppercase tracking-wider mb-1">4 Fases de Evolução</h4>
+                        <p class="text-[10px] sm:text-[11px] text-gray-400">De Ovo até a Formidável Forma Suprema.</p>
+                    </div>
+                    <div class="p-3.5 sm:p-4 rounded-2xl bg-white/5 border border-white/5">
+                        <div class="text-blue-400 text-lg sm:text-xl mb-1.5"><i class="fas fa-users"></i></div>
+                        <h4 class="text-[11px] sm:text-xs font-bold text-white uppercase tracking-wider mb-1">Vínculo de Co-Criação</h4>
+                        <p class="text-[10px] sm:text-[11px] text-gray-400">Crie o mesmo pet junto com outro usuário!</p>
+                    </div>
+                </div>
+
+                <a href="https://wa.me/5511968129944?text=Ol%C3%A1!%20Quero%20assinar%20o%20VIP%20e%20ajudar%20no%20PK%20PARTY%20e%20Mascote!" target="_blank" class="inline-flex items-center justify-center gap-2.5 px-6 sm:px-8 py-3.5 sm:py-4 bg-gradient-to-r from-amber-400 via-yellow-400 to-amber-500 hover:from-amber-500 hover:to-amber-600 text-zinc-950 font-black text-xs sm:text-sm rounded-2xl shadow-xl hover:scale-105 active:scale-95 transition-all uppercase tracking-wider">
+                    <i class="fab fa-whatsapp text-base sm:text-lg"></i> Quero Virar VIP no WhatsApp
+                </a>
+            </div>
+        </div>
+
+        <!-- VIEW 2: VIP PET DASHBOARD -->
+        <div id="vipDashboard" class="hidden space-y-6 sm:space-y-8 max-w-6xl mx-auto">
+            
+            <!-- MAIN PET HERO CARD -->
+            <div class="glass-card glow-card p-4 sm:p-6 md:p-8 relative overflow-hidden" id="petDisplayCard">
+                <div class="flex flex-col md:flex-row items-center gap-6 sm:gap-8">
+                    
+                    <!-- LEFT: LOTTIE PET DISPLAY -->
+                    <div class="relative w-48 h-48 sm:w-64 sm:h-64 md:w-72 md:h-72 flex-shrink-0 flex items-center justify-center bg-black/40 rounded-3xl border border-white/10 shadow-2xl overflow-hidden group mx-auto md:mx-0">
+                        <div class="absolute inset-0 bg-gradient-to-t from-purple-900/30 via-transparent to-pink-900/20 pointer-events-none"></div>
+                        <div class="absolute w-32 h-32 sm:w-40 sm:h-40 bg-purple-500/20 rounded-full blur-2xl pointer-events-none group-hover:bg-purple-500/30 transition"></div>
+                        
+                        <!-- LOTTIE ANIMATION CONTAINER -->
+                        <div id="lottieContainer" class="relative z-10 w-44 h-44 sm:w-60 sm:h-60 flex items-center justify-center">
+                            <!-- Dynamic Lottie inserted here -->
+                        </div>
+
+                        <!-- FLOATING HEARTS EFFECT CONTAINER -->
+                        <div id="heartsContainer" class="absolute inset-0 pointer-events-none z-20"></div>
+                    </div>
+
+                    <!-- RIGHT: PET INFO, STATS & INTERACTIONS -->
+                    <div class="flex-grow w-full space-y-4 sm:space-y-6">
+                        
+                        <!-- PET HEADER & NAME -->
+                        <div class="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 sm:gap-4">
+                            <div>
+                                <div class="flex items-center gap-2 sm:gap-3">
+                                    <h2 class="text-xl sm:text-2xl md:text-3xl font-black text-white tracking-tight" id="petDisplayName">Faísca</h2>
+                                    <button id="editPetNameBtn" class="p-1 text-gray-400 hover:text-amber-400 transition" title="Renomear Mascote">
+                                        <i class="fas fa-edit text-xs sm:text-sm"></i>
+                                    </button>
+                                </div>
+                                <div class="flex flex-wrap items-center gap-1.5 sm:gap-2 mt-1">
+                                    <span id="petLevelBadge" class="px-2.5 py-0.5 bg-purple-500/20 text-purple-300 font-extrabold text-[10px] sm:text-xs rounded-full border border-purple-500/30">
+                                        Nível 0 • Ovo
+                                    </span>
+                                    <span id="petBondTypeBadge" class="px-2.5 py-0.5 bg-blue-500/20 text-blue-300 font-extrabold text-[10px] sm:text-xs rounded-full border border-blue-500/30">
+                                        👤 Mascote Individual
+                                    </span>
+                                </div>
+                            </div>
+
+                            <!-- QUICK INTERACTION BUTTONS (RESPONSIVE GRID WITH COOLDOWN) -->
+                            <div class="grid grid-cols-3 gap-1.5 sm:flex sm:items-center sm:gap-2 w-full sm:w-auto">
+                                <button id="feedPetBtn" class="px-2 sm:px-4 py-2 sm:py-2.5 bg-gradient-to-r from-emerald-500 to-teal-600 hover:from-emerald-600 hover:to-teal-700 active:scale-95 text-white font-extrabold text-[10px] sm:text-xs rounded-xl shadow-lg transition flex flex-col sm:flex-row items-center justify-center gap-1 sm:gap-2 disabled:opacity-50 disabled:pointer-events-none disabled:transform-none select-none">
+                                    <i class="fas fa-apple-alt text-xs sm:text-sm"></i> <span>Alimentar</span>
+                                </button>
+                                <button id="carinhoPetBtn" class="px-2 sm:px-4 py-2 sm:py-2.5 bg-gradient-to-r from-pink-500 to-rose-600 hover:from-pink-600 hover:to-rose-700 active:scale-95 text-white font-extrabold text-[10px] sm:text-xs rounded-xl shadow-lg transition flex flex-col sm:flex-row items-center justify-center gap-1 sm:gap-2 disabled:opacity-50 disabled:pointer-events-none disabled:transform-none select-none">
+                                    <i class="fas fa-heart text-xs sm:text-sm"></i> <span>Carinho</span>
+                                </button>
+                                <button id="playPetBtn" class="px-2 sm:px-4 py-2 sm:py-2.5 bg-gradient-to-r from-amber-500 to-orange-600 hover:from-amber-600 hover:to-orange-700 active:scale-95 text-white font-extrabold text-[10px] sm:text-xs rounded-xl shadow-lg transition flex flex-col sm:flex-row items-center justify-center gap-1 sm:gap-2 disabled:opacity-50 disabled:pointer-events-none disabled:transform-none select-none">
+                                    <i class="fas fa-gamepad text-xs sm:text-sm"></i> <span>Brincar</span>
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- DESCRIPTION -->
+                        <p class="text-[11px] sm:text-xs text-gray-300 font-medium leading-relaxed bg-white/5 p-2.5 sm:p-3 rounded-2xl border border-white/5" id="petLevelDescription">
+                            Seu mascote ainda é um ovo prestes a chocar! Assista a vídeos no PK FILMES para ajudá-lo a nascer.
+                        </p>
+
+                        <!-- STATS BARS -->
+                        <div class="space-y-3 sm:space-y-4">
+                            <!-- XP BAR -->
+                            <div>
+                                <div class="flex justify-between items-center text-[11px] sm:text-xs font-bold mb-1">
+                                    <span class="text-gray-300 flex items-center gap-1.5"><i class="fas fa-star text-amber-400"></i> Experiência (XP)</span>
+                                    <span class="text-amber-400 font-black" id="petXpText">0 / 50 XP</span>
+                                </div>
+                                <div class="w-full bg-zinc-900 rounded-full h-2.5 sm:h-3 border border-white/10 overflow-hidden">
+                                    <div id="petXpBar" class="bg-gradient-to-r from-amber-400 to-yellow-500 h-full rounded-full transition-all duration-300" style="width: 0%"></div>
+                                </div>
+                                <p class="text-[9px] sm:text-[10px] text-gray-400 mt-1"><i class="fas fa-info-circle"></i> Assista a filmes e séries no site para ganhar +10 XP a cada 1 minuto assistido!</p>
+                            </div>
+
+                            <!-- METRICS GRID -->
+                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 sm:gap-4">
+                                <!-- FELICIDADE -->
+                                <div>
+                                    <div class="flex justify-between items-center text-[11px] sm:text-xs font-bold mb-1">
+                                        <span class="text-gray-300 flex items-center gap-1.5"><i class="fas fa-smile text-pink-400"></i> Felicidade</span>
+                                        <span class="text-pink-400 font-black" id="petHappinessText">80%</span>
+                                    </div>
+                                    <div class="w-full bg-zinc-900 rounded-full h-2 sm:h-2.5 border border-white/10 overflow-hidden">
+                                        <div id="petHappinessBar" class="bg-gradient-to-r from-pink-500 to-rose-400 h-full rounded-full transition-all duration-300" style="width: 80%"></div>
+                                    </div>
+                                </div>
+
+                                <!-- ENERGIA -->
+                                <div>
+                                    <div class="flex justify-between items-center text-[11px] sm:text-xs font-bold mb-1">
+                                        <span class="text-gray-300 flex items-center gap-1.5"><i class="fas fa-bolt text-teal-400"></i> Energia</span>
+                                        <span class="text-teal-400 font-black" id="petEnergyText">80%</span>
+                                    </div>
+                                    <div class="w-full bg-zinc-900 rounded-full h-2 sm:h-2.5 border border-white/10 overflow-hidden">
+                                        <div id="petEnergyBar" class="bg-gradient-to-r from-teal-400 to-emerald-500 h-full rounded-full transition-all duration-300" style="width: 80%"></div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                    </div>
+                </div>
+            </div>
+
+            <!-- SECTION 2: VÍNCULOS & CO-CRIAÇÃO (COMPARTILHADO / FILHO) -->
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-4 sm:gap-8">
+                
+                <!-- CO-PARENTING CARD -->
+                <div class="glass-card p-4 sm:p-6 space-y-4">
+                    <div class="flex items-center justify-between border-b border-white/5 pb-3">
+                        <h3 class="text-base sm:text-lg font-black text-white flex items-center gap-2">
+                            <i class="fas fa-hands-holding-circle text-purple-400"></i> Vínculo de Co-Criação (Filho)
+                        </h3>
+                        <span class="text-[9px] sm:text-[10px] text-gray-400 font-bold bg-white/5 px-2 py-0.5 rounded-full">Mesmo Pet Compartilhado</span>
+                    </div>
+
+                    <!-- IF LINKED WITH CO-PARENT -->
+                    <div id="linkedCoparentSection" class="hidden p-3.5 sm:p-4 rounded-2xl bg-purple-500/10 border border-purple-500/30 space-y-3 sm:space-y-4">
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                            <!-- REAL OWNER / PRIMARY OWNER -->
+                            <div class="flex items-center gap-3 p-2.5 rounded-xl bg-black/30 border border-white/5">
+                                <img id="ownerAvatar" src="" class="w-10 h-10 sm:w-12 sm:h-12 rounded-full object-cover border-2 border-amber-400">
+                                <div class="min-w-0">
+                                    <div class="text-[9px] sm:text-[10px] font-bold text-amber-300 uppercase tracking-wider">Dono Real / Principal</div>
+                                    <div id="ownerName" class="text-xs sm:text-sm font-black text-white truncate">---</div>
+                                    <div id="ownerEmail" class="text-[10px] text-gray-400 truncate">---</div>
+                                </div>
+                            </div>
+
+                            <!-- CO-PARENT / LINKED USER -->
+                            <div class="flex items-center gap-3 p-2.5 rounded-xl bg-black/30 border border-white/5">
+                                <img id="coparentAvatar" src="" class="w-10 h-10 sm:w-12 sm:h-12 rounded-full object-cover border-2 border-purple-400">
+                                <div class="min-w-0">
+                                    <div class="text-[9px] sm:text-[10px] font-bold text-purple-300 uppercase tracking-wider">Vinculado (Co-Criador)</div>
+                                    <div id="coparentName" class="text-xs sm:text-sm font-black text-white truncate">---</div>
+                                    <div id="coparentEmail" class="text-[10px] text-gray-400 truncate">---</div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <p class="text-[11px] sm:text-xs text-gray-300 font-medium leading-relaxed">
+                            Vocês dois estão criando o mesmo mascote juntos! Ambos compartilham o mesmo nome, nível e progresso de XP.
+                        </p>
+
+                        <button id="disownPetBtn" class="w-full py-2 sm:py-2.5 bg-red-600/20 hover:bg-red-600/40 text-red-300 font-extrabold text-[11px] sm:text-xs rounded-xl border border-red-500/30 transition flex items-center justify-center gap-2">
+                            <i class="fas fa-heart-crack"></i> Deserdar / Romper Vínculo
+                        </button>
+                    </div>
+
+                    <!-- IF NOT LINKED: USER SEARCH FORM -->
+                    <div id="unlinkedCoparentSection" class="space-y-3 sm:space-y-4">
+                        <p class="text-[11px] sm:text-xs text-gray-300 font-medium">
+                            Pesquise o nome ou e-mail de um amigo no PK FILMES para enviar um convite de vínculo. Se ele aceitar, vocês passarão a ter o <strong>mesmo mascote</strong>!
+                        </p>
+
+                        <div class="flex flex-col sm:flex-row gap-2">
+                            <input type="text" id="searchUserInput" placeholder="Digite o apelido do usuário..." class="flex-grow px-3.5 py-2 sm:py-2.5 bg-zinc-900 border border-white/10 rounded-xl text-xs text-white focus:outline-none focus:border-purple-500">
+                            <button id="searchUserBtn" class="px-4 py-2 sm:py-2.5 bg-purple-600 hover:bg-purple-700 text-white font-extrabold text-xs rounded-xl transition flex items-center justify-center gap-2">
+                                <i class="fas fa-search"></i> Buscar
+                            </button>
+                        </div>
+
+                        <!-- SEARCH RESULTS LIST -->
+                        <div id="searchResultsContainer" class="space-y-2 max-h-48 overflow-y-auto pr-1"></div>
+
+                        <!-- PENDING INCOMING REQUESTS -->
+                        <div id="incomingRequestsSection" class="hidden space-y-3 pt-2 border-t border-white/5">
+                            <h4 class="text-[11px] sm:text-xs font-black text-amber-400 uppercase tracking-wider flex items-center gap-2">
+                                <i class="fas fa-envelope-open-text"></i> Convites de Vínculo Recebidos
+                            </h4>
+                            <div id="incomingRequestsList" class="space-y-2"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- ACTIVITY LOG CARD -->
+                <div class="glass-card p-4 sm:p-6 space-y-3 sm:space-y-4">
+                    <div class="flex items-center justify-between border-b border-white/5 pb-3">
+                        <h3 class="text-base sm:text-lg font-black text-white flex items-center gap-2">
+                            <i class="fas fa-history text-amber-400"></i> Diário do Mascote
+                        </h3>
+                        <span class="text-[9px] sm:text-[10px] text-gray-400 font-bold bg-white/5 px-2 py-0.5 rounded-full">Histórico em Tempo Real</span>
+                    </div>
+
+                    <div id="petActivityLogs" class="space-y-2.5 max-h-72 overflow-y-auto pr-1 text-[11px] sm:text-xs font-medium text-gray-300">
+                        <!-- Logs rendered dynamically -->
+                    </div>
+                </div>
+
+            </div>
+
+        </div>
+    </main>
+
+    <!-- RENAME PET MODAL -->
+    <div id="renameModal" class="fixed inset-0 bg-black/80 z-50 flex items-center justify-center p-4 opacity-0 pointer-events-none transition duration-300">
+        <div class="glass-card max-w-md w-full p-6 space-y-4 transform scale-95 transition duration-300" id="renameModalCard">
+            <div class="flex justify-between items-center border-b border-white/10 pb-3">
+                <h3 class="text-base font-black text-white flex items-center gap-2">
+                    <i class="fas fa-pen-fancy text-amber-400"></i> Renomear Seu Mascote
+                </h3>
+                <button id="closeRenameModalBtn" class="text-gray-400 hover:text-white text-lg"><i class="fas fa-times"></i></button>
+            </div>
+            
+            <p class="text-xs text-gray-300">Escolha um novo nome para o seu mascote. Se você tiver um vínculo, o nome será atualizado para ambos!</p>
+
+            <div>
+                <label for="newPetNameInput" class="text-[10px] font-bold uppercase text-gray-400 tracking-wider block mb-1">Novo Nome do Mascote</label>
+                <input type="text" id="newPetNameInput" maxlength="20" placeholder="Ex: Faísca" class="w-full px-4 py-2.5 bg-zinc-900 border border-white/10 rounded-xl text-xs text-white focus:outline-none focus:border-amber-400">
+            </div>
+
+            <div class="flex justify-end gap-2 pt-2">
+                <button id="cancelRenameBtn" class="px-4 py-2 bg-white/5 hover:bg-white/10 text-gray-300 font-bold text-xs rounded-xl">Cancelar</button>
+                <button id="savePetNameBtn" class="px-5 py-2 bg-gradient-to-r from-amber-400 to-yellow-500 hover:from-amber-500 hover:to-yellow-600 text-zinc-950 font-black text-xs rounded-xl shadow-lg">Salvar Nome</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- TOAST CONTAINER -->
+    <div id="toastContainer" class="fixed bottom-5 right-5 flex flex-col gap-2 z-50 pointer-events-none"></div>
+
+    <!-- FIREBASE & LOGIC MODULE -->
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
+        import { 
+            getAuth, 
+            onAuthStateChanged 
+        } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-auth.js";
+        import { 
+            getDatabase, 
+            ref, 
+            set, 
+            get, 
+            onValue, 
+            update, 
+            push,
+            remove 
+        } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-database.js";
+        import { checkAndApplyPetHealthDecay } from "./mascoteService.js";
+
+        // FIREBASE CONFIG
+        const firebaseConfig = {
+            apiKey: "AIzaSyAt-fB8i-JkzAZYkQMiWEMjAqrX7t-y0E8",
+            authDomain: "pk-party.firebaseapp.com",
+            databaseURL: "https://pk-party-default-rtdb.firebaseio.com",
+            projectId: "pk-party",
+            storageBucket: "pk-party.firebasestorage.app",
+            messagingSenderId: "928876511008",
+            appId: "1:928876511008:web:8cc6d38fb60269f8636145",
+            measurementId: "G-0JCPWCDG37"
+        };
+
+        const app = initializeApp(firebaseConfig);
+        const auth = getAuth(app);
+        const database = getDatabase(app);
+
+        // PET LEVEL CONFIGS
+        const PET_LEVELS = [
+            {
+                level: 0,
+                title: "Nível 0 • Ovo",
+                minXp: 0,
+                maxXp: 50,
+                lottieSrc: "https://lottie.host/8e29e8f5-04e0-435a-ad98-c656ff9c4942/mpOAR9Ur8d.json",
+                embedUrl: "https://lottie.host/embed/8e29e8f5-04e0-435a-ad98-c656ff9c4942/mpOAR9Ur8d.json",
+                description: "Seu mascote ainda é um ovo prestes a chocar! Assista a filmes no PK FILMES para ajudá-lo a nascer."
+            },
+            {
+                level: 1,
+                title: "Nível 1 • Bebê Faísca",
+                minXp: 50,
+                maxXp: 200,
+                lottieSrc: "https://lottie.host/9b368c05-65b4-40c7-9a40-f7c248e8ae0f/UBWCdTTE5T.json",
+                embedUrl: "https://lottie.host/embed/9b368c05-65b4-40c7-9a40-f7c248e8ae0f/UBWCdTTE5T.json",
+                description: "Faísca nasceu! Ele é pequeno, fofo e adora acompanhar suas maratonas de cinema."
+            },
+            {
+                level: 2,
+                title: "Nível 2 • Jovem Faísca",
+                minXp: 200,
+                maxXp: 500,
+                lottieSrc: "https://lottie.host/ec90cd7b-e708-4073-8a65-aa1c495e1381/gmauyRqLda.json",
+                embedUrl: "https://lottie.host/embed/ec90cd7b-e708-4073-8a65-aa1c495e1381/gmauyRqLda.json",
+                description: "Faísca cresceu e está cheio de energia, correndo e saltando alegremente!"
+            },
+            {
+                level: 3,
+                title: "Nível 3 • Faísca Supremo",
+                minXp: 500,
+                maxXp: 999999,
+                lottieSrc: "https://lottie.host/199afaf9-2714-454a-a90b-454bc50b0296/dTqFojlhO5.json",
+                embedUrl: "https://lottie.host/embed/199afaf9-2714-454a-a90b-454bc50b0296/dTqFojlhO5.json",
+                description: "Faísca atingiu sua lendária Forma Suprema radiante!"
+            }
+        ];
+
+        let currentUser = null;
+        let userProfileData = null;
+        let petDataCache = null;
+        let petRefListener = null;
+
+        // TOAST FUNCTION
+        function showToast(message, type = 'success') {
+            const container = document.getElementById('toastContainer');
+            if (!container) return;
+
+            const toast = document.createElement('div');
+            let colorClasses = 'bg-purple-600 border-purple-500';
+            let icon = '<i class="fas fa-check-circle mr-2"></i>';
+            if (type === 'error') {
+                colorClasses = 'bg-red-600 border-red-500';
+                icon = '<i class="fas fa-exclamation-circle mr-2"></i>';
+            } else if (type === 'warning') {
+                colorClasses = 'bg-amber-600 border-amber-500';
+                icon = '<i class="fas fa-crown mr-2"></i>';
+            }
+
+            toast.className = `flex items-center px-4 py-3 rounded-2xl border text-white font-semibold text-xs shadow-2xl transition duration-300 transform translate-y-2 opacity-0 select-none ${colorClasses}`;
+            toast.innerHTML = `${icon}${message}`;
+            container.appendChild(toast);
+
+            setTimeout(() => toast.classList.remove('translate-y-2', 'opacity-0'), 10);
+            setTimeout(() => {
+                toast.classList.add('opacity-0', 'translate-y-2');
+                setTimeout(() => toast.remove(), 300);
+            }, 3500);
+        }
+
+        // CALCULATE LEVEL OBJECT FROM XP
+        function getLevelFromXp(xp = 0) {
+            if (xp >= 500) return PET_LEVELS[3];
+            if (xp >= 200) return PET_LEVELS[2];
+            if (xp >= 50) return PET_LEVELS[1];
+            return PET_LEVELS[0];
+        }
+
+        // SPAWNING FLOATING HEARTS
+        function spawnFloatingHearts() {
+            const container = document.getElementById('heartsContainer');
+            if (!container) return;
+
+            for (let i = 0; i < 5; i++) {
+                setTimeout(() => {
+                    const heart = document.createElement('i');
+                    heart.className = 'fas fa-heart floating-heart';
+                    heart.style.left = `${Math.random() * 80 + 10}%`;
+                    heart.style.bottom = '20px';
+                    container.appendChild(heart);
+                    setTimeout(() => heart.remove(), 1500);
+                }, i * 150);
+            }
+        }
+
+        // RENDER PET DASHBOARD UI
+        function renderPetDashboard(pet) {
+            if (!pet) return;
+
+            const nameEl = document.getElementById('petDisplayName');
+            const titleHeader = document.getElementById('headerPetNameTitle');
+            const descEl = document.getElementById('petLevelDescription');
+            const levelBadge = document.getElementById('petLevelBadge');
+            const bondBadge = document.getElementById('petBondTypeBadge');
+
+            const xpText = document.getElementById('petXpText');
+            const xpBar = document.getElementById('petXpBar');
+            const hapText = document.getElementById('petHappinessText');
+            const hapBar = document.getElementById('petHappinessBar');
+            const nrgText = document.getElementById('petEnergyText');
+            const nrgBar = document.getElementById('petEnergyBar');
+
+            const petName = pet.name || 'Faísca';
+            if (nameEl) nameEl.textContent = petName;
+            if (titleHeader) titleHeader.textContent = petName;
+
+            const levelObj = getLevelFromXp(pet.xp || 0);
+
+            if (descEl) descEl.textContent = levelObj.description;
+            if (levelBadge) levelBadge.textContent = levelObj.title;
+
+            // Bond Status Badge
+            if (bondBadge) {
+                if (pet.coparentUid && pet.coparentName) {
+                    bondBadge.textContent = `👨‍👩‍👧 Compartilhado com ${pet.coparentName}`;
+                    bondBadge.className = "px-3 py-0.5 bg-purple-500/20 text-purple-300 font-extrabold text-xs rounded-full border border-purple-500/30";
+                } else {
+                    bondBadge.textContent = "👤 Mascote Individual";
+                    bondBadge.className = "px-3 py-0.5 bg-blue-500/20 text-blue-300 font-extrabold text-xs rounded-full border border-blue-500/30";
+                }
+            }
+
+            // XP Bar calculation
+            const curXp = pet.xp || 0;
+            let percent = 0;
+            let targetXp = levelObj.maxXp;
+
+            if (levelObj.level === 3) {
+                percent = 100;
+                if (xpText) xpText.textContent = `${curXp} XP (Máximo Nível Alcançado!)`;
+            } else {
+                const range = levelObj.maxXp - levelObj.minXp;
+                const progress = curXp - levelObj.minXp;
+                percent = Math.min(100, Math.max(0, Math.round((progress / range) * 100)));
+                if (xpText) xpText.textContent = `${curXp} / ${levelObj.maxXp} XP`;
+            }
+            if (xpBar) xpBar.style.width = `${percent}%`;
+
+            // Metrics
+            const happiness = Math.min(100, Math.max(0, pet.happiness !== undefined ? pet.happiness : 80));
+            const energy = Math.min(100, Math.max(0, pet.energy !== undefined ? pet.energy : 80));
+
+            if (hapText) hapText.textContent = `${happiness}%`;
+            if (hapBar) hapBar.style.width = `${happiness}%`;
+            if (nrgText) nrgText.textContent = `${energy}%`;
+            if (nrgBar) nrgBar.style.width = `${energy}%`;
+
+            // Lottie Animation Container update (bulletproof for iOS, Android, and all browsers)
+            const lottieContainer = document.getElementById('lottieContainer');
+            if (lottieContainer) {
+                const currentEmbedUrl = lottieContainer.getAttribute('data-embed');
+                if (currentEmbedUrl !== levelObj.embedUrl) {
+                    lottieContainer.setAttribute('data-embed', levelObj.embedUrl);
+                    lottieContainer.innerHTML = `
+                        <iframe src="${levelObj.embedUrl}" style="width: 100%; height: 100%; border: none; background: transparent; pointer-events: none;" allow="autoplay"></iframe>
+                    `;
+                }
+            }
+
+            // Render Co-Parenting Section
+            renderCoparentSection(pet);
+
+            // Render Activity Logs
+            renderActivityLogs(pet.activities);
+
+            // Update Care Buttons UI & Limits
+            updateCareButtonsUI();
+        }
+
+        function renderSvgPetFallback(container, levelNum, size = '100%') {
+            const icons = [
+                `<div class="flex flex-col items-center justify-center animate-bounce" style="width:${size}; height:${size};">
+                    <div class="relative w-24 h-28 bg-gradient-to-tr from-amber-400 via-orange-500 to-purple-600 rounded-[50%_50%_45%_45%/60%_60%_40%_40%] shadow-[0_0_25px_rgba(245,158,11,0.6)] flex items-center justify-center border-2 border-white/20">
+                        <div class="absolute top-3 w-4 h-8 bg-white/30 rounded-full blur-[1px] rotate-[-25deg]"></div>
+                        <i class="fas fa-sparkles text-white text-2xl animate-pulse"></i>
+                    </div>
+                    <span class="text-[10px] font-black text-amber-300 mt-2 tracking-widest uppercase">Ovo de Faísca</span>
+                </div>`,
+                `<div class="flex flex-col items-center justify-center animate-bounce" style="width:${size}; height:${size};">
+                    <div class="relative w-24 h-24 bg-gradient-to-b from-amber-400 to-orange-600 rounded-full shadow-[0_0_30px_rgba(245,158,11,0.8)] flex items-center justify-center border-2 border-white/30">
+                        <div class="absolute -top-3 text-amber-300 text-2xl animate-pulse">🔥</div>
+                        <div class="flex gap-3 items-center">
+                            <div class="w-3 h-3 bg-white rounded-full flex items-center justify-center"><div class="w-1.5 h-1.5 bg-black rounded-full"></div></div>
+                            <div class="w-3 h-3 bg-white rounded-full flex items-center justify-center"><div class="w-1.5 h-1.5 bg-black rounded-full"></div></div>
+                        </div>
+                        <div class="absolute bottom-3 w-4 h-2 border-b-2 border-white rounded-full"></div>
+                    </div>
+                    <span class="text-[10px] font-black text-amber-300 mt-2 tracking-widest uppercase">Bebê Faísca</span>
+                </div>`,
+                `<div class="flex flex-col items-center justify-center animate-pulse" style="width:${size}; height:${size};">
+                    <div class="relative w-24 h-24 bg-gradient-to-tr from-yellow-400 via-amber-500 to-red-500 rounded-2xl rotate-45 shadow-[0_0_35px_rgba(251,191,36,0.9)] flex items-center justify-center border-2 border-white/40">
+                        <div class="absolute -top-4 text-3xl animate-bounce">⚡</div>
+                        <div class="-rotate-45 flex flex-col items-center">
+                            <div class="flex gap-4 items-center">
+                                <div class="w-3.5 h-3.5 bg-white rounded-full flex items-center justify-center"><div class="w-2 h-2 bg-purple-950 rounded-full"></div></div>
+                                <div class="w-3.5 h-3.5 bg-white rounded-full flex items-center justify-center"><div class="w-2 h-2 bg-purple-950 rounded-full"></div></div>
+                            </div>
+                            <div class="w-6 h-3 border-b-2 border-white rounded-full mt-1"></div>
+                        </div>
+                    </div>
+                    <span class="text-[10px] font-black text-yellow-300 mt-2 tracking-widest uppercase">Jovem Faísca</span>
+                </div>`,
+                `<div class="flex flex-col items-center justify-center animate-pulse" style="width:${size}; height:${size};">
+                    <div class="relative w-28 h-28 bg-gradient-to-tr from-amber-300 via-purple-600 to-pink-500 rounded-full shadow-[0_0_50px_rgba(168,85,247,1)] flex items-center justify-center border-4 border-amber-300/80 animate-spin" style="animation-duration: 12s;">
+                        <div class="absolute -top-5 text-4xl animate-bounce">👑</div>
+                        <div class="flex gap-5 items-center">
+                            <div class="w-4 h-4 bg-white rounded-full flex items-center justify-center shadow"><div class="w-2.5 h-2.5 bg-amber-500 rounded-full"></div></div>
+                            <div class="w-4 h-4 bg-white rounded-full flex items-center justify-center shadow"><div class="w-2.5 h-2.5 bg-amber-500 rounded-full"></div></div>
+                        </div>
+                    </div>
+                    <span class="text-[10px] font-black text-amber-200 mt-2 tracking-widest uppercase">Faísca Supremo</span>
+                </div>`
+            ];
+            container.innerHTML = icons[levelNum] || icons[0];
+        }
+
+        // RENDER COPARENT UI
+        function renderCoparentSection(pet) {
+            const linkedSec = document.getElementById('linkedCoparentSection');
+            const unlinkedSec = document.getElementById('unlinkedCoparentSection');
+            const ownerAvatar = document.getElementById('ownerAvatar');
+            const ownerName = document.getElementById('ownerName');
+            const ownerEmail = document.getElementById('ownerEmail');
+            const coparentAvatar = document.getElementById('coparentAvatar');
+            const coparentName = document.getElementById('coparentName');
+            const coparentEmail = document.getElementById('coparentEmail');
+
+            if (pet.coparentUid && pet.coparentName) {
+                if (linkedSec) linkedSec.classList.remove('hidden');
+                if (unlinkedSec) unlinkedSec.classList.add('hidden');
+
+                if (ownerAvatar) ownerAvatar.src = pet.ownerPhoto || userProfileData?.photoURL || 'https://urobotsy.com/storage/avatars/viloes-disney/c62fcfe1-a45b-48b5-9e1f-7e8ac6252c4f.png';
+                if (ownerName) ownerName.textContent = pet.ownerName || userProfileData?.displayName || currentUser?.email?.split('@')[0] || 'Dono Principal';
+                if (ownerEmail) ownerEmail.textContent = pet.ownerEmail || currentUser?.email || '';
+
+                if (coparentAvatar) coparentAvatar.src = pet.coparentPhoto || 'https://urobotsy.com/storage/avatars/viloes-disney/c62fcfe1-a45b-48b5-9e1f-7e8ac6252c4f.png';
+                if (coparentName) coparentName.textContent = pet.coparentName;
+                if (coparentEmail) coparentEmail.textContent = pet.coparentEmail || '';
+            } else {
+                if (linkedSec) linkedSec.classList.add('hidden');
+                if (unlinkedSec) unlinkedSec.classList.remove('hidden');
+            }
+        }
+
+        // RENDER LOGS
+        function renderActivityLogs(activitiesObj) {
+            const container = document.getElementById('petActivityLogs');
+            if (!container) return;
+
+            if (!activitiesObj) {
+                container.innerHTML = `<div class="text-gray-500 text-center py-6">Nenhuma atividade recente registrada.</div>`;
+                return;
+            }
+
+            const list = Object.values(activitiesObj).sort((a, b) => b.timestamp - a.timestamp).slice(0, 15);
+            container.innerHTML = list.map(item => `
+                <div class="p-3 rounded-xl bg-white/5 border border-white/5 flex items-center justify-between">
+                    <span class="text-gray-200">${item.text}</span>
+                    <span class="text-[10px] text-gray-500 font-bold">${new Date(item.timestamp).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}</span>
+                </div>
+            `).join('');
+        }
+
+        // RATE LIMIT & COOLDOWN SYSTEM FOR CARE BUTTONS (3 Uses / 1 Hour Cooldown)
+        const MAX_CARE_USES = 3;
+        const ONE_HOUR_MS = 60 * 60 * 1000; // 1 Hour
+
+        function getCareLimitsKey() {
+            const uid = currentUser ? currentUser.uid : 'guest';
+            return `pet_care_limits_${uid}`;
+        }
+
+        function getCareLimitsData() {
+            try {
+                const raw = localStorage.getItem(getCareLimitsKey());
+                if (raw) return JSON.parse(raw);
+            } catch (e) {
+                console.error("Error reading care limits:", e);
+            }
+            return {
+                feed: { count: 0, cooldownUntil: 0 },
+                carinho: { count: 0, cooldownUntil: 0 },
+                play: { count: 0, cooldownUntil: 0 }
+            };
+        }
+
+        function saveCareLimitsData(data) {
+            try {
+                localStorage.setItem(getCareLimitsKey(), JSON.stringify(data));
+            } catch (e) {
+                console.error("Error saving care limits:", e);
+            }
+        }
+
+        function canPerformCareAction(actionType) {
+            const data = getCareLimitsData();
+            const action = data[actionType] || { count: 0, cooldownUntil: 0 };
+            const now = Date.now();
+
+            if (action.cooldownUntil > 0 && now >= action.cooldownUntil) {
+                action.count = 0;
+                action.cooldownUntil = 0;
+                data[actionType] = action;
+                saveCareLimitsData(data);
+                return { allowed: true, remaining: MAX_CARE_USES, msLeft: 0 };
+            }
+
+            if (action.cooldownUntil > now) {
+                const msLeft = action.cooldownUntil - now;
+                return { allowed: false, remaining: 0, msLeft };
+            }
+
+            const remaining = MAX_CARE_USES - (action.count || 0);
+            if (remaining <= 0) {
+                action.cooldownUntil = now + ONE_HOUR_MS;
+                data[actionType] = action;
+                saveCareLimitsData(data);
+                return { allowed: false, remaining: 0, msLeft: ONE_HOUR_MS };
+            }
+
+            return { allowed: true, remaining, msLeft: 0 };
+        }
+
+        function recordCareActionUse(actionType) {
+            const data = getCareLimitsData();
+            const action = data[actionType] || { count: 0, cooldownUntil: 0 };
+            const now = Date.now();
+
+            if (action.cooldownUntil > 0 && now >= action.cooldownUntil) {
+                action.count = 0;
+                action.cooldownUntil = 0;
+            }
+
+            action.count = (action.count || 0) + 1;
+            if (action.count >= MAX_CARE_USES) {
+                action.cooldownUntil = now + ONE_HOUR_MS;
+            }
+
+            data[actionType] = action;
+            saveCareLimitsData(data);
+            updateCareButtonsUI();
+        }
+
+        function formatTimeLeft(ms) {
+            const totalSecs = Math.max(0, Math.ceil(ms / 1000));
+            const mins = Math.floor(totalSecs / 60);
+            const secs = totalSecs % 60;
+            if (mins > 0) {
+                return `${mins}m ${secs < 10 ? '0' : ''}${secs}s`;
+            }
+            return `${secs}s`;
+        }
+
+        function updateCareButtonsUI() {
+            const config = [
+                { id: 'feedPetBtn', type: 'feed', name: 'Alimentar' },
+                { id: 'carinhoPetBtn', type: 'carinho', name: 'Carinho' },
+                { id: 'playPetBtn', type: 'play', name: 'Brincar' }
+            ];
+
+            const data = getCareLimitsData();
+            const now = Date.now();
+
+            config.forEach(item => {
+                const btn = document.getElementById(item.id);
+                if (!btn) return;
+
+                let action = data[item.type] || { count: 0, cooldownUntil: 0 };
+
+                if (action.cooldownUntil > 0 && now >= action.cooldownUntil) {
+                    action.count = 0;
+                    action.cooldownUntil = 0;
+                    data[item.type] = action;
+                    saveCareLimitsData(data);
+                }
+
+                const span = btn.querySelector('span');
+
+                if (action.cooldownUntil > now) {
+                    btn.disabled = true;
+                    btn.classList.add('opacity-60', 'cursor-not-allowed', 'pointer-events-none');
+                    const msLeft = action.cooldownUntil - now;
+                    if (span) {
+                        span.textContent = `${item.name} (${formatTimeLeft(msLeft)})`;
+                    }
+                } else {
+                    const rem = MAX_CARE_USES - (action.count || 0);
+                    btn.disabled = false;
+                    btn.classList.remove('opacity-60', 'cursor-not-allowed', 'pointer-events-none');
+                    if (span) {
+                        span.textContent = `${item.name} (${rem}/${MAX_CARE_USES})`;
+                    }
+                }
+            });
+        }
+
+        // Live timer interval to update cooldown countdowns
+        setInterval(updateCareButtonsUI, 1000);
+
+        // LOG ACTION (OPTIMIZED FOR FIREBASE BANDWIDTH & STORAGE)
+        async function logPetActivity(petNodeRef, message) {
+            try {
+                const activitiesRef = ref(database, `${petNodeRef}/activities`);
+                await push(activitiesRef, {
+                    text: message,
+                    timestamp: Date.now()
+                });
+
+                // Auto-prune old logs if exceeding 15 entries to save Firebase costs
+                const snap = await get(activitiesRef);
+                if (snap.exists()) {
+                    const data = snap.val();
+                    const keys = Object.keys(data);
+                    if (keys.length > 15) {
+                        const toDeleteCount = keys.length - 15;
+                        for (let i = 0; i < toDeleteCount; i++) {
+                            remove(ref(database, `${petNodeRef}/activities/${keys[i]}`)).catch(() => {});
+                        }
+                    }
+                }
+            } catch (err) {
+                console.error("Error logging activity:", err);
+            }
+        }
+
+        // GET TARGET PET PATH
+        function getPetPath() {
+            if (petDataCache && petDataCache.sharedPetId) {
+                return `sharedPets/${petDataCache.sharedPetId}`;
+            }
+            return `users/${currentUser.uid}/pet`;
+        }
+
+        // SETUP REALTIME PET OBSERVER
+        let hasShownDeathToast = false;
+
+        function attachPetObserver() {
+            const userPetRef = ref(database, `users/${currentUser.uid}/pet`);
+            
+            onValue(userPetRef, async (snapshot) => {
+                let pData = snapshot.val();
+                
+                // If user doesn't have a pet initialized yet, initialize default Faísca
+                if (!pData) {
+                    pData = {
+                        name: "Faísca",
+                        xp: 0,
+                        level: 0,
+                        happiness: 80,
+                        energy: 80,
+                        lastCareTime: Date.now(),
+                        created: true
+                    };
+                    await set(userPetRef, pData);
+                    await logPetActivity(`users/${currentUser.uid}/pet`, "🎉 Você adotou seu mascote Faísca!");
+                }
+
+                const targetPath = pData.sharedPetId ? `sharedPets/${pData.sharedPetId}` : `users/${currentUser.uid}/pet`;
+                const decayCheck = await checkAndApplyPetHealthDecay(pData, targetPath, database);
+                
+                if (decayCheck.died) {
+                    if (!hasShownDeathToast) {
+                        hasShownDeathToast = true;
+                        showToast("💀 Seu mascote infelizmente morreu por falta de alimento/carinho e renasceu como um ovo!", "error");
+                    }
+                    pData = decayCheck.petData;
+                } else {
+                    pData = decayCheck.petData;
+                }
+
+                // Check if user has a shared pet link
+                if (pData.sharedPetId) {
+                    const sharedRef = ref(database, `sharedPets/${pData.sharedPetId}`);
+                    onValue(sharedRef, async (sharedSnap) => {
+                        if (sharedSnap.exists()) {
+                            petDataCache = sharedSnap.val();
+                            petDataCache.sharedPetId = pData.sharedPetId;
+                            
+                            const sharedDecay = await checkAndApplyPetHealthDecay(petDataCache, `sharedPets/${pData.sharedPetId}`, database);
+                            if (sharedDecay.died && !hasShownDeathToast) {
+                                hasShownDeathToast = true;
+                                showToast("💀 Seu mascote compartilhado morreu por falta de cuidados e renasceu como um ovo!", "error");
+                            }
+                            petDataCache = sharedDecay.petData;
+                            renderPetDashboard(petDataCache);
+                        } else {
+                            // Shared pet deleted/disowned, revert to user pet
+                            petDataCache = pData;
+                            renderPetDashboard(petDataCache);
+                        }
+                    });
+                } else {
+                    petDataCache = pData;
+                    renderPetDashboard(petDataCache);
+                }
+            });
+
+            // Listen for incoming bond requests
+            const reqsRef = ref(database, `users/${currentUser.uid}/petRequests`);
+            onValue(reqsRef, (snap) => {
+                const reqsSec = document.getElementById('incomingRequestsSection');
+                const reqsList = document.getElementById('incomingRequestsList');
+                if (!reqsSec || !reqsList) return;
+
+                if (snap.exists()) {
+                    const requests = snap.val();
+                    const reqArray = Object.entries(requests).map(([id, val]) => ({ id, ...val }));
+                    
+                    if (reqArray.length > 0) {
+                        reqsSec.classList.remove('hidden');
+                        reqsList.innerHTML = reqArray.map(req => `
+                            <div class="p-3 rounded-2xl bg-amber-500/10 border border-amber-500/30 flex items-center justify-between gap-3">
+                                <div class="flex items-center gap-3">
+                                    <img src="${req.fromPhoto || 'https://urobotsy.com/storage/avatars/viloes-disney/c62fcfe1-a45b-48b5-9e1f-7e8ac6252c4f.png'}" class="w-10 h-10 rounded-full object-cover border border-amber-400">
+                                    <div>
+                                        <div class="text-xs font-bold text-white">${req.fromName}</div>
+                                        <div class="text-[10px] text-amber-300">Quer criar o mesmo mascote com você!</div>
+                                    </div>
+                                </div>
+                                <div class="flex items-center gap-1.5">
+                                    <button class="accept-bond-btn px-3 py-1.5 bg-emerald-500 hover:bg-emerald-600 text-white font-extrabold text-[10px] rounded-xl transition" data-reqid="${req.id}" data-fromuid="${req.fromUid}" data-fromname="${req.fromName}" data-fromphoto="${req.fromPhoto}">
+                                        Aceitar
+                                    </button>
+                                    <button class="reject-bond-btn px-2.5 py-1.5 bg-red-600/30 hover:bg-red-600/50 text-red-300 font-extrabold text-[10px] rounded-xl transition" data-reqid="${req.id}">
+                                        Recusar
+                                    </button>
+                                </div>
+                            </div>
+                        `).join('');
+
+                        // Attach handlers
+                        document.querySelectorAll('.accept-bond-btn').forEach(btn => {
+                            btn.addEventListener('click', (e) => acceptBondRequest(e.currentTarget.dataset));
+                        });
+                        document.querySelectorAll('.reject-bond-btn').forEach(btn => {
+                            btn.addEventListener('click', (e) => rejectBondRequest(e.currentTarget.dataset.reqid));
+                        });
+                    } else {
+                        reqsSec.classList.add('hidden');
+                    }
+                } else {
+                    reqsSec.classList.add('hidden');
+                }
+            });
+        }
+
+        // ACCEPT BOND REQUEST
+        async function acceptBondRequest(data) {
+            const { reqid, fromuid, fromname, fromphoto } = data;
+            
+            try {
+                const sharedPetId = `shared_${Date.now()}`;
+                const curPet = petDataCache || { name: 'Faísca', xp: 0, level: 0, happiness: 80, energy: 80 };
+                const myName = userProfileData?.displayName || currentUser?.email?.split('@')[0] || 'Dono Principal';
+                const myPhoto = userProfileData?.photoURL || '';
+                const myEmail = currentUser?.email || '';
+
+                // Create shared pet object
+                const sharedPetData = {
+                    sharedPetId: sharedPetId,
+                    name: curPet.name || 'Faísca',
+                    xp: curPet.xp || 0,
+                    level: curPet.level || 0,
+                    happiness: 100,
+                    energy: 100,
+                    owners: {
+                        [currentUser.uid]: true,
+                        [fromuid]: true
+                    },
+                    ownerUid: currentUser.uid,
+                    ownerName: myName,
+                    ownerPhoto: myPhoto,
+                    ownerEmail: myEmail,
+                    coparentUid: fromuid,
+                    coparentName: fromname,
+                    coparentPhoto: fromphoto,
+                    created: true
+                };
+
+                await set(ref(database, `sharedPets/${sharedPetId}`), sharedPetData);
+
+                // Update my pet pointer
+                await update(ref(database, `users/${currentUser.uid}/pet`), {
+                    sharedPetId: sharedPetId,
+                    ownerUid: currentUser.uid,
+                    ownerName: myName,
+                    ownerPhoto: myPhoto,
+                    ownerEmail: myEmail,
+                    coparentUid: fromuid,
+                    coparentName: fromname,
+                    coparentPhoto: fromphoto
+                });
+
+                // Update sender's pet pointer
+                await update(ref(database, `users/${fromuid}/pet`), {
+                    sharedPetId: sharedPetId,
+                    ownerUid: currentUser.uid,
+                    ownerName: myName,
+                    ownerPhoto: myPhoto,
+                    ownerEmail: myEmail,
+                    coparentUid: currentUser.uid,
+                    coparentName: myName,
+                    coparentPhoto: myPhoto
+                });
+
+                // Delete request
+                await remove(ref(database, `users/${currentUser.uid}/petRequests/${reqid}`));
+
+                await logPetActivity(`sharedPets/${sharedPetId}`, `👨‍👩‍👧 Vínculo aceito! ${myName} e ${fromname} agora cuidam do mascote juntos.`);
+
+                showToast(`Vínculo aceito! Você e ${fromname} agora têm o mesmo mascote!`);
+            } catch (err) {
+                console.error("Error accepting bond request:", err);
+                showToast("Erro ao aceitar vínculo.", "error");
+            }
+        }
+
+        // REJECT BOND REQUEST
+        async function rejectBondRequest(reqId) {
+            try {
+                await remove(ref(database, `users/${currentUser.uid}/petRequests/${reqId}`));
+                showToast("Pedido de vínculo recusado.");
+            } catch (err) {
+                console.error("Error rejecting bond request:", err);
+            }
+        }
+
+        // DISOWN / BREAK BOND
+        async function disownPet() {
+            if (!petDataCache || !petDataCache.coparentName) return;
+
+            if (!confirm(`Tem certeza de que deseja deserdar/romper o vínculo com ${petDataCache.coparentName}? O mascote passará a ser individual novamente.`)) {
+                return;
+            }
+
+            try {
+                const coparentUid = petDataCache.coparentUid;
+                const petName = petDataCache.name || 'Faísca';
+                const petXp = petDataCache.xp || 0;
+
+                // Revert current user pet
+                await set(ref(database, `users/${currentUser.uid}/pet`), {
+                    name: petName,
+                    xp: petXp,
+                    happiness: 80,
+                    energy: 80,
+                    created: true,
+                    coparentUid: null,
+                    coparentName: null,
+                    coparentPhoto: null
+                });
+
+                // Revert co-parent user pet
+                if (coparentUid) {
+                    await set(ref(database, `users/${coparentUid}/pet`), {
+                        name: petName,
+                        xp: petXp,
+                        happiness: 80,
+                        energy: 80,
+                        created: true,
+                        coparentUid: null,
+                        coparentName: null,
+                        coparentPhoto: null
+                    });
+                    await logPetActivity(`users/${coparentUid}/pet`, `💔 O vínculo de co-propriedade de ${petName} foi deserdado.`);
+                }
+
+                await logPetActivity(`users/${currentUser.uid}/pet`, `💔 Você rompeu o vínculo de co-propriedade de ${petName}.`);
+
+                showToast("Vínculo rompido. Você voltou a ter um mascote individual.");
+            } catch (err) {
+                console.error("Error breaking bond:", err);
+                showToast("Erro ao deserdar mascote.", "error");
+            }
+        }
+
+        // USER SEARCH FOR BOND
+        async function searchUsersForBond() {
+            const input = document.getElementById('searchUserInput');
+            const container = document.getElementById('searchResultsContainer');
+            if (!input || !container) return;
+
+            const query = input.value.trim().toLowerCase();
+            if (!query) {
+                showToast("Digite o apelido de um usuário para buscar.", "warning");
+                return;
+            }
+
+            container.innerHTML = `<div class="text-xs text-gray-400 py-2">Buscando usuários...</div>`;
+
+            try {
+                const usersSnap = await get(ref(database, 'users'));
+                if (!usersSnap.exists()) {
+                    container.innerHTML = `<div class="text-xs text-gray-500 py-2">Nenhum usuário encontrado.</div>`;
+                    return;
+                }
+
+                const allUsers = usersSnap.val();
+                const matched = Object.values(allUsers).filter(u => 
+                    u.uid !== currentUser.uid &&
+                    ((u.displayName && u.displayName.toLowerCase().includes(query)) ||
+                     (u.email && u.email.toLowerCase().includes(query)))
+                );
+
+                if (matched.length === 0) {
+                    container.innerHTML = `<div class="text-xs text-gray-500 py-2">Nenhum usuário encontrado com esse nome.</div>`;
+                    return;
+                }
+
+                container.innerHTML = matched.map(u => `
+                    <div class="p-3 rounded-2xl bg-zinc-900 border border-white/5 flex items-center justify-between">
+                        <div class="flex items-center gap-3">
+                            <img src="${u.photoURL || 'https://urobotsy.com/storage/avatars/viloes-disney/c62fcfe1-a45b-48b5-9e1f-7e8ac6252c4f.png'}" class="w-9 h-9 rounded-full object-cover border border-white/10">
+                            <div>
+                                <div class="text-xs font-bold text-white">${u.displayName || 'Usuário'}</div>
+                                <div class="text-[10px] text-gray-400">${u.email || ''}</div>
+                            </div>
+                        </div>
+                        <button class="send-bond-btn px-3 py-1.5 bg-purple-600 hover:bg-purple-700 text-white font-extrabold text-[10px] rounded-xl transition flex items-center gap-1" data-targetuid="${u.uid}" data-targetname="${u.displayName}">
+                            <i class="fas fa-paper-plane"></i> Enviar Vínculo
+                        </button>
+                    </div>
+                `).join('');
+
+                document.querySelectorAll('.send-bond-btn').forEach(btn => {
+                    btn.addEventListener('click', (e) => sendBondRequest(e.currentTarget.dataset));
+                });
+
+            } catch (err) {
+                console.error("Error searching users:", err);
+                showToast("Erro ao buscar usuários.", "error");
+            }
+        }
+
+        // SEND BOND REQUEST
+        async function sendBondRequest(data) {
+            const { targetuid, targetname } = data;
+            
+            try {
+                const reqsRef = ref(database, `users/${targetuid}/petRequests`);
+                const newReqRef = push(reqsRef);
+
+                await set(newReqRef, {
+                    fromUid: currentUser.uid,
+                    fromName: userProfileData.displayName || currentUser.email.split('@')[0],
+                    fromPhoto: userProfileData.photoURL || '',
+                    timestamp: Date.now()
+                });
+
+                showToast(`Convite de vínculo enviado com sucesso para ${targetname}!`);
+            } catch (err) {
+                console.error("Error sending bond request:", err);
+                showToast("Erro ao enviar convite.", "error");
+            }
+        }
+
+        // INTERACTION HANDLERS (WITH 3 USES / 1-HOUR COOLDOWN & OPTIMISTIC UI)
+        async function interactFeed() {
+            if (!currentUser || !petDataCache) return;
+            
+            const check = canPerformCareAction('feed');
+            if (!check.allowed) {
+                showToast(`Limite de 3 refeições atingido! Aguarde ${formatTimeLeft(check.msLeft)} para alimentar novamente. 🍎`, "warning");
+                updateCareButtonsUI();
+                return;
+            }
+
+            const petName = petDataCache.name || 'Faísca';
+            const curHap = petDataCache.happiness !== undefined ? petDataCache.happiness : 80;
+            const curNrg = petDataCache.energy !== undefined ? petDataCache.energy : 80;
+            const curXp = petDataCache.xp || 0;
+
+            if (curHap >= 100 && curNrg >= 100) {
+                showToast(`${petName} já está completamente satisfeito e com energia máxima! 🍎`, "warning");
+                return;
+            }
+
+            // Record action use and update cooldown state
+            recordCareActionUse('feed');
+
+            const newHap = Math.min(100, curHap + 15);
+            const newNrg = Math.min(100, curNrg + 15);
+            const newXp = curXp + 2;
+
+            // Optimistic Local Update for smooth 60fps response
+            petDataCache.happiness = newHap;
+            petDataCache.energy = newNrg;
+            petDataCache.xp = newXp;
+            petDataCache.lastCareTime = Date.now();
+            renderPetDashboard(petDataCache);
+
+            const path = getPetPath();
+            showToast(`${petName} adorou a refeição! (+15 Felicidade, +15 Energia, +2 XP)`);
+
+            // Async background database sync
+            update(ref(database, path), {
+                happiness: newHap,
+                energy: newNrg,
+                xp: newXp,
+                lastCareTime: Date.now()
+            }).catch(err => console.error("Error syncing feed to Firebase:", err));
+
+            logPetActivity(path, `🍎 ${userProfileData?.displayName || 'Dono'} alimentou ${petName} (+15 Felicidade, +15 Energia, +2 XP)!`);
+        }
+
+        async function interactCarinho() {
+            if (!currentUser || !petDataCache) return;
+
+            const check = canPerformCareAction('carinho');
+            if (!check.allowed) {
+                showToast(`Limite de 3 carinhos atingido! Aguarde ${formatTimeLeft(check.msLeft)} para dar carinho novamente. 💖`, "warning");
+                updateCareButtonsUI();
+                return;
+            }
+
+            const petName = petDataCache.name || 'Faísca';
+            const curHap = petDataCache.happiness !== undefined ? petDataCache.happiness : 80;
+            const curNrg = petDataCache.energy !== undefined ? petDataCache.energy : 80;
+
+            if (curHap >= 100 && curNrg >= 100) {
+                showToast(`${petName} já está transbordando amor e felicidade! 💖`, "warning");
+                return;
+            }
+
+            // Record action use
+            recordCareActionUse('carinho');
+
+            const newHap = Math.min(100, curHap + 20);
+            const newNrg = Math.min(100, curNrg + 10);
+
+            // Optimistic local update & floating hearts
+            petDataCache.happiness = newHap;
+            petDataCache.energy = newNrg;
+            petDataCache.lastCareTime = Date.now();
+            renderPetDashboard(petDataCache);
+            spawnFloatingHearts();
+
+            const path = getPetPath();
+            showToast(`${petName} está radiante com seu carinho! (+20 Felicidade, +10 Energia)`);
+
+            // Async Firebase sync
+            update(ref(database, path), {
+                happiness: newHap,
+                energy: newNrg,
+                lastCareTime: Date.now()
+            }).catch(err => console.error("Error syncing carinho to Firebase:", err));
+
+            logPetActivity(path, `💖 ${userProfileData?.displayName || 'Dono'} deu muito carinho em ${petName}!`);
+        }
+
+        async function interactPlay() {
+            if (!currentUser || !petDataCache) return;
+
+            const check = canPerformCareAction('play');
+            if (!check.allowed) {
+                showToast(`Limite de 3 brincadeiras atingido! Aguarde ${formatTimeLeft(check.msLeft)} para brincar novamente. 🎾`, "warning");
+                updateCareButtonsUI();
+                return;
+            }
+
+            const petName = petDataCache.name || 'Faísca';
+            const curHap = petDataCache.happiness !== undefined ? petDataCache.happiness : 80;
+            const curNrg = petDataCache.energy !== undefined ? petDataCache.energy : 80;
+            const curXp = petDataCache.xp || 0;
+
+            if (curNrg < 10) {
+                showToast(`${petName} está muito cansado para brincar agora! Alimente-o para restaurar a energia.`, "warning");
+                return;
+            }
+
+            // Record action use
+            recordCareActionUse('play');
+
+            const newHap = Math.min(100, curHap + 20);
+            const newNrg = Math.max(0, curNrg - 10);
+            const newXp = curXp + 5;
+
+            // Optimistic local update
+            petDataCache.happiness = newHap;
+            petDataCache.energy = newNrg;
+            petDataCache.xp = newXp;
+            petDataCache.lastCareTime = Date.now();
+            renderPetDashboard(petDataCache);
+
+            const path = getPetPath();
+            showToast(`Você brincou com ${petName}! (+20 Felicidade, +5 XP)`);
+
+            // Async Firebase sync
+            update(ref(database, path), {
+                happiness: newHap,
+                energy: newNrg,
+                xp: newXp,
+                lastCareTime: Date.now()
+            }).catch(err => console.error("Error syncing play to Firebase:", err));
+
+            logPetActivity(path, `🎾 ${userProfileData?.displayName || 'Dono'} brincou com ${petName} (+20 Felicidade, +5 XP)!`);
+        }
+
+        // RENAME PET
+        async function savePetName() {
+            const input = document.getElementById('newPetNameInput');
+            if (!input) return;
+
+            const newName = input.value.trim();
+            if (!newName) {
+                showToast("Digite um nome válido para o mascote.", "warning");
+                return;
+            }
+
+            const path = getPetPath();
+            await update(ref(database, path), {
+                name: newName
+            });
+
+            await logPetActivity(path, `✏️ O mascote foi renomeado para "${newName}" por ${userProfileData.displayName || 'Dono'}.`);
+            
+            closeRenameModal();
+            showToast(`Mascote renomeado para "${newName}"!`);
+        }
+
+        function openRenameModal() {
+            const modal = document.getElementById('renameModal');
+            const card = document.getElementById('renameModalCard');
+            const input = document.getElementById('newPetNameInput');
+            if (!modal || !card) return;
+
+            if (input && petDataCache) {
+                input.value = petDataCache.name || 'Faísca';
+            }
+
+            modal.classList.remove('opacity-0', 'pointer-events-none');
+            card.classList.remove('scale-95');
+            card.classList.add('scale-100');
+        }
+
+        function closeRenameModal() {
+            const modal = document.getElementById('renameModal');
+            const card = document.getElementById('renameModalCard');
+            if (!modal || !card) return;
+
+            card.classList.remove('scale-100');
+            card.classList.add('scale-95');
+            modal.classList.add('opacity-0', 'pointer-events-none');
+        }
+
+        function setupSidebarScrollIndicator() {
+            const sidebar = document.getElementById('sidebar');
+            if (!sidebar) return;
+
+            let btn = document.getElementById('sidebarScrollDownBtn');
+            if (!btn) {
+                btn = document.createElement('button');
+                btn.id = 'sidebarScrollDownBtn';
+                btn.type = 'button';
+                btn.className = 'sidebar-scroll-down hidden';
+                btn.setAttribute('aria-label', 'Rolar menu');
+                btn.innerHTML = '<i class="fas fa-chevron-down"></i>';
+                sidebar.appendChild(btn);
+            }
+
+            const navIcons = sidebar.querySelector('.nav-icons') || sidebar;
+
+            function checkScroll() {
+                const isMobile = window.innerWidth <= 768 || sidebar.classList.contains('mobile-active');
+                const scrollTarget = (sidebar.scrollHeight > sidebar.clientHeight) ? sidebar : navIcons;
+                const scrollable = scrollTarget.scrollHeight - scrollTarget.clientHeight;
+                const hasMore = scrollable - scrollTarget.scrollTop > 12;
+
+                if (isMobile && sidebar.classList.contains('mobile-active') && hasMore) {
+                    btn.classList.remove('hidden');
+                } else {
+                    btn.classList.add('hidden');
+                }
+            }
+
+            sidebar.addEventListener('scroll', checkScroll, { passive: true });
+            navIcons.addEventListener('scroll', checkScroll, { passive: true });
+
+            btn.addEventListener('click', (e) => {
+                e.preventDefault();
+                e.stopPropagation();
+                const scrollTarget = (sidebar.scrollHeight > sidebar.clientHeight) ? sidebar : navIcons;
+                scrollTarget.scrollBy({ top: 150, behavior: 'smooth' });
+            });
+
+            const observer = new MutationObserver(checkScroll);
+            observer.observe(sidebar, { attributes: true, attributeFilter: ['class', 'style'] });
+            window.addEventListener('resize', checkScroll);
+            setTimeout(checkScroll, 200);
+        }
+
+        // INITIALIZE PAGE
+        function initPage() {
+            setupSidebarScrollIndicator();
+            // Mobile Sidebar Toggle
+            const toggleBtn = document.getElementById('mobileSidebarToggle');
+            const sidebar = document.getElementById('sidebar');
+            const overlay = document.getElementById('pageOverlay');
+
+            if (toggleBtn && sidebar && overlay) {
+                toggleBtn.addEventListener('click', () => {
+                    sidebar.classList.toggle('mobile-active');
+                    overlay.classList.toggle('opacity-0');
+                    overlay.classList.toggle('pointer-events-none');
+                });
+                overlay.addEventListener('click', () => {
+                    sidebar.classList.remove('mobile-active');
+                    overlay.classList.add('opacity-0');
+                    overlay.classList.add('pointer-events-none');
+                });
+            }
+
+            // Button Event Listeners
+            document.getElementById('feedPetBtn')?.addEventListener('click', interactFeed);
+            document.getElementById('carinhoPetBtn')?.addEventListener('click', interactCarinho);
+            document.getElementById('playPetBtn')?.addEventListener('click', interactPlay);
+            
+            document.getElementById('editPetNameBtn')?.addEventListener('click', openRenameModal);
+            document.getElementById('closeRenameModalBtn')?.addEventListener('click', closeRenameModal);
+            document.getElementById('cancelRenameBtn')?.addEventListener('click', closeRenameModal);
+            document.getElementById('savePetNameBtn')?.addEventListener('click', savePetName);
+
+            document.getElementById('searchUserBtn')?.addEventListener('click', searchUsersForBond);
+            document.getElementById('disownPetBtn')?.addEventListener('click', disownPet);
+
+            // Auth State Observer
+            onAuthStateChanged(auth, async (user) => {
+                const loading = document.getElementById('loadingState');
+                const nonVip = document.getElementById('nonVipScreen');
+                const vipDash = document.getElementById('vipDashboard');
+
+                if (loading) loading.classList.add('hidden');
+                if (nonVip) nonVip.classList.add('hidden');
+                if (vipDash) vipDash.classList.remove('hidden');
+
+                if (user) {
+                    currentUser = user;
+
+                    const userRef = ref(database, `users/${user.uid}`);
+                    const snapshot = await get(userRef);
+
+                    if (snapshot.exists()) {
+                        userProfileData = snapshot.val();
+                    } else {
+                        userProfileData = {
+                            uid: user.uid,
+                            displayName: user.displayName || user.email.split('@')[0],
+                            photoURL: user.photoURL || 'https://urobotsy.com/storage/avatars/viloes-disney/c62fcfe1-a45b-48b5-9e1f-7e8ac6252c4f.png'
+                        };
+                    }
+
+                    // Top Header Updates
+                    const headerAvatar = document.getElementById('headerUserAvatar');
+                    const headerName = document.getElementById('headerUserName');
+                    const headerStatus = document.getElementById('headerUserStatus');
+                    const headerBadge = document.getElementById('headerVipBadge');
+
+                    if (headerAvatar) headerAvatar.src = userProfileData.photoURL || 'https://urobotsy.com/storage/avatars/viloes-disney/c62fcfe1-a45b-48b5-9e1f-7e8ac6252c4f.png';
+                    if (headerName) headerName.textContent = userProfileData.displayName || 'Usuário';
+                    if (headerStatus) headerStatus.textContent = "Membro";
+                    if (headerBadge) headerBadge.classList.add('hidden');
+
+                } else {
+                    currentUser = { uid: 'guest_' + Math.random().toString(36).substring(2, 9), displayName: 'Visitante' };
+                    userProfileData = { uid: currentUser.uid, displayName: 'Visitante', photoURL: 'https://urobotsy.com/storage/avatars/viloes-disney/c62fcfe1-a45b-48b5-9e1f-7e8ac6252c4f.png' };
+                }
+
+                // Attach Realtime Pet Listeners for everyone (free)
+                attachPetObserver();
+            });
+        }
+
+        window.addEventListener('DOMContentLoaded', initPage);
+    </script>
+</body>
+</html>

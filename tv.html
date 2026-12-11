@@ -1,0 +1,993 @@
+<!DOCTYPE html>
+<html lang="pt-BR" class="dark bg-black text-white">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>PK FILMES - Modo TV</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
+  <link href="https://fonts.googleapis.com/css2?family=Antonio:wght@700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>body { background: #000; color: #fff; font-family: 'Plus Jakarta Sans', sans-serif; }</style>
+</head>
+<body class="bg-black text-white min-h-screen w-screen overflow-hidden select-none font-['Plus_Jakarta_Sans',sans-serif]">
+
+  <!-- PAIRING SCREEN -->
+  <section id="tvPairScreen" class="fixed inset-0 z-40 flex items-center justify-center p-6 bg-gradient-to-br from-black via-[#0a0a10] to-[#14070a]">
+    <div class="w-full max-w-lg rounded-3xl bg-[#111116]/95 border border-white/15 p-8 shadow-2xl text-center flex flex-col items-center gap-6">
+      <div class="flex items-center gap-3">
+        <span class="font-['Antonio',sans-serif] text-2xl font-bold tracking-wider px-3 py-1 rounded-lg border border-white/30 text-white">PK FILMES</span>
+        <span class="px-2.5 py-1 rounded-md bg-[#e50914] text-white text-xs font-extrabold uppercase tracking-wider">MODO TV</span>
+      </div>
+
+      <div class="w-16 h-16 rounded-2xl bg-[#0063e5]/15 border border-[#0063e5]/40 text-sky-400 flex items-center justify-center text-3xl">
+        <i class="fas fa-tv"></i>
+      </div>
+
+      <div class="space-y-2">
+        <h1 class="text-2xl sm:text-3xl font-extrabold text-white">Conectar sua TV ao PK Party</h1>
+        <p class="text-sm text-gray-300 max-w-md mx-auto">
+          No celular, toque no botão <strong class="text-white">Transmitir para TV</strong> dentro da sala e digite o código de 6 dígitos abaixo ou escaneie o QR Code.
+        </p>
+      </div>
+
+      <form id="tvPairForm" class="w-full flex flex-col gap-3">
+        <input
+          id="tvPairInput"
+          type="text"
+          maxlength="8"
+          autocomplete="off"
+          placeholder="EX: K7P9M2"
+          class="w-full text-center text-2xl sm:text-3xl font-mono font-extrabold tracking-[0.35em] uppercase bg-black border-2 border-white/20 focus:border-[#0063e5] rounded-2xl py-4 px-5 text-white placeholder-gray-600 focus:outline-none transition"
+        />
+        <button
+          id="tvPairSubmitBtn"
+          type="submit"
+          class="w-full py-4 rounded-2xl bg-[#e50914] hover:bg-[#f6121d] text-white font-extrabold text-base uppercase tracking-wider transition active:scale-[0.99] cursor-pointer shadow-lg flex items-center justify-center gap-2"
+        >
+          <i class="fas fa-link"></i>
+          <span>Conectar na TV</span>
+        </button>
+      </form>
+
+      <p id="tvPairError" class="hidden text-sm font-semibold text-rose-400 bg-rose-500/10 border border-rose-500/30 rounded-xl px-4 py-2.5 w-full"></p>
+    </div>
+  </section>
+
+  <!-- ACTIVE TV VIEW -->
+  <main id="tvStageScreen" class="hidden fixed inset-0 bg-black flex overflow-hidden">
+    <!-- Video Container -->
+    <div id="tvVideoArea" class="relative flex-1 h-full bg-black flex items-center justify-center overflow-hidden">
+      <video
+        id="tvNativeVideo"
+        preload="auto"
+        playsinline
+        webkit-playsinline
+        referrerpolicy="no-referrer"
+        class="hidden w-full h-full object-contain bg-black"
+      ></video>
+
+      <div id="tvYoutubeWrap" class="hidden w-full h-full">
+        <div id="tvYoutubePlayer" class="w-full h-full"></div>
+      </div>
+
+      <iframe
+        id="tvIframe"
+        allowfullscreen
+        allow="autoplay; encrypted-media; picture-in-picture"
+        class="hidden w-full h-full border-0"
+      ></iframe>
+
+      <!-- Empty / Waiting Media State -->
+      <div id="tvEmptyMedia" class="absolute inset-0 flex flex-col items-center justify-center p-8 text-center bg-[#09090d]">
+        <div class="w-20 h-20 rounded-3xl bg-white/5 border border-white/10 flex items-center justify-center text-gray-400 text-3xl mb-4">
+          <i class="fas fa-film"></i>
+        </div>
+        <h2 class="text-2xl font-extrabold text-white mb-2">TV Conectada ao PK Party</h2>
+        <p class="text-sm text-gray-400 max-w-md">Escolha ou dê play em um filme pelo seu celular para assistir aqui na TV em tempo real.</p>
+      </div>
+
+      <!-- Top HUD -->
+      <header id="tvTopHud" class="absolute top-0 inset-x-0 z-30 p-4 sm:p-6 bg-gradient-to-b from-black/90 via-black/45 to-transparent flex items-center justify-between gap-4 transition-opacity duration-300">
+        <div class="flex items-center gap-3 min-w-0">
+          <span class="px-2.5 py-1 rounded bg-[#e50914] text-white text-[11px] font-black uppercase tracking-wider flex items-center gap-1.5 flex-shrink-0">
+            <span class="w-2 h-2 rounded-full bg-white animate-pulse"></span> AO VIVO NA TV
+          </span>
+          <div class="min-w-0">
+            <h1 id="tvMediaTitle" class="text-base sm:text-xl font-extrabold text-white truncate">Aguardando mídia...</h1>
+            <p id="tvRoomSubtitle" class="text-xs text-gray-300 truncate">PK Party</p>
+          </div>
+        </div>
+
+        <div class="flex items-center gap-2.5 flex-shrink-0">
+          <button id="tvUnmuteBtn" type="button" class="hidden px-4 py-2.5 rounded-full bg-[#e50914] hover:bg-[#f6121d] text-white text-xs sm:text-sm font-extrabold flex items-center gap-2 cursor-pointer shadow-lg transition">
+            <i class="fas fa-volume-up"></i>
+            <span>Ativar Som</span>
+          </button>
+
+          <button id="tvToggleChatBtn" type="button" class="px-4 py-2.5 rounded-full bg-white/15 hover:bg-white/25 border border-white/20 text-white text-xs sm:text-sm font-bold flex items-center gap-2 cursor-pointer backdrop-blur-md transition">
+            <i class="fas fa-comments"></i>
+            <span>Chat</span>
+          </button>
+
+          <button id="tvFullscreenBtn" type="button" class="w-10 h-10 rounded-full bg-white/15 hover:bg-white/25 border border-white/20 text-white flex items-center justify-center cursor-pointer backdrop-blur-md transition" title="Tela Cheia">
+            <i class="fas fa-expand"></i>
+          </button>
+
+          <button id="tvDisconnectBtn" type="button" class="px-3.5 py-2.5 rounded-full bg-black/70 hover:bg-white/15 border border-white/15 text-gray-200 text-xs font-bold flex items-center gap-1.5 cursor-pointer transition" title="Desconectar TV">
+            <i class="fas fa-power-off"></i>
+            <span class="hidden sm:inline">Sair</span>
+          </button>
+        </div>
+      </header>
+
+      <!-- Floating Chat Overlay (visible when side chat is hidden) -->
+      <div id="tvFloatingChat" class="pointer-events-none absolute bottom-6 left-6 z-20 w-full max-w-md flex flex-col gap-2"></div>
+    </div>
+
+    <!-- Right Live Chat Panel (Messages synced from mobile in real time) -->
+    <aside id="tvSideChat" class="w-80 lg:w-96 h-full bg-[#0d0d12]/95 border-l border-white/10 flex flex-col flex-shrink-0">
+      <div class="p-4 border-b border-white/10 flex items-center justify-between bg-[#14141b]">
+        <div class="flex items-center gap-2">
+          <i class="fas fa-comment-dots text-[#0063e5]"></i>
+          <span class="text-sm font-extrabold uppercase tracking-wider text-white">Chat ao Vivo</span>
+        </div>
+        <span class="text-[11px] font-semibold text-gray-400">Envie pelo celular</span>
+      </div>
+
+      <div id="tvSideChatMessages" class="flex-1 overflow-y-auto p-4 space-y-3 text-sm"></div>
+    </aside>
+  </main>
+
+  <script type="module">
+    import Hls from 'hls.js';
+    import mpegts from 'mpegts.js';
+    import { extractSrcIfIframe, formatEmbedUrl } from './supabaseClient.js';
+    import { normalizeMediaStreamUrl, isDirectHostPenalized, markDirectHostPenalized } from './pkpartyUi.js';
+
+    const tvPairScreen = document.getElementById('tvPairScreen');
+    const tvPairForm = document.getElementById('tvPairForm');
+    const tvPairInput = document.getElementById('tvPairInput');
+    const tvPairError = document.getElementById('tvPairError');
+    const tvStageScreen = document.getElementById('tvStageScreen');
+
+    const tvNativeVideo = document.getElementById('tvNativeVideo');
+    const tvYoutubeWrap = document.getElementById('tvYoutubeWrap');
+    const tvIframe = document.getElementById('tvIframe');
+    const tvEmptyMedia = document.getElementById('tvEmptyMedia');
+    const tvMediaTitle = document.getElementById('tvMediaTitle');
+    const tvRoomSubtitle = document.getElementById('tvRoomSubtitle');
+    const tvTopHud = document.getElementById('tvTopHud');
+    const tvUnmuteBtn = document.getElementById('tvUnmuteBtn');
+    const tvToggleChatBtn = document.getElementById('tvToggleChatBtn');
+    const tvFullscreenBtn = document.getElementById('tvFullscreenBtn');
+    const tvDisconnectBtn = document.getElementById('tvDisconnectBtn');
+    const tvSideChat = document.getElementById('tvSideChat');
+    const tvSideChatMessages = document.getElementById('tvSideChatMessages');
+    const tvFloatingChat = document.getElementById('tvFloatingChat');
+
+    let eventSource = null;
+    let activeCode = '';
+    let activeHls = null;
+    let activeMpegts = null;
+    let tvStallTimer = null;
+    let tvWaitingTimer = null;
+    let ytPlayer = null;
+    let isYtReady = false;
+    let currentYtId = null;
+    let loadedMediaKey = '';
+    let fallbackTriedUrl = '';
+    let lastChatHash = '';
+    let seenFloatIds = new Set();
+    let initialChatSynced = false;
+    let hudTimer = null;
+
+    function escapeHtml(str) {
+      return String(str ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#039;');
+    }
+
+    function safeHttpUrl(rawUrl, fallback = '') {
+      const s = String(rawUrl || '').trim();
+      if (!s) return fallback;
+      try {
+        const parsed = new URL(s, window.location.origin);
+        if (parsed.protocol === 'http:' || parsed.protocol === 'https:') {
+          return parsed.href;
+        }
+      } catch (_) {}
+      return fallback;
+    }
+
+    function isDirectStreamUrl(url) {
+      if (!url) return false;
+      const clean = String(url).trim();
+      const isDirectExt = /\.(mp4|webm|m3u8|ogv|ogg|mov|m4v|mkv|ts|flv)(\?|#|$)/i.test(clean);
+      if (isDirectExt) return true;
+      if (clean.includes('/api/stream-video')) return true;
+      if (clean.includes('youtube.com') || clean.includes('youtu.be')) return false;
+      const isKnownEmbed =
+        /redetoons\.?|redetoon|\/cards\/|\.cards(?:\/|$)|\/embed\/|embed\.|player\.vimeo\.com|dailymotion\.com|twitch\.tv|streamtape|dood|mixdrop|filemoon/i.test(
+          clean
+        );
+      if (isKnownEmbed && !/^http:\/\//i.test(clean)) {
+        return false;
+      }
+      return true;
+    }
+
+    function getDirectHttpsFallbackUrl(cleanUrl) {
+      if (!cleanUrl || cleanUrl.includes('/api/stream-video')) return '';
+      if (/awnagk\.gviudclrb\.com/i.test(cleanUrl)) return '';
+      if (/^https?:\/\/(?:\d{1,3}\.){3}\d{1,3}(?::\d+)?(?:\/|$)/i.test(cleanUrl)) return '';
+      try {
+        const parsed = new URL(cleanUrl);
+        if (parsed.protocol === 'https:') {
+          return parsed.port && parsed.port !== '443' ? '' : parsed.toString();
+        }
+        if (parsed.protocol === 'http:') {
+          if (parsed.port && parsed.port !== '80') return '';
+          return cleanUrl
+            .replace(/^http:\/\//i, 'https://')
+            .replace(/^(https:\/\/[^/:]+):80(?=\/|$)/i, '$1');
+        }
+      } catch (_) {}
+      return '';
+    }
+
+    function clearTvTimers() {
+      if (tvStallTimer) {
+        clearTimeout(tvStallTimer);
+        tvStallTimer = null;
+      }
+      if (tvWaitingTimer) {
+        clearTimeout(tvWaitingTimer);
+        tvWaitingTimer = null;
+      }
+    }
+
+    function destroyHls() {
+      clearTvTimers();
+      if (activeHls) {
+        try { activeHls.destroy(); } catch (_) {}
+        activeHls = null;
+      }
+      if (activeMpegts) {
+        const inst = activeMpegts;
+        activeMpegts = null;
+        try {
+          if (typeof inst._disableStatisticsReporter === 'function') inst._disableStatisticsReporter();
+        } catch (_) {}
+        try { inst.pause(); } catch (_) {}
+        try { inst.unload(); } catch (_) {}
+        try { inst.detachMediaElement(); } catch (_) {}
+        try { inst.destroy(); } catch (_) {}
+      }
+    }
+
+    function destroyYt() {
+      if (ytPlayer) {
+        try { ytPlayer.destroy(); } catch (_) {}
+      }
+      ytPlayer = null;
+      isYtReady = false;
+      currentYtId = null;
+      if (tvYoutubeWrap) {
+        tvYoutubeWrap.classList.add('hidden');
+        tvYoutubeWrap.innerHTML = '<div id="tvYoutubePlayer" class="w-full h-full"></div>';
+      }
+    }
+
+    function loadYouTubeAPI(cb) {
+      if (window.YT && window.YT.Player) {
+        cb();
+        return;
+      }
+      if (!window._tvYtQueue) {
+        window._tvYtQueue = [];
+        window.onYouTubeIframeAPIReady = () => {
+          window._tvYtQueue.forEach((fn) => fn());
+          window._tvYtQueue = [];
+        };
+      }
+      window._tvYtQueue.push(cb);
+      if (!document.getElementById('yt-iframe-api-script')) {
+        const tag = document.createElement('script');
+        tag.id = 'yt-iframe-api-script';
+        tag.src = 'https://www.youtube.com/iframe_api';
+        document.head.appendChild(tag);
+      }
+    }
+
+    function wakeHud() {
+      if (!tvTopHud) return;
+      tvTopHud.classList.remove('opacity-0');
+      if (hudTimer) clearTimeout(hudTimer);
+      hudTimer = setTimeout(() => {
+        if (tvNativeVideo && !tvNativeVideo.paused) {
+          tvTopHud.classList.add('opacity-0');
+        }
+      }, 4500);
+    }
+
+    ['mousemove', 'keydown', 'touchstart', 'click'].forEach((evt) => {
+      document.addEventListener(evt, wakeHud, { passive: true });
+    });
+
+    async function tryPlayTvVideo(videoEl, shouldPlay, targetPos) {
+      if (!videoEl) return;
+      if (Number.isFinite(targetPos) && targetPos > 0.5) {
+        const diff = Math.abs((videoEl.currentTime || 0) - targetPos);
+        if (diff > 2.5 && videoEl.readyState >= 1) {
+          try { videoEl.currentTime = targetPos; } catch (_) {}
+        }
+      }
+      if (!shouldPlay) {
+        if (!videoEl.paused) videoEl.pause();
+        return;
+      }
+      if (!videoEl.paused) return;
+      try {
+        videoEl.muted = false;
+        await videoEl.play();
+        tvUnmuteBtn?.classList.add('hidden');
+      } catch (err) {
+        if (err?.name === 'AbortError') return;
+        try {
+          videoEl.muted = true;
+          await videoEl.play();
+          tvUnmuteBtn?.classList.remove('hidden');
+        } catch (_) {
+          tvUnmuteBtn?.classList.remove('hidden');
+        }
+      }
+    }
+
+    function applyTvMediaState(mediaState) {
+      if (!mediaState || !mediaState.media_url) {
+        loadedMediaKey = '';
+        fallbackTriedUrl = '';
+        destroyHls();
+        destroyYt();
+        if (tvNativeVideo) {
+          tvNativeVideo.pause();
+          tvNativeVideo.removeAttribute('src');
+          tvNativeVideo.classList.add('hidden');
+        }
+        if (tvIframe) {
+          try { tvIframe.src = 'about:blank'; } catch (_) {}
+          tvIframe.removeAttribute('src');
+          tvIframe.classList.add('hidden');
+        }
+        tvEmptyMedia?.classList.remove('hidden');
+        if (tvMediaTitle) tvMediaTitle.textContent = 'Aguardando mídia...';
+        return;
+      }
+
+      tvEmptyMedia?.classList.add('hidden');
+      if (tvMediaTitle) tvMediaTitle.textContent = mediaState.media_title || 'PK Party na TV';
+
+      const rawOriginal = normalizeMediaStreamUrl(mediaState.media_url) || safeHttpUrl(extractSrcIfIframe(mediaState.media_url), '');
+      if (!rawOriginal) return;
+
+      let cleanUrl = formatEmbedUrl(rawOriginal);
+      const isDirect = mediaState.player_type === 'html5' || isDirectStreamUrl(cleanUrl);
+      const isYoutube = !isDirect && (mediaState.player_type === 'youtube' || cleanUrl.includes('youtube.com') || cleanUrl.includes('youtu.be'));
+
+      const directHttpsFallback = getDirectHttpsFallbackUrl(rawOriginal);
+      const crossHostHttpsFallback = (() => {
+        try {
+          const p = new URL(rawOriginal);
+          if (/awnagk\.gviudclrb\.com/i.test(p.hostname) && /^\/vod\/[^/?#]+_media\.(?:mp4|webm|mov|m4v)$/i.test(p.pathname)) {
+            return `https://fcoidok.cisantkdh.com${p.pathname}${p.search}`;
+          }
+        } catch (_) {}
+        return '';
+      })();
+      const alternateVodMirror = (() => {
+        try {
+          const p = new URL(rawOriginal);
+          if (!/^\/vod\/[^/?#]+_media\.(?:mp4|webm|mov|m4v|ts|m3u8|flv|mkv)$/i.test(p.pathname)) return '';
+          if (/awnagk\.gviudclrb\.com/i.test(p.hostname)) {
+            return `https://fcoidok.cisantkdh.com${p.pathname}${p.search}`;
+          }
+          if (/fcoidok\.cisantkdh\.com/i.test(p.hostname)) {
+            return `http://awnagk.gviudclrb.com${p.pathname}${p.search}`;
+          }
+        } catch (_) {}
+        return '';
+      })();
+      const directStreamFallback = crossHostHttpsFallback || directHttpsFallback;
+      const preferProxyFirst =
+        !directStreamFallback ||
+        /redetoons\.?|redetoon/i.test(rawOriginal) ||
+        /\.(?:m3u8|ts|flv)(\?|#|$)/i.test(rawOriginal);
+
+      if (isDirect && preferProxyFirst && /^https?:\/\//i.test(cleanUrl) && !cleanUrl.includes('/api/stream-video')) {
+        cleanUrl = `/api/stream-video?url=${encodeURIComponent(rawOriginal)}`;
+      }
+
+      const latencySec = mediaState.is_playing && mediaState.updated_at
+        ? Math.min(8, Math.max(0, (Date.now() - Number(mediaState.updated_at)) / 1000))
+        : 0;
+      const targetPos = Math.max(0, (Number(mediaState.playback_position) || 0) + latencySec);
+      const playbackRate = Number(mediaState.playback_rate) || 1;
+      const mediaKey = `${mediaState.media_id || ''}|${cleanUrl}`;
+
+      if (isDirect) {
+        destroyYt();
+        if (tvIframe) {
+          try { tvIframe.src = 'about:blank'; } catch (_) {}
+          tvIframe.removeAttribute('src');
+          tvIframe.classList.add('hidden');
+        }
+        tvNativeVideo.classList.remove('hidden');
+
+        if (loadedMediaKey !== mediaKey) {
+          loadedMediaKey = mediaKey;
+          fallbackTriedUrl = '';
+          destroyHls();
+
+          const probeStreamKind = async (probeUrl, timeoutMs = 3000) => {
+            const controller = new AbortController();
+            const timer = setTimeout(() => controller.abort(), timeoutMs);
+            try {
+              let res = await fetch(probeUrl, {
+                method: 'GET',
+                headers: { Range: 'bytes=0-31' },
+                signal: controller.signal
+              });
+              if (res.status === 416 || res.status === 501) {
+                try { await res.body?.cancel?.(); } catch (_) {}
+                res = await fetch(probeUrl, { method: 'GET', signal: controller.signal });
+              }
+              if (!res.ok) {
+                try { await res.body?.cancel?.(); } catch (_) {}
+                return 'error';
+              }
+              const ct = (res.headers.get('content-type') || '').toLowerCase();
+              if (ct.includes('text/html') && !/\.m3u8(\?|#|$)/i.test(probeUrl)) {
+                try { await res.body?.cancel?.(); } catch (_) {}
+                return 'error';
+              }
+              let buf = new Uint8Array(0);
+              if (res.body && typeof res.body.getReader === 'function') {
+                const reader = res.body.getReader();
+                try {
+                  const { value } = await reader.read();
+                  if (value && value.byteLength > 0) buf = value.subarray(0, Math.min(value.byteLength, 256));
+                } finally {
+                  reader.cancel().catch(() => {});
+                }
+              } else {
+                buf = new Uint8Array(await res.arrayBuffer());
+              }
+              if (buf.length >= 1 && buf[0] === 0x47) return 'mpegts';
+              if (buf.length >= 3 && buf[0] === 0x46 && buf[1] === 0x4c && buf[2] === 0x56) return 'flv';
+              if (ct.includes('mp2t')) return 'mpegts';
+              if (ct.includes('x-flv')) return 'flv';
+              if (ct.includes('mpegurl') || ct.includes('m3u8')) return 'hls';
+              return 'native';
+            } catch (_) {
+              return 'error';
+            } finally {
+              clearTimeout(timer);
+            }
+          };
+
+          const tvCandidates = [];
+          const pushTvCand = (u) => {
+            if (u && !tvCandidates.includes(u)) tvCandidates.push(u);
+          };
+          if (preferProxyFirst || isDirectHostPenalized(directStreamFallback)) {
+            pushTvCand(`/api/stream-video?url=${encodeURIComponent(rawOriginal)}`);
+            if (alternateVodMirror) pushTvCand(`/api/stream-video?url=${encodeURIComponent(alternateVodMirror)}`);
+            if (directHttpsFallback) pushTvCand(directHttpsFallback);
+            if (crossHostHttpsFallback) pushTvCand(crossHostHttpsFallback);
+            pushTvCand(`/api/stream-video?url=${encodeURIComponent(rawOriginal)}&_r=${Date.now()}`);
+          } else {
+            pushTvCand(directStreamFallback);
+            if (alternateVodMirror && !/awnagk\.gviudclrb\.com/i.test(rawOriginal)) {
+              pushTvCand(`/api/stream-video?url=${encodeURIComponent(alternateVodMirror)}`);
+            }
+            pushTvCand(`/api/stream-video?url=${encodeURIComponent(rawOriginal)}`);
+            if (directHttpsFallback) pushTvCand(directHttpsFallback);
+            if (crossHostHttpsFallback) pushTvCand(crossHostHttpsFallback);
+            pushTvCand(`/api/stream-video?url=${encodeURIComponent(directStreamFallback)}&_r=${Date.now()}`);
+          }
+          const probedTvUrls = new Set();
+          let tvResumeTimeSec = 0;
+
+          const getTvBufferedEnd = () => {
+            try {
+              if (tvNativeVideo?.buffered?.length > 0) return tvNativeVideo.buffered.end(tvNativeVideo.buffered.length - 1);
+            } catch (_) {}
+            return 0;
+          };
+
+          const attachSource = (srcToLoad, candIdx = 0) => {
+            const isHls = /\.m3u8(\?|#|$)/i.test(rawOriginal) || /\.m3u8(\?|#|$)/i.test(srcToLoad);
+            const isTs = /\.(ts|flv)(\?|#|$)/i.test(rawOriginal);
+            const startMpegts = (kind = 'mpegts', tsUrlOverride = '') => {
+              destroyHls();
+              if (!mpegts?.isSupported?.()) return false;
+              const proxyTsUrl = tsUrlOverride || `/api/stream-video?url=${encodeURIComponent(rawOriginal)}`;
+              const altProxyTsUrl = alternateVodMirror ? `/api/stream-video?url=${encodeURIComponent(alternateVodMirror)}` : '';
+              try {
+                const player = mpegts.createPlayer(
+                  { type: kind === 'flv' ? 'flv' : 'mpegts', isLive: false, url: proxyTsUrl },
+                  {
+                    enableWorker: false,
+                    lazyLoad: true,
+                    lazyLoadMaxDuration: 60,
+                    lazyLoadRecoverDuration: 20,
+                    rangeLoadZeroStart: true,
+                    statisticsInfoReportInterval: 60000
+                  }
+                );
+                activeMpegts = player;
+                const onMpegtsError = () => {
+                  if (activeMpegts !== player) return;
+                  try {
+                    if (typeof player._disableStatisticsReporter === 'function') player._disableStatisticsReporter();
+                  } catch (_) {}
+                  setTimeout(() => {
+                    if (activeMpegts === player) destroyHls();
+                    if (loadedMediaKey === mediaKey && altProxyTsUrl && proxyTsUrl !== altProxyTsUrl) {
+                      if (startMpegts(kind, altProxyTsUrl)) return;
+                    }
+                    if (loadedMediaKey === mediaKey && directStreamFallback && proxyTsUrl !== directStreamFallback) {
+                      startMpegts(kind, directStreamFallback);
+                    }
+                  }, 0);
+                };
+                if (mpegts.Events?.ERROR) player.on(mpegts.Events.ERROR, onMpegtsError);
+                if (mpegts.Events?.ERROR !== 'error') player.on('error', onMpegtsError);
+                player.attachMediaElement(tvNativeVideo);
+                player.load();
+                tryPlayTvVideo(tvNativeVideo, Boolean(mediaState.is_playing), targetPos);
+                return true;
+              } catch (_) {
+                destroyHls();
+                return false;
+              }
+            };
+
+            if (isTs) {
+              (async () => {
+                const proxyTsUrl = `/api/stream-video?url=${encodeURIComponent(rawOriginal)}`;
+                const probeTargets = [proxyTsUrl];
+                if (alternateVodMirror) probeTargets.push(`/api/stream-video?url=${encodeURIComponent(alternateVodMirror)}`);
+                for (const tUrl of probeTargets) {
+                  if (loadedMediaKey !== mediaKey) return;
+                  probedTvUrls.add(tUrl);
+                  const kind = await probeStreamKind(tUrl);
+                  if (loadedMediaKey !== mediaKey) return;
+                  if (kind === 'mpegts' || kind === 'flv') {
+                    if (startMpegts(kind, tUrl)) return;
+                  } else if (kind === 'native') {
+                    tvNativeVideo.src = tUrl;
+                    tryPlayTvVideo(tvNativeVideo, Boolean(mediaState.is_playing), targetPos);
+                    return;
+                  }
+                }
+              })();
+              return;
+            }
+
+            if (isHls && Hls.isSupported() && !tvNativeVideo.canPlayType('application/vnd.apple.mpegurl')) {
+              activeHls = new Hls({ enableWorker: true });
+              activeHls.loadSource(srcToLoad);
+              activeHls.attachMedia(tvNativeVideo);
+              activeHls.on(Hls.Events.MANIFEST_PARSED, () => {
+                tryPlayTvVideo(tvNativeVideo, Boolean(mediaState.is_playing), targetPos);
+              });
+              activeHls.on(Hls.Events.ERROR, (_e, data) => {
+                if (data?.fatal && candIdx + 1 < tvCandidates.length) {
+                  const nextIdx = candIdx + 1;
+                  fallbackTriedUrl = rawOriginal;
+                  destroyHls();
+                  attachSource(tvCandidates[nextIdx], nextIdx);
+                }
+              });
+            } else {
+              let currentCandIdx = candIdx;
+              let advancingTv = false;
+
+              const armTvWatchdog = (src, extendedOnce = false, startBuf = 0) => {
+                clearTvTimers();
+                const isDirect = !String(src || '').includes('/api/stream-video');
+                const hasMore = currentCandIdx + 1 < tvCandidates.length;
+                const waitMs = extendedOnce
+                  ? (isDirect ? 2500 : 5000)
+                  : (hasMore ? (isDirect ? 5000 : 12000) : 20000);
+                tvStallTimer = setTimeout(() => {
+                  if (loadedMediaKey !== mediaKey) return;
+                  if (tvNativeVideo.readyState < 2 && !tvNativeVideo.error) {
+                    const curBuf = getTvBufferedEnd();
+                    if (!extendedOnce && (curBuf > startBuf + 0.05 || (!isDirect && tvNativeVideo.networkState === 2))) {
+                      armTvWatchdog(src, true, curBuf);
+                      return;
+                    }
+                    if (isDirect) markDirectHostPenalized(src);
+                    advanceTvCandidate(true);
+                  }
+                }, waitMs);
+              };
+
+              const advanceTvCandidate = async (fromWatchdog = false) => {
+                if (loadedMediaKey !== mediaKey || advancingTv) return;
+                advancingTv = true;
+                try {
+                  clearTvTimers();
+                  const curPos = Number(tvNativeVideo.currentTime || 0);
+                  if (Number.isFinite(curPos) && curPos > 2) tvResumeTimeSec = curPos;
+                  const cur = String(tvNativeVideo.currentSrc || tvNativeVideo.src || '');
+                  if (cur && !cur.includes('/api/stream-video')) markDirectHostPenalized(cur);
+                  const errCode = Number(tvNativeVideo.error?.code || 0);
+                  const probeTarget = cur || tvCandidates[currentCandIdx];
+                  const shouldProbe =
+                    !fromWatchdog &&
+                    probeTarget &&
+                    probeTarget.includes('/api/stream-video') &&
+                    !probeTarget.includes('_r=') &&
+                    !probedTvUrls.has(probeTarget) &&
+                    (errCode === 3 || (errCode === 4 && (currentCandIdx === 0 || currentCandIdx + 1 >= tvCandidates.length))) &&
+                    mpegts?.isSupported?.();
+                  if (shouldProbe) {
+                    probedTvUrls.add(probeTarget);
+                    const kind = await probeStreamKind(probeTarget, errCode === 3 ? 3000 : 1800);
+                    if (loadedMediaKey !== mediaKey) return;
+                    if ((kind === 'mpegts' || kind === 'flv') && startMpegts(kind, probeTarget)) return;
+                  }
+                  if (currentCandIdx + 1 < tvCandidates.length) {
+                    currentCandIdx += 1;
+                    const nextSrc = tvCandidates[currentCandIdx];
+                    armTvWatchdog(nextSrc);
+                    tvNativeVideo.src = nextSrc;
+                    tvNativeVideo.load();
+                    tryPlayTvVideo(tvNativeVideo, Boolean(mediaState.is_playing), tvResumeTimeSec || targetPos);
+                  }
+                } finally {
+                  advancingTv = false;
+                }
+              };
+
+              const scheduleTvStallRecovery = () => {
+                if (loadedMediaKey !== mediaKey) return;
+                if (tvWaitingTimer) { clearTimeout(tvWaitingTimer); tvWaitingTimer = null; }
+                if (!tvNativeVideo.paused && !tvNativeVideo.ended && tvNativeVideo.readyState < 3) {
+                  const snapT = Number(tvNativeVideo.currentTime || 0);
+                  const snapB = getTvBufferedEnd();
+                  tvWaitingTimer = setTimeout(() => {
+                    tvWaitingTimer = null;
+                    if (loadedMediaKey !== mediaKey) return;
+                    if (!tvNativeVideo.paused && !tvNativeVideo.ended && tvNativeVideo.readyState < 3) {
+                      const noProg = Math.abs((tvNativeVideo.currentTime || 0) - snapT) < 0.1 && getTvBufferedEnd() <= snapB + 0.2;
+                      if (noProg && currentCandIdx + 1 < tvCandidates.length) {
+                        advanceTvCandidate(true);
+                      } else if (!noProg) {
+                        scheduleTvStallRecovery();
+                      }
+                    }
+                  }, 10000);
+                }
+              };
+
+              tvNativeVideo.onerror = () => advanceTvCandidate(false);
+              tvNativeVideo.onloadeddata = () => clearTvTimers();
+              tvNativeVideo.oncanplay = () => clearTvTimers();
+              tvNativeVideo.onplaying = () => clearTvTimers();
+              tvNativeVideo.onwaiting = scheduleTvStallRecovery;
+              tvNativeVideo.onstalled = scheduleTvStallRecovery;
+              armTvWatchdog(srcToLoad);
+              tvNativeVideo.src = srcToLoad;
+              tvNativeVideo.load();
+              const onMeta = () => {
+                const desiredPos = tvResumeTimeSec > 2 ? tvResumeTimeSec : targetPos;
+                tvResumeTimeSec = 0;
+                if (desiredPos > 1) {
+                  try { tvNativeVideo.currentTime = desiredPos; } catch (_) {}
+                }
+                tvNativeVideo.removeEventListener('loadedmetadata', onMeta);
+              };
+              tvNativeVideo.addEventListener('loadedmetadata', onMeta);
+              tryPlayTvVideo(tvNativeVideo, Boolean(mediaState.is_playing), targetPos);
+            }
+          };
+
+          attachSource(tvCandidates[0] || cleanUrl, 0);
+        } else {
+          if (Math.abs((tvNativeVideo.playbackRate || 1) - playbackRate) > 0.05) {
+            tvNativeVideo.playbackRate = playbackRate;
+          }
+          tryPlayTvVideo(tvNativeVideo, Boolean(mediaState.is_playing), targetPos);
+        }
+      } else if (isYoutube) {
+        destroyHls();
+        if (tvNativeVideo) {
+          tvNativeVideo.pause();
+          tvNativeVideo.classList.add('hidden');
+        }
+        if (tvIframe) {
+          try { tvIframe.src = 'about:blank'; } catch (_) {}
+          tvIframe.removeAttribute('src');
+          tvIframe.classList.add('hidden');
+        }
+        const match = cleanUrl.match(/(?:embed\/|v=|\/v\/|youtu\.be\/)([a-zA-Z0-9_-]{11})/);
+        const videoId = match?.[1] || '';
+        if (videoId) {
+          tvYoutubeWrap.classList.remove('hidden');
+          if (currentYtId !== videoId) {
+            destroyYt();
+            tvYoutubeWrap.classList.remove('hidden');
+            currentYtId = videoId;
+            loadYouTubeAPI(() => {
+              ytPlayer = new window.YT.Player('tvYoutubePlayer', {
+                videoId,
+                playerVars: { autoplay: 1, controls: 0, rel: 0, modestbranding: 1, origin: window.location.origin },
+                events: {
+                  onReady: () => {
+                    isYtReady = true;
+                    if (targetPos > 1) ytPlayer.seekTo(targetPos, true);
+                    if (mediaState.is_playing) ytPlayer.playVideo();
+                    else ytPlayer.pauseVideo();
+                  }
+                }
+              });
+            });
+          } else if (ytPlayer && isYtReady) {
+            const cur = ytPlayer.getCurrentTime?.() || 0;
+            if (Math.abs(cur - targetPos) > 4) ytPlayer.seekTo(targetPos, true);
+            const st = ytPlayer.getPlayerState?.();
+            if (mediaState.is_playing && st !== window.YT?.PlayerState?.PLAYING) ytPlayer.playVideo();
+            else if (!mediaState.is_playing && st === window.YT?.PlayerState?.PLAYING) ytPlayer.pauseVideo();
+          }
+        }
+      } else {
+        destroyHls();
+        destroyYt();
+        if (tvNativeVideo) {
+          tvNativeVideo.pause();
+          tvNativeVideo.classList.add('hidden');
+        }
+        tvIframe.classList.remove('hidden');
+        if (loadedMediaKey !== mediaKey) {
+          loadedMediaKey = mediaKey;
+          tvIframe.src = cleanUrl;
+        }
+      }
+    }
+
+    function pushFloatingToast(msg) {
+      if (!tvFloatingChat || !tvSideChat?.classList.contains('hidden')) return;
+      const card = document.createElement('div');
+      card.className = 'bg-black/80 backdrop-blur-xl border border-white/15 rounded-2xl px-4 py-2.5 shadow-2xl flex items-start gap-2.5 transition-all duration-300';
+      const name = escapeHtml(msg.sender_name || 'Usuário');
+      const isGif = msg.msg_type === 'gif';
+      const contentHtml = isGif
+        ? `<img src="${escapeHtml(safeHttpUrl(msg.content, ''))}" class="w-16 h-16 object-contain rounded-lg mt-1" alt="Sticker" />`
+        : `<p class="text-sm text-gray-100 break-words leading-snug">${escapeHtml(msg.content || '')}</p>`;
+
+      card.innerHTML = `
+        <div class="min-w-0">
+          <div class="text-xs font-extrabold ${msg.is_admin ? 'text-amber-300' : 'text-sky-300'}">${name}</div>
+          ${contentHtml}
+        </div>`;
+      tvFloatingChat.appendChild(card);
+      while (tvFloatingChat.children.length > 4) {
+        tvFloatingChat.removeChild(tvFloatingChat.firstChild);
+      }
+      setTimeout(() => {
+        card.classList.add('opacity-0');
+        setTimeout(() => card.remove(), 300);
+      }, 5500);
+    }
+
+    function renderTvMessages(messages = [], pollVotesByMsg = {}) {
+      if (!tvSideChatMessages || !Array.isArray(messages)) return;
+      const hash = messages.map((m) => `${m.id}:${(pollVotesByMsg[m.id] || []).length}`).join('|');
+      if (hash === lastChatHash) return;
+      lastChatHash = hash;
+
+      if (!initialChatSynced) {
+        messages.forEach((m) => { if (m.id) seenFloatIds.add(m.id); });
+        initialChatSynced = true;
+      } else {
+        messages.forEach((m) => {
+          if (m.id && !seenFloatIds.has(m.id)) {
+            seenFloatIds.add(m.id);
+            if (m.msg_type !== 'system') pushFloatingToast(m);
+          }
+        });
+      }
+
+      const frag = document.createDocumentFragment();
+      messages.forEach((msg) => {
+        const div = document.createElement('div');
+        if (msg.msg_type === 'system') {
+          div.className = 'text-center text-xs text-sky-300 bg-[#0063e5]/10 border border-[#0063e5]/25 rounded-xl py-1.5 px-3';
+          div.textContent = msg.content || '';
+        } else if (msg.msg_type === 'poll' && msg.poll_data) {
+          const votesList = Array.isArray(pollVotesByMsg[msg.id]) ? pollVotesByMsg[msg.id] : [];
+          const total = votesList.length;
+          const opts = Array.isArray(msg.poll_data.options) ? msg.poll_data.options : [];
+          const optsHtml = opts.map((opt, idx) => {
+            const label = typeof opt === 'string' ? opt : (opt.text || opt.label || `Opção ${idx + 1}`);
+            const count = votesList.filter((v) => Number(v.option_index ?? v.optionIndex) === idx).length;
+            const pct = total > 0 ? Math.round((count / total) * 100) : 0;
+            return `<div class="relative rounded-lg bg-black/50 border border-white/10 px-2.5 py-1.5 overflow-hidden">
+              <div class="absolute inset-y-0 left-0 bg-amber-500/25" style="width:${pct}%"></div>
+              <div class="relative flex justify-between text-xs font-bold">
+                <span class="truncate pr-2">${escapeHtml(label)}</span>
+                <span class="text-amber-300 flex-shrink-0">${pct}%</span>
+              </div>
+            </div>`;
+          }).join('');
+          div.className = 'p-3 rounded-2xl bg-[#181820] border border-amber-500/40 space-y-2';
+          div.innerHTML = `
+            <div class="text-[11px] font-black uppercase text-amber-400">🍿 Enquete • ${escapeHtml(msg.sender_name || '')}</div>
+            <div class="text-sm font-extrabold text-white">${escapeHtml(msg.poll_data.question || '')}</div>
+            <div class="space-y-1.5">${optsHtml}</div>
+          `;
+        } else {
+          const sender = escapeHtml(msg.sender_name || 'Usuário');
+          const avatar = safeHttpUrl(msg.sender_avatar, '');
+          const isGif = msg.msg_type === 'gif';
+          const contentHtml = isGif
+            ? `<img src="${escapeHtml(safeHttpUrl(msg.content, ''))}" class="w-28 h-auto rounded-xl border border-white/15 mt-1 bg-black/40" alt="Sticker" />`
+            : `<p class="text-sm text-gray-100 break-words leading-snug mt-0.5">${escapeHtml(msg.content || '')}</p>`;
+
+          div.className = 'flex items-start gap-2.5 bg-white/[0.04] border border-white/5 rounded-2xl p-2.5';
+          div.innerHTML = `
+            <div class="w-8 h-8 rounded-full overflow-hidden bg-[#0063e5] flex items-center justify-center text-xs font-black flex-shrink-0">
+              ${avatar ? `<img src="${escapeHtml(avatar)}" class="w-full h-full object-cover" onerror="this.remove()" />` : escapeHtml((sender[0] || 'U').toUpperCase())}
+            </div>
+            <div class="min-w-0 flex-1">
+              <div class="flex items-center gap-1.5">
+                <span class="text-xs font-extrabold ${msg.is_admin ? 'text-amber-300' : 'text-sky-300'} truncate">${sender}</span>
+                ${msg.sender_vip ? '<span class="px-1 py-0.2 bg-amber-400 text-black text-[9px] font-black rounded">VIP</span>' : ''}
+              </div>
+              ${contentHtml}
+            </div>`;
+        }
+        frag.appendChild(div);
+      });
+
+      tvSideChatMessages.innerHTML = '';
+      tvSideChatMessages.appendChild(frag);
+      tvSideChatMessages.scrollTop = tvSideChatMessages.scrollHeight;
+    }
+
+    function disconnectTv(message = '') {
+      if (eventSource) {
+        eventSource.close();
+        eventSource = null;
+      }
+      activeCode = '';
+      loadedMediaKey = '';
+      initialChatSynced = false;
+      seenFloatIds.clear();
+      destroyHls();
+      destroyYt();
+      if (tvNativeVideo) {
+        tvNativeVideo.pause();
+        tvNativeVideo.removeAttribute('src');
+      }
+      if (tvIframe) {
+        try { tvIframe.src = 'about:blank'; } catch (_) {}
+        tvIframe.removeAttribute('src');
+      }
+      tvStageScreen.classList.add('hidden');
+      tvPairScreen.classList.remove('hidden');
+      if (message && tvPairError) {
+        tvPairError.textContent = message;
+        tvPairError.classList.remove('hidden');
+      }
+    }
+
+    function connectToTvSession(rawCode) {
+      const code = String(rawCode || '').trim().toUpperCase().replace(/[^A-Z0-9]/g, '');
+      if (!code || code.length < 4) {
+        if (tvPairError) {
+          tvPairError.textContent = 'Digite o código válido exibido no seu celular.';
+          tvPairError.classList.remove('hidden');
+        }
+        return;
+      }
+
+      tvPairError?.classList.add('hidden');
+      if (eventSource) {
+        eventSource.close();
+        eventSource = null;
+      }
+      activeCode = code;
+      const es = new EventSource(`/api/tv/stream/${encodeURIComponent(code)}`);
+      eventSource = es;
+
+      const handlePayload = (ev) => {
+        try {
+          const data = JSON.parse(ev.data || '{}');
+          tvPairScreen.classList.add('hidden');
+          tvStageScreen.classList.remove('hidden');
+          const isSolo = data.roomCode === 'SOLO';
+          if (tvRoomSubtitle) {
+            tvRoomSubtitle.textContent = isSolo
+              ? `${data.roomName || 'PK FILMES'} • Transmissão Direta`
+              : `${data.roomName || 'Sala PK Party'} • Código da sala: ${data.roomCode || code}`;
+          }
+          if (isSolo) {
+            tvSideChat?.classList.add('hidden');
+            tvToggleChatBtn?.classList.add('hidden');
+          } else {
+            tvToggleChatBtn?.classList.remove('hidden');
+          }
+          applyTvMediaState(data.mediaState || null);
+          renderTvMessages(data.messages || [], data.pollVotesByMsg || {});
+        } catch (_) {}
+      };
+
+      es.addEventListener('init', handlePayload);
+      es.addEventListener('sync', handlePayload);
+      es.addEventListener('closed', (ev) => {
+        let reason = 'Transmissão encerrada pelo celular.';
+        try { reason = JSON.parse(ev.data || '{}').reason || reason; } catch (_) {}
+        disconnectTv(reason);
+      });
+      es.onerror = () => {
+        if (es.readyState === EventSource.CLOSED) {
+          disconnectTv('Código não encontrado ou transmissão encerrada. Confira o código no celular.');
+        }
+      };
+    }
+
+    tvPairForm?.addEventListener('submit', (e) => {
+      e.preventDefault();
+      connectToTvSession(tvPairInput?.value || '');
+    });
+
+    tvUnmuteBtn?.addEventListener('click', () => {
+      if (tvNativeVideo) {
+        tvNativeVideo.muted = false;
+        tvNativeVideo.play().catch(() => {});
+      }
+      tvUnmuteBtn.classList.add('hidden');
+    });
+
+    tvToggleChatBtn?.addEventListener('click', () => {
+      tvSideChat?.classList.toggle('hidden');
+      if (!tvSideChat?.classList.contains('hidden')) {
+        tvFloatingChat.innerHTML = '';
+      }
+    });
+
+    tvFullscreenBtn?.addEventListener('click', () => {
+      if (!document.fullscreenElement) {
+        document.documentElement.requestFullscreen?.().catch(() => {});
+      } else {
+        document.exitFullscreen?.().catch(() => {});
+      }
+    });
+
+    tvDisconnectBtn?.addEventListener('click', () => {
+      disconnectTv('');
+    });
+
+    window.addEventListener('keydown', (e) => {
+      if (tvStageScreen.classList.contains('hidden')) return;
+      if (e.key.toLowerCase() === 'c') tvToggleChatBtn?.click();
+      if (e.key.toLowerCase() === 'f') tvFullscreenBtn?.click();
+    });
+
+    const params = new URLSearchParams(window.location.search);
+    const urlCode = params.get('code') || params.get('tv');
+    if (urlCode) {
+      if (tvPairInput) tvPairInput.value = urlCode.toUpperCase();
+      connectToTvSession(urlCode);
+    }
+  </script>
+</body>
+</html>

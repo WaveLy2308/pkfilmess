@@ -1,0 +1,27 @@
+name = "filmasso-media-cdn"
+main = "worker/mediaWorker.ts"
+compatibility_date = "2026-11-01"
+compatibility_flags = ["nodejs_compat"]
+
+[vars]
+MEDIA_BLOCK_SIZE_BYTES = "4194304"
+MEDIA_CACHE_MAX_BYTES = "536870912000"
+
+[[r2_buckets]]
+binding = "MEDIA_CACHE_BUCKET"
+bucket_name = "filmasso-media-cache"
+
+[[durable_objects.bindings]]
+name = "COALESCER_DO"
+class_name = "MediaCoalescerDO"
+
+[[durable_objects.bindings]]
+name = "RATE_LIMITER_DO"
+class_name = "RateLimiterDO"
+
+[[migrations]]
+tag = "v1"
+new_sqlite_classes = ["MediaCoalescerDO", "RateLimiterDO"]
+
+[triggers]
+crons = ["*/15 * * * *"]

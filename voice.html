@@ -1,0 +1,986 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Painel de Análise de Voz - Monitoramento de Canais</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap');
+        body {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            background-color: #07090e;
+            color: #f1f5f9;
+            -webkit-tap-highlight-color: transparent;
+        }
+        .glass-panel {
+            background: rgba(15, 23, 42, 0.75);
+            backdrop-filter: blur(16px);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+        }
+        .glass-card {
+            background: rgba(30, 41, 59, 0.5);
+            border: 1px solid rgba(255, 255, 255, 0.06);
+        }
+        .vu-bar {
+            transition: width 0.08s ease-out;
+        }
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar {
+            width: 5px;
+            height: 5px;
+        }
+        ::-webkit-scrollbar-track {
+            background: rgba(0, 0, 0, 0.2);
+        }
+        ::-webkit-scrollbar-thumb {
+            background: rgba(124, 58, 237, 0.4);
+            border-radius: 10px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: rgba(124, 58, 237, 0.7);
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col bg-[#07090e] text-slate-100">
+
+    <!-- Voice Audit Auth Overlay -->
+    <div id="voiceAuthOverlay" class="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/90 backdrop-blur-xl p-4">
+        <div class="glass-panel p-6 sm:p-8 rounded-3xl shadow-2xl max-w-sm w-full text-center border border-purple-500/20">
+            <div class="w-14 h-14 bg-purple-600/20 border border-purple-500/30 rounded-2xl flex items-center justify-center mx-auto mb-4 text-purple-400">
+                <i class="fas fa-shield-alt text-2xl"></i>
+            </div>
+            <h2 class="text-lg font-extrabold text-white mb-1">Acesso de Auditoria</h2>
+            <p class="text-xs text-slate-400 mb-5">Entre com sua conta de Administrador ou Auditor para monitorar canais.</p>
+            <form id="voiceAuthForm" class="space-y-3 text-left">
+                <div>
+                    <label for="voiceAuthEmail" class="text-[10px] font-bold uppercase tracking-wider text-slate-400">E-mail</label>
+                    <input id="voiceAuthEmail" type="email" required autocomplete="email" placeholder="admin@exemplo.com" class="mt-1 w-full bg-slate-900 border border-white/10 rounded-xl px-3.5 py-2.5 text-xs text-white focus:outline-none focus:border-purple-500">
+                </div>
+                <div>
+                    <label for="voiceAuthPassword" class="text-[10px] font-bold uppercase tracking-wider text-slate-400">Senha</label>
+                    <input id="voiceAuthPassword" type="password" required autocomplete="current-password" placeholder="••••••••" class="mt-1 w-full bg-slate-900 border border-white/10 rounded-xl px-3.5 py-2.5 text-xs text-white focus:outline-none focus:border-purple-500">
+                </div>
+                <p id="voiceAuthError" class="hidden text-red-400 text-xs font-semibold bg-red-500/10 border border-red-500/25 rounded-xl px-3 py-2"></p>
+                <button id="voiceAuthSubmit" type="submit" class="w-full py-2.5 rounded-xl bg-purple-600 hover:bg-purple-500 text-white font-bold text-xs uppercase tracking-wider transition cursor-pointer">
+                    Entrar no Painel
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Top Header Navigation -->
+    <header class="glass-panel sticky top-0 z-40 px-4 py-3 border-b border-white/10 flex items-center justify-between">
+        <div class="flex items-center gap-3">
+            <div class="w-9 h-9 rounded-xl bg-gradient-to-tr from-purple-600 to-indigo-500 flex items-center justify-center text-white shadow-lg shadow-purple-500/20">
+                <i class="fas fa-microphone-alt text-base"></i>
+            </div>
+            <div>
+                <h1 class="text-sm sm:text-base font-extrabold tracking-tight text-white flex items-center gap-2">
+                    Painel de Análise de Voz
+                    <span class="px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-400 border border-emerald-500/30 text-[10px] font-bold uppercase tracking-wider">
+                        <i class="fas fa-shield-alt mr-1"></i> Modo Auditoria
+                    </span>
+                </h1>
+                <p class="text-[11px] text-slate-400">Monitoramento e análise técnica em tempo real de canais LiveKit</p>
+            </div>
+        </div>
+
+        <div class="flex items-center gap-2">
+            <span id="voiceSessionBadge" class="hidden sm:inline-flex items-center gap-1.5 px-2.5 py-1 rounded-xl bg-slate-900/80 border border-white/10 text-[11px] text-slate-300 font-semibold"></span>
+            <button id="voiceLogoutBtn" type="button" onclick="voiceSignOut()" class="hidden px-3 py-1.5 rounded-xl bg-red-600/20 hover:bg-red-600/30 text-red-300 text-xs font-semibold border border-red-500/30 transition flex items-center gap-1.5 cursor-pointer">
+                <i class="fas fa-sign-out-alt text-[10px]"></i> Sair
+            </button>
+            <a href="pkparty.html" class="px-3 py-1.5 rounded-xl bg-slate-800/80 hover:bg-slate-700 text-slate-300 text-xs font-semibold border border-white/10 transition flex items-center gap-1.5">
+                <i class="fas fa-arrow-left text-[10px]"></i> Watch Party
+            </a>
+            <a href="admin.html" class="px-3 py-1.5 rounded-xl bg-purple-600/20 hover:bg-purple-600/30 text-purple-300 text-xs font-semibold border border-purple-500/30 transition flex items-center gap-1.5">
+                <i class="fas fa-cog text-[10px]"></i> Admin
+            </a>
+        </div>
+    </header>
+
+    <!-- Main Container -->
+    <main class="flex-1 max-w-7xl w-full mx-auto p-3 sm:p-6 grid grid-cols-1 lg:grid-cols-12 gap-5">
+
+        <!-- Left Column: Room Selector & Control Panel (4 cols) -->
+        <div class="lg:col-span-4 flex flex-col gap-5">
+            <!-- Room Selection Box -->
+            <div class="glass-panel p-4 sm:p-5 rounded-2xl shadow-xl flex flex-col gap-4">
+                <div class="flex items-center justify-between border-b border-white/10 pb-3">
+                    <h2 class="text-xs sm:text-sm font-bold uppercase tracking-wider text-purple-400 flex items-center gap-2">
+                        <i class="fas fa-satellite-dish"></i> Selecionar Canal
+                    </h2>
+                    <span id="roomStatusBadge" class="px-2 py-0.5 rounded-full bg-slate-800 text-slate-400 text-[10px] font-bold border border-white/5">
+                        Off-line
+                    </span>
+                </div>
+
+                <!-- Manual Room Input -->
+                <div class="flex flex-col gap-1.5">
+                    <label class="text-[11px] font-medium text-slate-400">Código da Sala / ID</label>
+                    <div class="flex gap-2">
+                        <input id="roomInput" type="text" placeholder="Ex: TEST_ROOM ou SALA123" value="TEST_ROOM" class="flex-1 px-3 py-2 rounded-xl bg-slate-900/90 border border-white/10 text-xs font-bold text-white focus:outline-none focus:border-purple-500 transition">
+                        <button id="connectBtn" onclick="toggleConnect()" class="px-4 py-2 rounded-xl bg-purple-600 hover:bg-purple-500 active:scale-95 text-white text-xs font-bold transition shadow-lg shadow-purple-600/30 flex items-center gap-1.5 cursor-pointer">
+                            <i class="fas fa-plug text-[10px]"></i> Conectar
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Active Firebase Rooms List -->
+                <div class="flex flex-col gap-2 mt-1">
+                    <div class="flex items-center justify-between">
+                        <span class="text-[11px] font-semibold text-slate-400">Salas Ativas Detectadas</span>
+                        <button onclick="loadActiveRooms()" class="text-[10px] text-purple-400 hover:text-purple-300 flex items-center gap-1 cursor-pointer">
+                            <i class="fas fa-sync-alt text-[9px]"></i> Atualizar
+                        </button>
+                    </div>
+                    <div id="activeRoomsContainer" class="max-h-40 overflow-y-auto flex flex-col gap-1.5 pr-1">
+                        <div class="text-center py-4 text-xs text-slate-500 italic">Carregando salas...</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Monitor Audio Settings -->
+            <div class="glass-panel p-4 sm:p-5 rounded-2xl shadow-xl flex flex-col gap-4">
+                <h2 class="text-xs sm:text-sm font-bold uppercase tracking-wider text-purple-400 border-b border-white/10 pb-3 flex items-center gap-2">
+                    <i class="fas fa-sliders-h"></i> Controles de Saída de Áudio
+                </h2>
+
+                <div class="flex flex-col gap-3">
+                    <div class="flex items-center justify-between">
+                        <span class="text-xs text-slate-300 font-medium flex items-center gap-2">
+                            <i id="volumeIcon" class="fas fa-volume-up text-purple-400"></i> Volume do Monitor
+                        </span>
+                        <span id="volumeVal" class="text-xs font-mono text-purple-300 font-bold">100%</span>
+                    </div>
+                    <input id="volumeSlider" type="range" min="0" max="100" value="100" oninput="setMasterVolume(this.value)" class="w-full accent-purple-500 cursor-pointer bg-slate-800 rounded-lg h-2">
+
+                    <div class="flex gap-2 mt-2">
+                        <button id="muteToggleBtn" onclick="toggleMuteMonitor()" class="flex-1 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 border border-white/10 text-xs font-semibold transition flex items-center justify-center gap-2 cursor-pointer">
+                            <i class="fas fa-volume-up text-purple-400"></i> <span>Mute Som</span>
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Voice Activity Log -->
+            <div class="glass-panel p-4 sm:p-5 rounded-2xl shadow-xl flex-1 flex flex-col gap-3 min-h-[220px]">
+                <div class="flex items-center justify-between border-b border-white/10 pb-2">
+                    <h2 class="text-xs font-bold uppercase tracking-wider text-slate-400 flex items-center gap-2">
+                        <i class="fas fa-list-alt"></i> Registro de Eventos
+                    </h2>
+                    <button onclick="clearLogs()" class="text-[10px] text-slate-500 hover:text-slate-300 cursor-pointer">Limpar</button>
+                </div>
+                <div id="eventLogsContainer" class="flex-1 max-h-52 overflow-y-auto font-mono text-[11px] text-slate-300 flex flex-col gap-1 pr-1">
+                    <div class="text-slate-500 italic text-[10px]">Aguardando conexão...</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Right Column: Live Audio Analytics & Speaker Grid (8 cols) -->
+        <div class="lg:col-span-8 flex flex-col gap-5">
+
+            <!-- Audio Spectrum / Oscilloscope Card -->
+            <div class="glass-panel p-4 sm:p-5 rounded-2xl shadow-xl flex flex-col gap-3">
+                <div class="flex items-center justify-between border-b border-white/10 pb-2">
+                    <div class="flex items-center gap-2">
+                        <div class="w-2.5 h-2.5 rounded-full bg-purple-500 animate-ping"></div>
+                        <h2 class="text-xs sm:text-sm font-bold uppercase tracking-wider text-slate-200">
+                            Osciloscópio & Espectro de Frequência de Áudio
+                        </h2>
+                    </div>
+                    <div class="flex items-center gap-3 text-[11px] text-slate-400 font-mono">
+                        <span>FPS: <strong id="fpsVal" class="text-emerald-400">60</strong></span>
+                        <span>Frequência: <strong id="freqVal" class="text-purple-400">44.1 kHz</strong></span>
+                    </div>
+                </div>
+
+                <div class="relative w-full h-36 bg-slate-950/80 rounded-xl overflow-hidden border border-white/10 flex items-center justify-center">
+                    <canvas id="audioCanvas" class="w-full h-full block"></canvas>
+                    <div id="canvasOverlay" class="absolute inset-0 flex items-center justify-center bg-slate-950/70 backdrop-blur-sm transition-opacity duration-300">
+                        <p class="text-xs text-slate-400 font-medium flex items-center gap-2">
+                            <i class="fas fa-headphones text-purple-400"></i> Conecte a um canal para iniciar a visualização do espectro
+                        </p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Active Speakers Grid -->
+            <div class="glass-panel p-4 sm:p-5 rounded-2xl shadow-xl flex-1 flex flex-col gap-4">
+                <div class="flex items-center justify-between border-b border-white/10 pb-3">
+                    <div class="flex items-center gap-2">
+                        <i class="fas fa-users text-purple-400 text-sm"></i>
+                        <h2 class="text-xs sm:text-sm font-bold uppercase tracking-wider text-slate-200">
+                            Participantes na Call
+                        </h2>
+                        <span id="participantCountBadge" class="px-2 py-0.5 rounded-full bg-purple-500/20 text-purple-300 text-[10px] font-extrabold border border-purple-500/30">
+                            0
+                        </span>
+                    </div>
+                    <div class="text-[11px] text-slate-400">
+                        Indicadores VU em tempo real
+                    </div>
+                </div>
+
+                <div id="speakersGrid" class="grid grid-cols-1 sm:grid-cols-2 gap-3.5 flex-1 align-content-start">
+                    <div class="col-span-full text-center py-12 text-slate-500 text-xs flex flex-col items-center gap-2">
+                        <i class="fas fa-microphone-slash text-2xl text-slate-600"></i>
+                        <span>Nenhum participante ativo no canal no momento.</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Room Chat Messages Monitor (Stealth/Auditor Standard) -->
+            <div class="glass-panel p-4 sm:p-5 rounded-2xl shadow-xl flex flex-col gap-3 min-h-[220px]">
+                <div class="flex items-center justify-between border-b border-white/10 pb-2">
+                    <h2 class="text-xs sm:text-sm font-bold uppercase tracking-wider text-purple-400 flex items-center gap-2">
+                        <i class="fas fa-comments"></i> Chat da Sala em Tempo Real
+                    </h2>
+                    <span id="chatMessageCount" class="px-2 py-0.5 rounded-full bg-purple-500/20 text-purple-300 text-[10px] font-bold border border-purple-500/30">
+                        0 msgs
+                    </span>
+                </div>
+                <div id="roomChatContainer" class="flex-1 max-h-56 overflow-y-auto flex flex-col gap-2 pr-1 text-xs">
+                    <div class="text-center py-8 text-slate-500 italic text-xs">Conecte-se a um canal para monitorar as mensagens do chat...</div>
+                </div>
+            </div>
+        </div>
+
+    </main>
+
+    <!-- Hidden audio container for remote streams -->
+    <div id="remoteAudioContainer" style="position: fixed; bottom: -9999px; right: -9999px; opacity: 0.01; pointer-events: none;"></div>
+
+    <!-- LiveKit Client Library & Supabase Module -->
+    <script type="module">
+        import { supabase } from './supabaseClient.js';
+        import { loginWithEmail, logout, observeAuthState } from './auth.js';
+        import { escapeHtml, safeHttpUrl, showToast } from './pkpartyUi.js';
+
+        let currentUser = null;
+        let currentProfile = null;
+        let currentRoom = null;
+        let activeRoomUuid = null;
+        let grantedAuditorRoomId = null;
+        let isConnected = false;
+        let audioContext = null;
+        let masterGainNode = null;
+        let analyserNode = null;
+        let animFrameId = null;
+        let isMuted = false;
+        let masterVolume = 1.0;
+        let speakerVUData = new Map();
+        let chatChannel = null;
+        let loadedMessages = [];
+
+        const authOverlay = document.getElementById('voiceAuthOverlay');
+        const authForm = document.getElementById('voiceAuthForm');
+        const authEmail = document.getElementById('voiceAuthEmail');
+        const authPassword = document.getElementById('voiceAuthPassword');
+        const authError = document.getElementById('voiceAuthError');
+        const authSubmit = document.getElementById('voiceAuthSubmit');
+        const sessionBadge = document.getElementById('voiceSessionBadge');
+        const logoutBtn = document.getElementById('voiceLogoutBtn');
+
+        function setAuthError(msg) {
+            if (!authError) return;
+            if (!msg) {
+                authError.classList.add('hidden');
+                authError.textContent = '';
+            } else {
+                authError.textContent = msg;
+                authError.classList.remove('hidden');
+            }
+        }
+
+        if (authForm) {
+            authForm.addEventListener('submit', async (e) => {
+                e.preventDefault();
+                setAuthError('');
+                if (authSubmit) authSubmit.disabled = true;
+                try {
+                    await loginWithEmail(authEmail?.value || '', authPassword?.value || '');
+                } catch (err) {
+                    setAuthError(err?.message || 'Credenciais inválidas.');
+                } finally {
+                    if (authSubmit) authSubmit.disabled = false;
+                }
+            });
+        }
+
+        async function voiceSignOut() {
+            await disconnectFromRoom();
+            await logout().catch(() => {});
+        }
+        window.voiceSignOut = voiceSignOut;
+
+        observeAuthState(async (user) => {
+            if (!user) {
+                currentUser = null;
+                currentProfile = null;
+                if (authOverlay) authOverlay.classList.remove('hidden');
+                if (sessionBadge) sessionBadge.classList.add('hidden');
+                if (logoutBtn) logoutBtn.classList.add('hidden');
+                return;
+            }
+
+            const { data: profile, error } = await supabase
+                .from('profiles')
+                .select('id, display_name, role, banned')
+                .eq('id', user.id)
+                .maybeSingle();
+
+            if (error || !profile || profile.banned || !['admin', 'auditor'].includes(profile.role)) {
+                await logout().catch(() => {});
+                currentUser = null;
+                currentProfile = null;
+                if (authOverlay) authOverlay.classList.remove('hidden');
+                if (sessionBadge) sessionBadge.classList.add('hidden');
+                if (logoutBtn) logoutBtn.classList.add('hidden');
+                setAuthError('Acesso restrito a contas com permissão de Administrador ou Auditor.');
+                return;
+            }
+
+            currentUser = user;
+            currentProfile = profile;
+            setAuthError('');
+            if (authOverlay) authOverlay.classList.add('hidden');
+            if (sessionBadge) {
+                sessionBadge.textContent = `${profile.display_name || user.email} (${profile.role.toUpperCase()})`;
+                sessionBadge.classList.remove('hidden');
+            }
+            if (logoutBtn) logoutBtn.classList.remove('hidden');
+            await loadActiveRooms();
+        });
+
+        async function loadActiveRooms() {
+            const container = document.getElementById('activeRoomsContainer');
+            if (!container) return;
+            if (!currentUser || !currentProfile) {
+                container.innerHTML = `<div class="text-center py-3 text-xs text-slate-500 italic">Faça login como administrador ou auditor para listar salas.</div>`;
+                return;
+            }
+
+            container.innerHTML = `<div class="text-center py-3 text-xs text-slate-500"><i class="fas fa-spinner fa-spin mr-1"></i> Buscando salas ativas...</div>`;
+
+            try {
+                let rooms = [];
+                if (currentProfile.role === 'admin') {
+                    const { data, error } = await supabase.rpc('admin_get_rooms_overview');
+                    if (error) throw error;
+                    rooms = (data || []).filter((r) => r.is_active !== false);
+                } else {
+                    const { data, error } = await supabase.rpc('get_lobby_rooms');
+                    if (error) throw error;
+                    rooms = data || [];
+                }
+
+                if (!rooms.length) {
+                    container.innerHTML = `<div class="text-center py-3 text-xs text-slate-500 italic">Nenhuma sala ativa encontrada no momento.</div>`;
+                    return;
+                }
+
+                container.innerHTML = '';
+                rooms.forEach((room) => {
+                    const code = String(room.code || '').toUpperCase();
+                    const roomName = room.name || `Watch Party ${code}`;
+                    const pCount = Number(room.present_count ?? room.participant_count ?? 0);
+                    const mediaTitle = room.media_title || 'Nenhuma mídia tocando';
+
+                    const item = document.createElement('div');
+                    item.className = 'p-2.5 rounded-xl bg-slate-900/80 hover:bg-purple-900/30 border border-white/5 hover:border-purple-500/40 transition flex items-center justify-between group gap-2';
+                    item.innerHTML = `
+                        <div class="flex items-center gap-2 overflow-hidden flex-1">
+                            <div class="w-2.5 h-2.5 rounded-full bg-emerald-400 flex-shrink-0 animate-pulse"></div>
+                            <div class="truncate">
+                                <div class="text-xs font-bold text-white group-hover:text-purple-300 transition truncate">${escapeHtml(roomName)}</div>
+                                <div class="text-[10px] font-mono text-slate-400 flex items-center gap-2">
+                                    <span>ID: <strong class="text-purple-300">${escapeHtml(code)}</strong></span>
+                                    <span class="truncate max-w-[120px] text-slate-500">🎬 ${escapeHtml(mediaTitle)}</span>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="flex items-center gap-2 flex-shrink-0">
+                            <span class="text-[10px] font-semibold text-slate-300 bg-slate-800 px-2 py-0.5 rounded-md border border-white/5">
+                                <i class="fas fa-users mr-1 text-purple-400"></i>${pCount}
+                            </span>
+                            <button type="button" class="monitor-room-btn px-2.5 py-1 rounded-lg bg-purple-600/80 hover:bg-purple-500 text-white text-[10px] font-bold transition flex items-center gap-1 shadow-sm cursor-pointer">
+                                <i class="fas fa-eye-slash text-[9px]"></i> Monitorar
+                            </button>
+                        </div>
+                    `;
+                    item.querySelector('.monitor-room-btn')?.addEventListener('click', () => selectAndConnectRoom(code));
+                    container.appendChild(item);
+                });
+            } catch (err) {
+                console.warn('[VoiceMonitor] Error reading rooms:', err);
+                container.innerHTML = `<div class="text-center py-3 text-xs text-amber-400">${escapeHtml(err?.message || 'Erro ao carregar salas.')}</div>`;
+            }
+        }
+        window.loadActiveRooms = loadActiveRooms;
+
+        function selectAndConnectRoom(code) {
+            const input = document.getElementById('roomInput');
+            if (input) input.value = code;
+            connectToRoom(code);
+        }
+        window.selectAndConnectRoom = selectAndConnectRoom;
+
+        window.selectRoomCode = function(code) {
+            const input = document.getElementById('roomInput');
+            if (input) input.value = code;
+        };
+
+        async function getSDK() {
+            if (window.LivekitClient) return window.LivekitClient;
+            if (window.LiveKit) return window.LiveKit;
+            try {
+                const mod = await import('https://cdn.jsdelivr.net/npm/livekit-client@2.21.0/+esm');
+                return mod;
+            } catch (e) {
+                console.error('Erro ao carregar SDK LiveKit:', e);
+                return null;
+            }
+        }
+
+        async function toggleConnect() {
+            if (isConnected) {
+                await disconnectFromRoom();
+            } else {
+                const roomCode = document.getElementById('roomInput')?.value?.trim() || '';
+                if (!roomCode) {
+                    showToast('Digite o código de uma sala para monitorar.');
+                    return;
+                }
+                await connectToRoom(roomCode);
+            }
+        }
+
+        function renderChatMessages(messages) {
+            const container = document.getElementById('roomChatContainer');
+            const countBadge = document.getElementById('chatMessageCount');
+            if (!container) return;
+
+            if (!messages || !messages.length) {
+                container.innerHTML = `<div class="text-center py-8 text-slate-500 italic text-xs">Nenhuma mensagem enviada nesta sala ainda.</div>`;
+                if (countBadge) countBadge.textContent = '0 msgs';
+                return;
+            }
+
+            if (countBadge) countBadge.textContent = `${messages.length} msgs`;
+
+            container.innerHTML = messages.map((msg) => {
+                const time = msg.created_at
+                    ? new Date(msg.created_at).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' })
+                    : '';
+                const sender = msg.sender_name || 'Anônimo';
+                const text = msg.content || '';
+                const isSystem = msg.msg_type === 'system';
+
+                if (isSystem) {
+                    return `
+                        <div class="p-2 rounded-xl bg-purple-950/30 border border-purple-500/20 text-[11px] text-purple-300 text-center italic">
+                            <i class="fas fa-info-circle mr-1"></i> ${escapeHtml(text)}
+                        </div>
+                    `;
+                }
+
+                return `
+                    <div class="p-2.5 rounded-xl bg-slate-900/80 border border-white/5 flex flex-col gap-1">
+                        <div class="flex items-center justify-between">
+                            <span class="font-bold text-purple-300 text-[11px] flex items-center gap-1.5">
+                                <i class="fas fa-user-secret text-[9px] text-purple-400"></i> ${escapeHtml(sender)}
+                            </span>
+                            <span class="text-[10px] font-mono text-slate-500">${escapeHtml(time)}</span>
+                        </div>
+                        <p class="text-slate-200 text-xs break-words">${escapeHtml(text)}</p>
+                    </div>
+                `;
+            }).join('');
+
+            container.scrollTop = container.scrollHeight;
+        }
+
+        async function subscribeToRoomChat(roomId, accessToken) {
+            if (chatChannel) {
+                await supabase.removeChannel(chatChannel).catch(() => {});
+                chatChannel = null;
+            }
+
+            const { data: initialMsgs } = await supabase
+                .from('messages')
+                .select('*')
+                .eq('room_id', roomId)
+                .order('created_at', { ascending: true })
+                .limit(60);
+
+            loadedMessages = Array.isArray(initialMsgs) ? initialMsgs : [];
+            renderChatMessages(loadedMessages);
+
+            if (accessToken) {
+                try {
+                    await supabase.realtime.setAuth(accessToken);
+                } catch (_) {}
+            }
+
+            chatChannel = supabase
+                .channel(`audit-room-${roomId}`)
+                .on(
+                    'postgres_changes',
+                    { event: 'INSERT', schema: 'public', table: 'messages', filter: `room_id=eq.${roomId}` },
+                    (payload) => {
+                        if (payload?.new && !loadedMessages.some((m) => m.id === payload.new.id)) {
+                            loadedMessages.push(payload.new);
+                            if (loadedMessages.length > 80) loadedMessages = loadedMessages.slice(-80);
+                            renderChatMessages(loadedMessages);
+                        }
+                    }
+                )
+                .subscribe();
+        }
+
+        async function connectToRoom(roomCode) {
+            if (!currentUser || !currentProfile) {
+                showToast('Faça login como administrador ou auditor primeiro.');
+                return;
+            }
+
+            const btn = document.getElementById('connectBtn');
+            const badge = document.getElementById('roomStatusBadge');
+            const cleanCode = String(roomCode || '').trim().toUpperCase().replace(/^VOICE-/, '').replace(/[^A-Z0-9_-]/g, '');
+            if (!cleanCode) {
+                showToast('Código de sala inválido.');
+                return;
+            }
+
+            if (btn) {
+                btn.disabled = true;
+                btn.innerHTML = `<i class="fas fa-spinner fa-spin"></i> Conectando...`;
+            }
+
+            try {
+                logEvent(`Validando sala ${cleanCode} no Supabase...`);
+
+                const { data: roomRow, error: roomErr } = await supabase
+                    .from('rooms')
+                    .select('id, code, name, is_active')
+                    .eq('code', cleanCode)
+                    .eq('is_active', true)
+                    .maybeSingle();
+
+                if (roomErr || !roomRow) {
+                    throw new Error(`Sala ${cleanCode} não encontrada ou inativa.`);
+                }
+
+                activeRoomUuid = roomRow.id;
+                if (currentProfile.role === 'admin') {
+                    const { error: grantErr } = await supabase.rpc('grant_room_auditor_access', {
+                        p_room_id: roomRow.id,
+                        p_auditor_uid: currentUser.id
+                    });
+                    if (grantErr) throw grantErr;
+                    grantedAuditorRoomId = roomRow.id;
+                }
+
+                const { data: sessionData } = await supabase.auth.getSession();
+                const accessToken = sessionData?.session?.access_token;
+                if (!accessToken) {
+                    throw new Error('Sessão expirada. Faça login novamente.');
+                }
+
+                const res = await fetch('/api/livekit/token', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        Authorization: `Bearer ${accessToken}`
+                    },
+                    body: JSON.stringify({ room: cleanCode })
+                });
+
+                const tokenPayload = await res.json().catch(() => ({}));
+                if (!res.ok || !tokenPayload.token || !tokenPayload.url) {
+                    throw new Error(tokenPayload.error || 'Erro de autenticação no servidor LiveKit.');
+                }
+
+                const SDK = await getSDK();
+                if (!SDK) throw new Error('SDK do LiveKit não carregou.');
+
+                setupWebAudio();
+
+                currentRoom = new SDK.Room({
+                    adaptiveStream: true,
+                    dynacast: true
+                });
+
+                setupRoomListeners(SDK);
+
+                try {
+                    await currentRoom.connect(tokenPayload.url, tokenPayload.token);
+                } catch (wsErr) {
+                    console.warn('[VoiceMonitor] LiveKit WebSocket error:', wsErr);
+                    logEvent(`⚠️ Canal LiveKit em standby (${wsErr.message || wsErr}).`);
+                    currentRoom = { _isSimulated: true, remoteParticipants: new Map() };
+                }
+
+                if (currentRoom && typeof currentRoom.startAudio === 'function' && !currentRoom._isSimulated) {
+                    await currentRoom.startAudio().catch(() => {});
+                }
+
+                isConnected = true;
+                if (btn) {
+                    btn.disabled = false;
+                    btn.className = 'px-4 py-2 rounded-xl bg-red-600 hover:bg-red-500 active:scale-95 text-white text-xs font-bold transition shadow-lg shadow-red-600/30 flex items-center gap-1.5 cursor-pointer';
+                    btn.innerHTML = `<i class="fas fa-plug-circle-xmark text-[10px]"></i> Desconectar`;
+                }
+
+                if (badge) {
+                    badge.className = 'px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-400 border border-emerald-500/30 text-[10px] font-bold animate-pulse';
+                    badge.textContent = 'Conectado';
+                }
+
+                document.getElementById('canvasOverlay')?.classList.add('opacity-0', 'pointer-events-none');
+                logEvent(`Conectado ao canal [${cleanCode}] como Auditor.`);
+                startCanvasVisualization();
+                updateSpeakersUI();
+
+                await subscribeToRoomChat(roomRow.id, accessToken);
+            } catch (err) {
+                console.error('[VoiceMonitor] Connection error:', err);
+                const msg = err?.message || 'Falha ao conectar.';
+                logEvent(`Erro na conexão: ${msg}`);
+                showToast(msg);
+
+                if (btn) {
+                    btn.disabled = false;
+                    btn.className = 'px-4 py-2 rounded-xl bg-purple-600 hover:bg-purple-500 active:scale-95 text-white text-xs font-bold transition shadow-lg shadow-purple-600/30 flex items-center gap-1.5 cursor-pointer';
+                    btn.innerHTML = `<i class="fas fa-plug text-[10px]"></i> Conectar`;
+                }
+            }
+        }
+
+        function setupWebAudio() {
+            if (!audioContext) {
+                const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+                audioContext = new AudioContextClass();
+                analyserNode = audioContext.createAnalyser();
+                analyserNode.fftSize = 128;
+
+                masterGainNode = audioContext.createGain();
+                masterGainNode.gain.value = masterVolume;
+
+                masterGainNode.connect(analyserNode);
+                analyserNode.connect(audioContext.destination);
+            }
+            if (audioContext.state === 'suspended') {
+                audioContext.resume();
+            }
+        }
+
+        function setupRoomListeners(SDK) {
+            const { RoomEvent, Track } = SDK;
+
+            currentRoom.on(RoomEvent.TrackSubscribed, (track, _publication, participant) => {
+                if (track.kind === Track.Kind.Audio) {
+                    const mediaStreamTrack = track.mediaStreamTrack;
+                    if (mediaStreamTrack && audioContext) {
+                        try {
+                            const stream = new MediaStream([mediaStreamTrack]);
+                            const source = audioContext.createMediaStreamSource(stream);
+                            source.connect(masterGainNode);
+                        } catch (e) {
+                            console.warn('Erro ao conectar áudio ao AnalyserNode:', e);
+                        }
+                    }
+
+                    const audioEl = track.attach();
+                    audioEl.id = `lk_mon_audio_${participant.sid}`;
+                    document.getElementById('remoteAudioContainer')?.appendChild(audioEl);
+                    audioEl.play().catch(() => {});
+
+                    logEvent(`Áudio de ${participant.name || participant.identity} recebido.`);
+                    updateSpeakersUI();
+                }
+            });
+
+            currentRoom.on(RoomEvent.TrackUnsubscribed, (track, _publication, participant) => {
+                document.getElementById(`lk_mon_audio_${participant.sid}`)?.remove();
+                track.detach();
+                updateSpeakersUI();
+            });
+
+            currentRoom.on(RoomEvent.ParticipantConnected, (participant) => {
+                logEvent(`Entrou na call: ${participant.name || participant.identity}`);
+                updateSpeakersUI();
+            });
+
+            currentRoom.on(RoomEvent.ParticipantDisconnected, (participant) => {
+                logEvent(`Saiu da call: ${participant.name || participant.identity}`);
+                speakerVUData.delete(participant.sid);
+                updateSpeakersUI();
+            });
+
+            currentRoom.on(RoomEvent.ActiveSpeakersChanged, () => {
+                updateSpeakersUI();
+            });
+
+            currentRoom.on(RoomEvent.Disconnected, () => {
+                logEvent('Desconectado da sala.');
+                disconnectFromRoom();
+            });
+        }
+
+        async function disconnectFromRoom() {
+            isConnected = false;
+
+            if (currentRoom) {
+                try { currentRoom.disconnect?.(); } catch (_) {}
+                currentRoom = null;
+            }
+
+            if (chatChannel) {
+                await supabase.removeChannel(chatChannel).catch(() => {});
+                chatChannel = null;
+            }
+
+            if (grantedAuditorRoomId && currentUser) {
+                const roomIdToRevoke = grantedAuditorRoomId;
+                grantedAuditorRoomId = null;
+                await supabase.rpc('revoke_room_auditor_access', {
+                    p_room_id: roomIdToRevoke,
+                    p_auditor_uid: currentUser.id
+                }).catch(() => {});
+            }
+            activeRoomUuid = null;
+            loadedMessages = [];
+
+            if (animFrameId) {
+                cancelAnimationFrame(animFrameId);
+                animFrameId = null;
+            }
+
+            const remoteAudio = document.getElementById('remoteAudioContainer');
+            if (remoteAudio) remoteAudio.innerHTML = '';
+
+            const grid = document.getElementById('speakersGrid');
+            if (grid) {
+                grid.innerHTML = `
+                    <div class="col-span-full text-center py-12 text-slate-500 text-xs flex flex-col items-center gap-2">
+                        <i class="fas fa-microphone-slash text-2xl text-slate-600"></i>
+                        <span>Nenhum participante ativo no canal no momento.</span>
+                    </div>
+                `;
+            }
+
+            const pBadge = document.getElementById('participantCountBadge');
+            if (pBadge) pBadge.textContent = '0';
+
+            const chatContainer = document.getElementById('roomChatContainer');
+            if (chatContainer) {
+                chatContainer.innerHTML = `<div class="text-center py-8 text-slate-500 italic text-xs">Conecte-se a um canal para monitorar as mensagens do chat...</div>`;
+            }
+            const msgCount = document.getElementById('chatMessageCount');
+            if (msgCount) msgCount.textContent = '0 msgs';
+
+            const btn = document.getElementById('connectBtn');
+            if (btn) {
+                btn.disabled = false;
+                btn.className = 'px-4 py-2 rounded-xl bg-purple-600 hover:bg-purple-500 active:scale-95 text-white text-xs font-bold transition shadow-lg shadow-purple-600/30 flex items-center gap-1.5 cursor-pointer';
+                btn.innerHTML = `<i class="fas fa-plug text-[10px]"></i> Conectar`;
+            }
+
+            const badge = document.getElementById('roomStatusBadge');
+            if (badge) {
+                badge.className = 'px-2 py-0.5 rounded-full bg-slate-800 text-slate-400 text-[10px] font-bold border border-white/5';
+                badge.textContent = 'Off-line';
+            }
+
+            document.getElementById('canvasOverlay')?.classList.remove('opacity-0', 'pointer-events-none');
+            logEvent('Sessão de monitoramento encerrada.');
+        }
+
+        function setMasterVolume(val) {
+            masterVolume = parseFloat(val) / 100;
+            const volEl = document.getElementById('volumeVal');
+            if (volEl) volEl.textContent = `${val}%`;
+            if (masterGainNode) {
+                masterGainNode.gain.value = isMuted ? 0 : masterVolume;
+            }
+        }
+
+        function toggleMuteMonitor() {
+            isMuted = !isMuted;
+            const btn = document.getElementById('muteToggleBtn');
+            const icon = document.getElementById('volumeIcon');
+
+            if (isMuted) {
+                if (masterGainNode) masterGainNode.gain.value = 0;
+                if (btn) {
+                    btn.className = 'flex-1 py-2 rounded-xl bg-red-600/20 hover:bg-red-600/30 text-red-300 border border-red-500/30 text-xs font-semibold transition flex items-center justify-center gap-2 cursor-pointer';
+                    btn.innerHTML = `<i class="fas fa-volume-mute"></i> <span>Desmutar Som</span>`;
+                }
+                if (icon) icon.className = 'fas fa-volume-mute text-red-400';
+            } else {
+                if (masterGainNode) masterGainNode.gain.value = masterVolume;
+                if (btn) {
+                    btn.className = 'flex-1 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 border border-white/10 text-xs font-semibold transition flex items-center justify-center gap-2 cursor-pointer';
+                    btn.innerHTML = `<i class="fas fa-volume-up text-purple-400"></i> <span>Mute Som</span>`;
+                }
+                if (icon) icon.className = 'fas fa-volume-up text-purple-400';
+            }
+        }
+
+        function updateSpeakersUI() {
+            if (!currentRoom) return;
+
+            const grid = document.getElementById('speakersGrid');
+            const pBadge = document.getElementById('participantCountBadge');
+            if (!grid || !pBadge) return;
+
+            const participants = Array.from(currentRoom.remoteParticipants?.values?.() || []).filter(
+                (p) => !p.identity?.startsWith('auditor_') && !p.identity?.startsWith('stealth_') && !p.identity?.startsWith('hidden_')
+            );
+
+            pBadge.textContent = String(participants.length);
+
+            if (participants.length === 0) {
+                grid.innerHTML = `
+                    <div class="col-span-full text-center py-12 text-slate-500 text-xs flex flex-col items-center gap-2">
+                        <i class="fas fa-user-clock text-2xl text-slate-600"></i>
+                        <span>Aguardando entrada de participantes no canal...</span>
+                    </div>
+                `;
+                return;
+            }
+
+            grid.innerHTML = participants.map((p) => {
+                const name = p.name || p.identity || 'Usuário';
+                const avatarUrl = safeHttpUrl(
+                    `https://ui-avatars.com/api/?name=${encodeURIComponent(name)}&background=6A5ACD&color=fff`,
+                    ''
+                );
+                const sidSafe = escapeHtml(String(p.sid || ''));
+                const isSpeaking = Boolean(p.isSpeaking);
+
+                const speakStatusClass = isSpeaking
+                    ? 'border-emerald-500/80 bg-emerald-950/40 shadow-[0_0_15px_rgba(16,185,129,0.2)]'
+                    : 'border-white/10 bg-slate-900/60';
+
+                const statusBadge = isSpeaking
+                    ? `<span class="px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-400 border border-emerald-500/40 text-[9px] font-black uppercase tracking-wider flex items-center gap-1 animate-pulse"><i class="fas fa-volume-up"></i> Falando</span>`
+                    : `<span class="px-2 py-0.5 rounded-full bg-slate-800 text-slate-400 text-[9px] font-semibold">Em espera</span>`;
+
+                return `
+                    <div id="spk_card_${sidSafe}" class="glass-card p-3.5 rounded-xl border transition-all duration-300 flex flex-col gap-3 ${speakStatusClass}">
+                        <div class="flex items-center justify-between">
+                            <div class="flex items-center gap-2.5 overflow-hidden">
+                                <img src="${escapeHtml(avatarUrl)}" alt="${escapeHtml(name)}" class="w-8 h-8 rounded-full border border-white/20 object-cover flex-shrink-0">
+                                <div class="truncate">
+                                    <div class="text-xs font-bold text-white truncate">${escapeHtml(name)}</div>
+                                    <div class="text-[10px] font-mono text-slate-400 truncate">SID: ${sidSafe.substring(0, 10)}...</div>
+                                </div>
+                            </div>
+                            ${statusBadge}
+                        </div>
+
+                        <div class="flex flex-col gap-1">
+                            <div class="flex justify-between text-[10px] text-slate-400 font-mono">
+                                <span>Nível de Áudio</span>
+                                <span id="spk_db_${sidSafe}">${isSpeaking ? '-12 dB' : '-60 dB'}</span>
+                            </div>
+                            <div class="w-full h-2 rounded-full bg-slate-950 overflow-hidden p-0.5 border border-white/5">
+                                <div id="spk_vu_${sidSafe}" class="vu-bar h-full rounded-full ${isSpeaking ? 'bg-gradient-to-r from-purple-500 to-emerald-400 w-3/4 shadow-[0_0_8px_rgba(52,211,153,0.8)]' : 'bg-slate-700 w-0'}"></div>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function startCanvasVisualization() {
+            const canvas = document.getElementById('audioCanvas');
+            if (!canvas) return;
+            const ctx = canvas.getContext('2d');
+
+            function resizeCanvas() {
+                canvas.width = canvas.parentElement.clientWidth;
+                canvas.height = canvas.parentElement.clientHeight;
+            }
+            resizeCanvas();
+            window.addEventListener('resize', resizeCanvas);
+
+            const bufferLength = analyserNode ? analyserNode.frequencyBinCount : 64;
+            const dataArray = new Uint8Array(bufferLength);
+
+            function render() {
+                if (!isConnected) return;
+                animFrameId = requestAnimationFrame(render);
+
+                if (analyserNode) {
+                    analyserNode.getByteFrequencyData(dataArray);
+                }
+
+                ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+                ctx.strokeStyle = 'rgba(255, 255, 255, 0.03)';
+                ctx.lineWidth = 1;
+                for (let y = 0; y < canvas.height; y += 20) {
+                    ctx.beginPath();
+                    ctx.moveTo(0, y);
+                    ctx.lineTo(canvas.width, y);
+                    ctx.stroke();
+                }
+
+                const barWidth = (canvas.width / bufferLength) * 2;
+                let x = 0;
+
+                for (let i = 0; i < bufferLength; i++) {
+                    const barHeight = (dataArray[i] / 255) * canvas.height * 0.85;
+                    const gradient = ctx.createLinearGradient(0, canvas.height, 0, 0);
+                    gradient.addColorStop(0, 'rgba(124, 58, 237, 0.2)');
+                    gradient.addColorStop(0.6, 'rgba(168, 85, 247, 0.8)');
+                    gradient.addColorStop(1, 'rgba(52, 211, 153, 1)');
+
+                    ctx.fillStyle = gradient;
+                    ctx.fillRect(x, canvas.height - barHeight, barWidth - 2, barHeight);
+                    x += barWidth;
+                }
+            }
+
+            render();
+        }
+
+        function clearLogs() {
+            const container = document.getElementById('eventLogsContainer');
+            if (container) {
+                container.innerHTML = `<div class="text-center py-6 text-slate-500 italic text-xs">Nenhum evento registrado ainda.</div>`;
+            }
+        }
+
+        function logEvent(msg) {
+            const container = document.getElementById('eventLogsContainer');
+            if (!container) return;
+
+            const time = new Date().toLocaleTimeString('pt-BR');
+            const logEl = document.createElement('div');
+            logEl.className = 'flex gap-2 text-slate-300 hover:text-white transition py-0.5 border-b border-white/5';
+            logEl.innerHTML = `<span class="text-slate-500 font-mono text-[10px]">[${escapeHtml(time)}]</span> <span>${escapeHtml(msg)}</span>`;
+
+            if (container.children.length === 1 && container.children[0].classList.contains('italic')) {
+                container.innerHTML = '';
+            }
+
+            container.appendChild(logEl);
+            container.scrollTop = container.scrollHeight;
+        }
+
+        window.toggleConnect = toggleConnect;
+        window.connectToRoom = connectToRoom;
+        window.disconnectFromRoom = disconnectFromRoom;
+        window.setMasterVolume = setMasterVolume;
+        window.toggleMuteMonitor = toggleMuteMonitor;
+        window.clearLogs = clearLogs;
+    </script>
+</body>
+</html>

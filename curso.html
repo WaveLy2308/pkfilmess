@@ -1,0 +1,603 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PK Academy - Crie um site igual este com IA Grátis</title>
+    <meta name="description" content="Aprenda a criar uma plataforma de streaming completa igual à PK Filmes usando apenas um celular ou PC com IA grátis. Suporte 24h, +1000 filmes e séries, Watch Party e garantia de 7 dias.">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Antonio:wght@700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --bg-canvas: #000000;
+            --bg-surface: #0c0e16;
+            --bg-elevated: #141722;
+            --crimson: #e50914;
+            --crimson-hover: #f6121d;
+            --sapphire: #0063e5;
+            --sapphire-soft: #60a5fa;
+            --border-subtle: rgba(255, 255, 255, 0.1);
+            --text-primary: #ffffff;
+            --text-secondary: #a1a1aa;
+        }
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        html { scroll-behavior: smooth; }
+        body {
+            font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+            background: var(--bg-canvas);
+            color: var(--text-primary);
+            min-height: 100vh;
+            line-height: 1.5;
+            overflow-x: hidden;
+            -webkit-font-smoothing: antialiased;
+        }
+        .pk-ambient {
+            position: fixed;
+            inset: 0;
+            pointer-events: none;
+            z-index: 0;
+            background:
+                radial-gradient(900px circle at 85% -10%, rgba(0, 99, 229, 0.16), transparent 60%),
+                radial-gradient(750px circle at 10% 25%, rgba(229, 9, 20, 0.12), transparent 60%);
+        }
+        .pk-header {
+            position: sticky;
+            top: 0;
+            z-index: 40;
+            background: rgba(0, 0, 0, 0.84);
+            backdrop-filter: blur(14px);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+        }
+        .pk-header-inner {
+            max-width: 1320px;
+            margin: 0 auto;
+            padding: 14px 4%;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 16px;
+        }
+        .pk-brand {
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            text-decoration: none;
+            color: #ffffff;
+        }
+        .pk-brand-box {
+            font-family: 'Antonio', 'Plus Jakarta Sans', sans-serif;
+            font-weight: 700;
+            font-size: 20px;
+            letter-spacing: 0.8px;
+            border: 1px solid rgba(161, 161, 170, 0.45);
+            padding: 4px 10px;
+            border-radius: 6px;
+            text-transform: uppercase;
+            line-height: 1;
+        }
+        .pk-brand-sub {
+            font-size: 12px;
+            font-weight: 700;
+            letter-spacing: 0.12em;
+            text-transform: uppercase;
+            color: #a1a1aa;
+        }
+        .pk-back-link {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            min-height: 40px;
+            padding: 0 14px;
+            border-radius: 8px;
+            background: rgba(255, 255, 255, 0.07);
+            border: 1px solid rgba(255, 255, 255, 0.12);
+            color: #ffffff;
+            text-decoration: none;
+            font-size: 13px;
+            font-weight: 600;
+            white-space: nowrap;
+            transition: background 0.16s ease, border-color 0.16s ease;
+        }
+        .pk-back-link:hover {
+            background: rgba(255, 255, 255, 0.14);
+            border-color: rgba(255, 255, 255, 0.25);
+        }
+        .pk-back-link:focus-visible,
+        .pk-primary-btn:focus-visible,
+        .pk-secondary-btn:focus-visible {
+            outline: 2px solid #ffffff;
+            outline-offset: 3px;
+        }
+        .pk-main {
+            position: relative;
+            z-index: 2;
+            max-width: 1320px;
+            margin: 0 auto;
+            padding: 28px 4% 72px;
+            display: flex;
+            flex-direction: column;
+            gap: 40px;
+        }
+        .pk-hero-card {
+            position: relative;
+            border-radius: 18px;
+            overflow: hidden;
+            border: 1px solid var(--border-subtle);
+            background: linear-gradient(115deg, #090b12 0%, #0e1424 58%, #180a12 100%);
+            box-shadow: 0 28px 64px rgba(0, 0, 0, 0.65);
+        }
+        .pk-hero-img {
+            position: absolute;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            object-position: right center;
+            opacity: 0.72;
+            pointer-events: none;
+        }
+        .pk-hero-scrim {
+            position: absolute;
+            inset: 0;
+            pointer-events: none;
+            background: linear-gradient(
+                90deg,
+                #080a10 0%,
+                rgba(8, 10, 16, 0.94) 48%,
+                rgba(8, 10, 16, 0.64) 76%,
+                rgba(8, 10, 16, 0.34) 100%
+            );
+        }
+        .pk-hero-content {
+            position: relative;
+            z-index: 2;
+            padding: clamp(28px, 5vw, 56px);
+            max-width: 760px;
+            display: flex;
+            flex-direction: column;
+            gap: 18px;
+        }
+        .pk-eyebrow {
+            display: inline-flex;
+            align-items: center;
+            gap: 9px;
+            font-size: 11.5px;
+            font-weight: 700;
+            letter-spacing: 0.14em;
+            text-transform: uppercase;
+            color: #93c5fd;
+        }
+        .pk-eyebrow::before {
+            content: '';
+            width: 18px;
+            height: 2px;
+            background: var(--crimson);
+            display: block;
+        }
+        .pk-hero-title {
+            font-size: clamp(26px, 3.8vw, 46px);
+            font-weight: 800;
+            line-height: 1.12;
+            letter-spacing: -0.025em;
+            text-wrap: balance;
+        }
+        .pk-hero-desc {
+            font-size: clamp(14px, 1.35vw, 17px);
+            color: #d4d4d8;
+            line-height: 1.6;
+            max-width: 640px;
+        }
+        .pk-hero-specs {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px 22px;
+            list-style: none;
+            padding-top: 2px;
+        }
+        .pk-hero-specs li {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 13.5px;
+            font-weight: 600;
+            color: #f4f4f5;
+        }
+        .pk-hero-specs i {
+            color: #38bdf8;
+            font-size: 12px;
+        }
+        .pk-cta-row {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 14px;
+            padding-top: 8px;
+        }
+        .pk-primary-btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            min-height: 48px;
+            padding: 0 28px;
+            border-radius: 8px;
+            background: var(--crimson);
+            color: #ffffff;
+            font-size: 15px;
+            font-weight: 700;
+            text-decoration: none;
+            white-space: nowrap;
+            box-shadow: 0 12px 30px rgba(229, 9, 20, 0.36);
+            transition: background 0.16s ease, transform 0.16s ease;
+        }
+        .pk-primary-btn:hover {
+            background: var(--crimson-hover);
+            transform: translateY(-1px);
+        }
+        .pk-secondary-btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            min-height: 48px;
+            padding: 0 22px;
+            border-radius: 8px;
+            background: rgba(255, 255, 255, 0.08);
+            border: 1px solid rgba(255, 255, 255, 0.14);
+            color: #ffffff;
+            font-size: 14px;
+            font-weight: 600;
+            text-decoration: none;
+            white-space: nowrap;
+            transition: background 0.16s ease;
+        }
+        .pk-secondary-btn:hover {
+            background: rgba(255, 255, 255, 0.14);
+        }
+        .pk-section-head {
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+            margin-bottom: 18px;
+        }
+        .pk-section-title {
+            font-size: clamp(20px, 2.2vw, 28px);
+            font-weight: 800;
+            letter-spacing: -0.02em;
+            text-wrap: balance;
+        }
+        .pk-section-sub {
+            font-size: 14px;
+            color: var(--text-secondary);
+        }
+        .pk-features-grid {
+            display: grid;
+            grid-template-columns: repeat(4, minmax(0, 1fr));
+            gap: 16px;
+        }
+        .pk-feature-card {
+            background: var(--bg-surface);
+            border: 1px solid rgba(255, 255, 255, 0.09);
+            border-radius: 14px;
+            padding: 22px;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            transition: border-color 0.2s ease, background 0.2s ease;
+        }
+        .pk-feature-card:hover {
+            border-color: rgba(255, 255, 255, 0.2);
+            background: var(--bg-elevated);
+        }
+        .pk-feature-icon {
+            width: 40px;
+            height: 40px;
+            border-radius: 10px;
+            background: rgba(0, 99, 229, 0.14);
+            border: 1px solid rgba(96, 165, 250, 0.24);
+            color: #60a5fa;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 16px;
+        }
+        .pk-feature-icon.is-red {
+            background: rgba(229, 9, 20, 0.14);
+            border-color: rgba(229, 9, 20, 0.28);
+            color: #f87171;
+        }
+        .pk-feature-card h3 {
+            font-size: 16px;
+            font-weight: 700;
+            color: #ffffff;
+        }
+        .pk-feature-card p {
+            font-size: 13.5px;
+            color: #a1a1aa;
+            line-height: 1.55;
+        }
+        .pk-offer-bar {
+            border-radius: 16px;
+            background: linear-gradient(105deg, #0b0e17 0%, #111728 60%, #190b12 100%);
+            border: 1px solid rgba(255, 255, 255, 0.12);
+            padding: 28px 32px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 28px;
+        }
+        .pk-offer-copy {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            max-width: 660px;
+        }
+        .pk-offer-copy h2 {
+            font-size: clamp(20px, 2vw, 26px);
+            font-weight: 800;
+            text-wrap: balance;
+        }
+        .pk-offer-copy p {
+            font-size: 14px;
+            color: #d4d4d8;
+            line-height: 1.55;
+        }
+        .pk-offer-price-box {
+            display: flex;
+            flex-direction: column;
+            align-items: flex-end;
+            gap: 10px;
+            flex-shrink: 0;
+        }
+        .pk-price-line {
+            display: flex;
+            align-items: baseline;
+            gap: 10px;
+            font-variant-numeric: tabular-nums;
+        }
+        .pk-price-old {
+            font-size: 14px;
+            color: #71717a;
+            text-decoration: line-through;
+        }
+        .pk-price-new {
+            font-size: 32px;
+            font-weight: 800;
+            color: #ffffff;
+            letter-spacing: -0.02em;
+        }
+        .pk-hero-price-row {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: baseline;
+            gap: 8px 16px;
+            padding-top: 4px;
+        }
+        .pk-hero-urgency {
+            font-size: 13px;
+            font-weight: 600;
+            color: #93c5fd;
+            font-variant-numeric: tabular-nums;
+        }
+        .pk-offer-meta {
+            font-size: 12px;
+            color: #a1a1aa;
+            font-variant-numeric: tabular-nums;
+        }
+        .pk-footer {
+            position: relative;
+            z-index: 2;
+            max-width: 1320px;
+            margin: 0 auto;
+            padding: 24px 4% 40px;
+            border-top: 1px solid rgba(255, 255, 255, 0.08);
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            font-size: 12.5px;
+            color: #71717a;
+        }
+        @media (min-width: 1920px) {
+            .pk-header-inner, .pk-main, .pk-footer { max-width: 1620px; }
+            .pk-hero-title { font-size: 54px; }
+            .pk-hero-desc { font-size: 19px; }
+            .pk-hero-specs li { font-size: 16px; }
+            .pk-primary-btn, .pk-secondary-btn { min-height: 56px; font-size: 16px; padding: 0 34px; }
+            .pk-feature-card { padding: 28px; }
+            .pk-feature-card h3 { font-size: 19px; }
+            .pk-feature-card p { font-size: 15.5px; }
+        }
+        @media (max-width: 1024px) {
+            .pk-features-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+            .pk-offer-bar { flex-direction: column; align-items: flex-start; }
+            .pk-offer-price-box { align-items: flex-start; width: 100%; }
+        }
+        @media (max-width: 640px) {
+            .pk-brand-sub { display: none; }
+            .pk-main { padding: 18px 14px 48px; gap: 28px; }
+            .pk-hero-scrim {
+                background: linear-gradient(180deg, rgba(8, 10, 16, 0.85) 0%, rgba(8, 10, 16, 0.96) 75%);
+            }
+            .pk-hero-content { padding: 22px 18px; gap: 14px; }
+            .pk-features-grid { grid-template-columns: 1fr; gap: 12px; }
+            .pk-cta-row { flex-direction: column; align-items: stretch; }
+            .pk-primary-btn, .pk-secondary-btn { width: 100%; min-height: 46px; }
+            .pk-offer-bar { padding: 22px 18px; gap: 18px; }
+        }
+    </style>
+</head>
+<body>
+    <div class="pk-ambient" aria-hidden="true"></div>
+
+    <header class="pk-header">
+        <div class="pk-header-inner">
+            <a href="index.html" class="pk-brand">
+                <span class="pk-brand-box">PK FILMES</span>
+                <span class="pk-brand-sub">Academy</span>
+            </a>
+            <a href="index.html" class="pk-back-link">
+                <i class="fas fa-arrow-left" aria-hidden="true"></i>
+                <span>Voltar ao Site</span>
+            </a>
+        </div>
+    </header>
+
+    <main class="pk-main">
+        <section class="pk-hero-card" aria-label="Apresentação do curso">
+            <img src="/assets/course_cinema_banner.jpg" alt="" aria-hidden="true" class="pk-hero-img" referrerpolicy="no-referrer">
+            <div class="pk-hero-scrim" aria-hidden="true"></div>
+            <div class="pk-hero-content">
+                <span class="pk-eyebrow">PK Academy · Treinamento Completo</span>
+                <h1 class="pk-hero-title">Crie um site igual este, só com um celular ou pc com IA grátis</h1>
+                <p class="pk-hero-desc">
+                    Aprenda do zero a montar, personalizar e colocar no ar sua própria plataforma de streaming com visual profissional — mesmo sem saber programar e usando ferramentas gratuitas de Inteligência Artificial.
+                </p>
+                <ul class="pk-hero-specs">
+                    <li><i class="fas fa-headset" aria-hidden="true"></i><span>Suporte 24 horas</span></li>
+                    <li><i class="fas fa-shield-alt" aria-hidden="true"></i><span>7 dias para pedir reembolso</span></li>
+                    <li><i class="fas fa-film" aria-hidden="true"></i><span>Banco de dados com + de 1000 filmes e séries</span></li>
+                    <li><i class="fas fa-users" aria-hidden="true"></i><span>Watch party e muito mais</span></li>
+                </ul>
+                <div class="pk-hero-price-row">
+                    <div class="pk-price-line">
+                        <span class="pk-price-old">De R$ 130</span>
+                        <span class="pk-price-new">por R$ 50</span>
+                    </div>
+                    <span class="pk-hero-urgency">O preço volta ao normal em 1 dia (<span data-promo-countdown>23:59:59</span>)</span>
+                </div>
+                <div class="pk-cta-row">
+                    <a href="https://pay.kiwify.com.br/6IRFz4L" target="_blank" rel="noopener noreferrer" class="pk-primary-btn" data-course-checkout>
+                        <span>Garantir por R$ 50</span>
+                        <i class="fas fa-arrow-right" aria-hidden="true"></i>
+                    </a>
+                    <a href="#beneficios" class="pk-secondary-btn">
+                        <span>Ver tudo incluído</span>
+                    </a>
+                </div>
+            </div>
+        </section>
+
+        <section id="beneficios" aria-label="O que está incluído">
+            <div class="pk-section-head">
+                <h2 class="pk-section-title">Tudo o que você recebe no treinamento</h2>
+                <p class="pk-section-sub">Estrutura prática passo a passo para criar pelo celular ou computador.</p>
+            </div>
+            <div class="pk-features-grid">
+                <article class="pk-feature-card">
+                    <div class="pk-feature-icon"><i class="fas fa-mobile-alt" aria-hidden="true"></i></div>
+                    <h3>Celular ou PC com IA Grátis</h3>
+                    <p>Configure e personalize cada tela do site usando apenas o navegador do seu celular ou computador com IAs gratuitas.</p>
+                </article>
+                <article class="pk-feature-card">
+                    <div class="pk-feature-icon is-red"><i class="fas fa-database" aria-hidden="true"></i></div>
+                    <h3>+ de 1000 Filmes e Séries</h3>
+                    <p>Receba o banco de dados estruturado com catálogo completo de filmes, séries, capas e organização por categorias.</p>
+                </article>
+                <article class="pk-feature-card">
+                    <div class="pk-feature-icon"><i class="fas fa-tv" aria-hidden="true"></i></div>
+                    <h3>Watch Party e Social</h3>
+                    <p>Implemente salas ao vivo sincronizadas, chat em tempo real, perfis de membros, sistema VIP e histórico de reprodução.</p>
+                </article>
+                <article class="pk-feature-card">
+                    <div class="pk-feature-icon is-red"><i class="fas fa-headset" aria-hidden="true"></i></div>
+                    <h3>Suporte 24h + Reembolso</h3>
+                    <p>Conte com suporte 24 horas para tirar dúvidas e garantia incondicional de 7 dias para pedir reembolso se não curtir.</p>
+                </article>
+            </div>
+        </section>
+
+        <section class="pk-offer-bar" aria-label="Oferta e garantia">
+            <div class="pk-offer-copy">
+                <h2>Comece hoje com garantia de 7 dias</h2>
+                <p>
+                    Acesso imediato às aulas, projeto base e suporte 24 horas. Se em até 7 dias você decidir que não é para você, basta solicitar o reembolso integral direto na plataforma.
+                </p>
+            </div>
+            <div class="pk-offer-price-box">
+                <div class="pk-price-line">
+                    <span class="pk-price-old">De R$ 130</span>
+                    <span class="pk-price-new">por R$ 50</span>
+                </div>
+                <a href="https://pay.kiwify.com.br/6IRFz4L" target="_blank" rel="noopener noreferrer" class="pk-primary-btn" data-course-checkout>
+                    <span>Quero Aprender por R$ 50</span>
+                    <i class="fas fa-arrow-right" aria-hidden="true"></i>
+                </a>
+                <span class="pk-offer-meta">O preço volta ao normal em 1 dia (<span data-promo-countdown>23:59:59</span>) · Kiwify</span>
+            </div>
+        </section>
+    </main>
+
+    <footer class="pk-footer">
+        <span>&copy; 2026 PK FILMES Academy. Todos os direitos reservados.</span>
+        <span>Suporte 24 horas · Garantia de 7 dias</span>
+    </footer>
+
+    <script type="module">
+        import { supabase } from './supabaseClient.js';
+
+        const srcParam = new URLSearchParams(window.location.search).get('src') || 'curso_page';
+        let hasTrackedView = false;
+
+        async function recordPageView() {
+            if (hasTrackedView) return;
+            hasTrackedView = true;
+            try {
+                await supabase.rpc('track_course_event', {
+                    p_event_type: 'view',
+                    p_referrer: srcParam
+                });
+            } catch (_) {}
+        }
+
+        supabase.auth.getSession().finally(recordPageView);
+        setTimeout(recordPageView, 1000);
+
+        const PROMO_STORAGE_KEY = 'pkCoursePromoTargetTime';
+        const ONE_DAY_MS = 24 * 60 * 60 * 1000 - 1000;
+        let promoTarget = 0;
+        try {
+            const raw = localStorage.getItem(PROMO_STORAGE_KEY);
+            promoTarget = raw ? parseInt(raw, 10) : 0;
+            if (!promoTarget || promoTarget <= Date.now()) {
+                promoTarget = Date.now() + ONE_DAY_MS;
+                localStorage.setItem(PROMO_STORAGE_KEY, String(promoTarget));
+            }
+        } catch (_) {
+            promoTarget = Date.now() + ONE_DAY_MS;
+        }
+
+        function updatePromoTimers() {
+            const els = document.querySelectorAll('[data-promo-countdown]');
+            if (!els.length) return;
+            const diff = promoTarget - Date.now();
+            if (diff <= 0) {
+                promoTarget = Date.now() + ONE_DAY_MS;
+                try { localStorage.setItem(PROMO_STORAGE_KEY, String(promoTarget)); } catch (_) {}
+                return;
+            }
+            const h = Math.floor(diff / 3600000);
+            const m = Math.floor((diff % 3600000) / 60000);
+            const s = Math.floor((diff % 60000) / 1000);
+            const text = `${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
+            els.forEach((el) => { el.textContent = text; });
+        }
+        updatePromoTimers();
+        setInterval(updatePromoTimers, 1000);
+
+        document.querySelectorAll('[data-course-checkout]').forEach((link) => {
+            link.addEventListener('click', () => {
+                try {
+                    supabase.rpc('track_course_event', {
+                        p_event_type: 'click',
+                        p_referrer: srcParam
+                    }).catch(() => {});
+                } catch (_) {}
+            });
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,2557 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PK FILMES - Entrar ou Criar Conta</title>
+    <meta name="description" content="Entre ou crie sua conta no PK FILMES para assistir filmes, séries e Watch Party com amigos.">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Antonio:wght@700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        :root {
+            --bg-black: #000000;
+            --surface: #121214;
+            --surface-elevated: #1a1a1f;
+            --accent: #e50914;
+            --accent-hover: #f6121d;
+            --border-subtle: rgba(255, 255, 255, 0.1);
+            --text-primary: #ffffff;
+            --text-muted: #a1a1aa;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        html, body {
+            margin: 0;
+            padding: 0;
+            background-color: #000000;
+            color: #ffffff;
+            font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+            min-height: 100vh;
+            overflow-x: hidden;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            *, *::before, *::after {
+                animation-duration: 0.01ms !important;
+                transition-duration: 0.01ms !important;
+            }
+        }
+
+        a:focus-visible, button:focus-visible, input:focus-visible, textarea:focus-visible {
+            outline: 2px solid #ffffff;
+            outline-offset: 2px;
+        }
+
+        .pk-brand {
+            font-family: 'Antonio', 'Plus Jakarta Sans', sans-serif;
+            font-weight: 700;
+            font-size: 24px;
+            letter-spacing: 0.8px;
+            color: #ffffff;
+            border: 1px solid rgba(161, 161, 170, 0.45);
+            padding: 5px 11px;
+            border-radius: 6px;
+            text-decoration: none;
+            text-transform: uppercase;
+            white-space: nowrap;
+            line-height: 1;
+            display: inline-flex;
+            align-items: center;
+        }
+
+        /* Hero backdrop mosaic */
+        .hero-backdrop-grid {
+            position: absolute;
+            inset: -24px;
+            display: grid;
+            grid-template-columns: repeat(6, minmax(0, 1fr));
+            gap: 10px;
+            opacity: 0.28;
+            transform: rotate(-3deg) scale(1.06);
+            pointer-events: none;
+        }
+
+        @media (max-width: 768px) {
+            .hero-backdrop-grid {
+                grid-template-columns: repeat(3, minmax(0, 1fr));
+                opacity: 0.22;
+            }
+        }
+
+        .hero-backdrop-tile {
+            aspect-ratio: 2 / 3;
+            border-radius: 8px;
+            overflow: hidden;
+            background: #141414;
+        }
+
+        .hero-backdrop-tile img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            display: block;
+        }
+
+        .hero-scrim {
+            position: absolute;
+            inset: 0;
+            background:
+                radial-gradient(ellipse at 25% 35%, rgba(0, 0, 0, 0.55) 0%, rgba(0, 0, 0, 0.92) 70%),
+                linear-gradient(to bottom, rgba(0, 0, 0, 0.85) 0%, rgba(0, 0, 0, 0.45) 45%, #000000 100%);
+            pointer-events: none;
+        }
+
+        /* Clean scrollbar hiding for horizontal avatar & catalog rows */
+        .no-scrollbar {
+            scrollbar-width: none;
+            -ms-overflow-style: none;
+        }
+        .no-scrollbar::-webkit-scrollbar {
+            display: none;
+        }
+
+        .pk-input {
+            width: 100%;
+            background: rgba(24, 24, 27, 0.92);
+            border: 1px solid rgba(255, 255, 255, 0.14);
+            border-radius: 8px;
+            padding: 12px 14px;
+            color: #ffffff;
+            font-size: 14px;
+            transition: border-color 0.18s ease, background-color 0.18s ease;
+        }
+
+        .pk-input::placeholder {
+            color: #71717a;
+        }
+
+        .pk-input:focus {
+            outline: none;
+            border-color: rgba(255, 255, 255, 0.55);
+            background: rgba(32, 32, 37, 0.96);
+        }
+
+        .pk-btn-primary {
+            width: 100%;
+            background: #e50914;
+            color: #ffffff;
+            font-weight: 700;
+            font-size: 15px;
+            padding: 12px 20px;
+            min-height: 46px;
+            border-radius: 8px;
+            border: none;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            transition: background-color 0.18s ease, transform 0.16s ease, opacity 0.18s ease;
+        }
+
+        .pk-btn-primary:hover:not(:disabled) {
+            background: #f6121d;
+        }
+
+        .pk-btn-primary:active:not(:disabled) {
+            transform: scale(0.99);
+        }
+
+        .pk-btn-primary:disabled {
+            opacity: 0.55;
+            cursor: not-allowed;
+        }
+
+        .pk-btn-secondary {
+            background: rgba(255, 255, 255, 0.07);
+            color: #e4e4e7;
+            font-weight: 600;
+            font-size: 14px;
+            padding: 11px 18px;
+            min-height: 44px;
+            border-radius: 8px;
+            border: 1px solid rgba(255, 255, 255, 0.12);
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            transition: background-color 0.18s ease, border-color 0.18s ease;
+        }
+
+        .pk-btn-secondary:hover:not(:disabled) {
+            background: rgba(255, 255, 255, 0.13);
+            border-color: rgba(255, 255, 255, 0.25);
+        }
+
+        .avatar-circle-btn {
+            position: relative;
+            width: 84px;
+            height: 84px;
+            border-radius: 9999px;
+            overflow: hidden;
+            flex-shrink: 0;
+            background: #141414;
+            border: 2px solid rgba(255, 255, 255, 0.1);
+            padding: 0;
+            cursor: pointer;
+            transition: transform 0.18s cubic-bezier(0.16, 1, 0.3, 1), border-color 0.18s ease, box-shadow 0.18s ease;
+        }
+
+        @media (min-width: 640px) {
+            .avatar-circle-btn {
+                width: 96px;
+                height: 96px;
+            }
+        }
+
+        .avatar-circle-btn:hover {
+            transform: scale(1.06);
+            border-color: rgba(255, 255, 255, 0.75);
+        }
+
+        .avatar-circle-btn.selected {
+            border-color: #ffffff;
+            box-shadow: 0 0 0 3px #e50914;
+            transform: scale(1.06);
+        }
+
+        .avatar-circle-btn img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            display: block;
+        }
+
+        .row-arrow-btn {
+            position: absolute;
+            top: 50%;
+            transform: translateY(-50%);
+            width: 36px;
+            height: 36px;
+            border-radius: 9999px;
+            background: rgba(0, 0, 0, 0.85);
+            border: 1px solid rgba(255, 255, 255, 0.18);
+            color: #ffffff;
+            display: none;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            z-index: 10;
+            transition: background-color 0.18s ease, transform 0.18s ease;
+        }
+
+        @media (min-width: 768px) {
+            .avatar-row-stage:hover .row-arrow-btn {
+                display: inline-flex;
+            }
+        }
+
+        .row-arrow-btn:hover {
+            background: #ffffff;
+            color: #000000;
+        }
+
+        .catalog-preview-card {
+            width: 150px;
+            flex-shrink: 0;
+            border-radius: 8px;
+            overflow: hidden;
+            background: #141414;
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            cursor: pointer;
+            transition: transform 0.2s cubic-bezier(0.16, 1, 0.3, 1), border-color 0.2s ease;
+        }
+
+        @media (min-width: 640px) {
+            .catalog-preview-card {
+                width: 185px;
+            }
+        }
+
+        .catalog-preview-card:hover {
+            transform: translateY(-4px);
+            border-color: rgba(255, 255, 255, 0.32);
+        }
+
+        .profile-gate-card {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: clamp(10px, 1.4vw, 18px);
+            background: transparent;
+            border: none;
+            cursor: pointer;
+            padding: 12px;
+            border-radius: 16px;
+            color: #a1a1aa;
+            transition: color 0.18s ease, transform 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+
+        .profile-gate-card:hover,
+        .profile-gate-card:focus-visible {
+            color: #ffffff;
+            transform: translateY(-3px) scale(1.04);
+        }
+
+        .profile-gate-avatar-wrap {
+            position: relative;
+            width: clamp(96px, 24vw, 148px);
+            height: clamp(96px, 24vw, 148px);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .profile-gate-avatar {
+            width: 100%;
+            height: 100%;
+            border-radius: 9999px;
+            overflow: hidden;
+            border: 3px solid rgba(255, 255, 255, 0.18);
+            background: #141414;
+            transition: border-color 0.18s ease, box-shadow 0.18s ease, transform 0.18s ease;
+        }
+
+        .pk-avatar-border-overlay {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            width: 122%;
+            height: 122%;
+            max-width: none;
+            transform: translate(-50%, -50%);
+            pointer-events: none;
+            object-fit: contain;
+            z-index: 4;
+        }
+
+        .border-choice-btn {
+            position: relative;
+            width: 78px;
+            height: 78px;
+            border-radius: 14px;
+            background: #141418;
+            border: 1px solid rgba(255, 255, 255, 0.12);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+            cursor: pointer;
+            padding: 6px;
+            transition: transform 0.18s cubic-bezier(0.16, 1, 0.3, 1), border-color 0.18s ease, background-color 0.18s ease, box-shadow 0.18s ease;
+        }
+
+        @media (min-width: 640px) {
+            .border-choice-btn {
+                width: 88px;
+                height: 88px;
+            }
+        }
+
+        .border-choice-btn:hover {
+            transform: translateY(-2px);
+            border-color: rgba(255, 255, 255, 0.5);
+            background: #1c1c22;
+        }
+
+        .border-choice-btn.selected {
+            border-color: #ffffff;
+            box-shadow: 0 0 0 2px #e50914;
+            background: rgba(229, 9, 20, 0.12);
+        }
+
+        .cover-choice-btn {
+            position: relative;
+            width: 140px;
+            height: 78px;
+            border-radius: 14px;
+            background: #141418;
+            border: 1px solid rgba(255, 255, 255, 0.12);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+            cursor: pointer;
+            overflow: hidden;
+            padding: 0;
+            transition: transform 0.18s cubic-bezier(0.16, 1, 0.3, 1), border-color 0.18s ease, background-color 0.18s ease, box-shadow 0.18s ease;
+        }
+
+        @media (min-width: 640px) {
+            .cover-choice-btn {
+                width: 156px;
+                height: 88px;
+            }
+        }
+
+        .cover-choice-btn:hover {
+            transform: translateY(-2px);
+            border-color: rgba(255, 255, 255, 0.5);
+            background: #1c1c22;
+        }
+
+        .cover-choice-btn.selected {
+            border-color: #ffffff;
+            box-shadow: 0 0 0 2px #e50914;
+            background: rgba(229, 9, 20, 0.12);
+        }
+
+        .profile-gate-card:hover .profile-gate-avatar,
+        .profile-gate-card:focus-visible .profile-gate-avatar {
+            border-color: #ffffff;
+            box-shadow: 0 0 0 4px rgba(229, 9, 20, 0.7);
+        }
+
+        .profile-gate-title {
+            font-size: clamp(1.5rem, 4.5vw, 2.75rem);
+            line-height: 1.15;
+        }
+
+        .profile-gate-name {
+            font-size: clamp(0.95rem, 1.5vw, 1.25rem);
+        }
+
+        /* Short mobile landscape adjustments */
+        @media (max-height: 540px) and (orientation: landscape) {
+            #profileGateView header {
+                height: 56px;
+            }
+            #profileGateView main {
+                padding-bottom: 16px;
+            }
+            .profile-gate-avatar-wrap {
+                width: 84px;
+                height: 84px;
+            }
+            .profile-gate-title {
+                margin-bottom: 16px !important;
+                font-size: 1.4rem;
+            }
+        }
+
+        /* Smart TV & Large Desktop (10-foot UI & 4K scaling) */
+        @media (min-width: 1536px) {
+            .pk-brand {
+                font-size: 30px;
+                padding: 7px 14px;
+            }
+            .profile-gate-avatar-wrap {
+                width: clamp(160px, 11vw, 220px);
+                height: clamp(160px, 11vw, 220px);
+            }
+            .profile-gate-avatar {
+                border-width: 4px;
+            }
+            .profile-gate-title {
+                font-size: clamp(2.5rem, 3vw, 3.5rem);
+            }
+            .profile-gate-name {
+                font-size: clamp(1.15rem, 1.3vw, 1.65rem);
+            }
+            .pk-btn-secondary,
+            .pk-btn-primary {
+                min-height: 50px;
+                font-size: 16px;
+                padding: 13px 24px;
+            }
+        }
+
+        /* ================================================================== */
+        /* PROPOSTA / ANÚNCIO DE BOAS-VINDAS (ANTES DE "QUEM ESTÁ ASSISTINDO?") */
+        /* ================================================================== */
+        .pk-offer-stage {
+            position: relative;
+            background: #050508;
+            overflow-x: hidden;
+        }
+        .pk-offer-glow {
+            position: fixed;
+            inset: 0;
+            pointer-events: none;
+            z-index: 0;
+            background:
+                radial-gradient(900px circle at 12% 10%, rgba(229, 9, 20, 0.16), transparent 55%),
+                radial-gradient(760px circle at 88% 18%, rgba(37, 99, 235, 0.14), transparent 55%),
+                radial-gradient(700px circle at 50% 95%, rgba(16, 185, 129, 0.08), transparent 60%);
+        }
+        .pk-offer-card {
+            background: linear-gradient(165deg, rgba(20, 20, 27, 0.96) 0%, rgba(11, 11, 16, 0.98) 100%);
+            border: 1px solid rgba(255, 255, 255, 0.12);
+            box-shadow: 0 28px 70px rgba(0, 0, 0, 0.72), 0 0 0 1px rgba(229, 9, 20, 0.08);
+        }
+        .pk-offer-pillar {
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            transition: border-color 0.18s ease, background-color 0.18s ease, transform 0.18s ease;
+        }
+        .pk-offer-pillar:hover {
+            border-color: rgba(255, 255, 255, 0.2);
+            background: rgba(255, 255, 255, 0.05);
+            transform: translateY(-1px);
+        }
+        .pk-offer-cta {
+            background: linear-gradient(135deg, #e50914 0%, #c80711 100%);
+            box-shadow: 0 14px 34px rgba(229, 9, 20, 0.38);
+            transition: transform 0.18s ease, box-shadow 0.18s ease, filter 0.18s ease;
+        }
+        .pk-offer-cta:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 18px 42px rgba(229, 9, 20, 0.54);
+            filter: brightness(1.06);
+        }
+        .pk-offer-cta:active {
+            transform: translateY(0);
+        }
+        .pk-offer-decline {
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.14);
+            transition: background-color 0.18s ease, border-color 0.18s ease, color 0.18s ease;
+        }
+        .pk-offer-decline:hover {
+            background: rgba(255, 255, 255, 0.11);
+            border-color: rgba(255, 255, 255, 0.3);
+            color: #ffffff;
+        }
+    </style>
+</head>
+
+<body class="bg-black text-white">
+
+    <!-- LOADING OVERLAY (Prevents UI flicker while resolving active Supabase session) -->
+    <div id="bootLoadingView" class="min-h-screen flex flex-col items-center justify-center bg-black px-6">
+        <span class="pk-brand mb-6">PK FILMES</span>
+        <div class="w-7 h-7 border-2 border-white/20 border-t-[#e50914] rounded-full animate-spin" aria-label="Carregando"></div>
+    </div>
+
+    <!-- ====================================================================== -->
+    <!-- VIEW 1: NETFLIX-STYLE AUTH (CADASTRO / LOGIN) + CATALOG PREVIEW        -->
+    <!-- ====================================================================== -->
+    <div id="authLandingView" class="hidden min-h-screen bg-black flex flex-col">
+        <!-- Minimal 2-zone Header -->
+        <header class="w-full relative z-20 border-b border-white/10 bg-black/75 backdrop-blur-md">
+            <div class="max-w-6xl mx-auto px-4 sm:px-8 h-16 flex items-center justify-between gap-6">
+                <a href="login.html" class="pk-brand whitespace-nowrap shrink-0">PK FILMES</a>
+                <div class="flex items-center gap-3 shrink-0">
+                    <button type="button" id="headerModeToggleBtn" class="px-4 py-2 rounded-md bg-[#e50914] hover:bg-[#f6121d] text-white text-xs sm:text-sm font-bold transition cursor-pointer whitespace-nowrap shrink-0">
+                        Entrar
+                    </button>
+                </div>
+            </div>
+        </header>
+
+        <!-- Hero + Auth Panel -->
+        <section class="relative overflow-hidden border-b border-white/10">
+            <div id="heroMosaicGrid" class="hero-backdrop-grid" aria-hidden="true"></div>
+            <div class="hero-scrim" aria-hidden="true"></div>
+
+            <div class="relative z-10 max-w-6xl mx-auto px-4 sm:px-8 py-12 sm:py-16 lg:py-20 grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-center">
+                <!-- Left Editorial Headline -->
+                <div class="lg:col-span-6 space-y-5 text-center lg:text-left">
+                    <h1 class="text-3xl sm:text-5xl font-extrabold tracking-tight leading-[1.08] text-white" style="text-wrap: balance;">
+                        Filmes, séries e Watch Party em um só lugar.
+                    </h1>
+                    <p class="text-sm sm:text-base text-zinc-300 leading-relaxed max-w-xl mx-auto lg:mx-0">
+                        Crie seu perfil em poucos passos, escolha seu ícone e assista ao catálogo completo sozinho ou sincronizado com amigos.
+                    </p>
+                    <div class="pt-1 flex items-center justify-center lg:justify-start gap-6 text-xs text-zinc-400">
+                        <span>Catálogo atualizado</span>
+                        <span aria-hidden="true">·</span>
+                        <span>Salas ao vivo com voz</span>
+                        <span aria-hidden="true">·</span>
+                        <span>100% gratuito</span>
+                    </div>
+                    <div class="hidden lg:block pt-2">
+                        <a href="#catalogPreviewSection" class="inline-flex items-center gap-2 text-xs font-semibold text-zinc-400 hover:text-white transition">
+                            <span>Explorar parte do catálogo</span>
+                            <i class="fas fa-arrow-down text-[11px]"></i>
+                        </a>
+                    </div>
+                </div>
+
+                <!-- Right Minimal Auth Card -->
+                <div class="lg:col-span-6 w-full max-w-md mx-auto lg:ml-auto lg:mr-0">
+                    <div class="bg-[#0b0b0d]/95 border border-white/10 rounded-xl p-6 sm:p-8 shadow-2xl">
+                        <!-- Mode Tabs -->
+                        <div class="flex items-center gap-1 p-1 bg-zinc-900/90 rounded-lg mb-6" role="tablist" aria-label="Modo de acesso">
+                            <button type="button" id="tabRegisterBtn" role="tab" aria-selected="true" class="flex-1 py-2 px-3 rounded-md text-xs sm:text-sm font-bold transition cursor-pointer bg-[#e50914] text-white whitespace-nowrap">
+                                Criar Conta
+                            </button>
+                            <button type="button" id="tabLoginBtn" role="tab" aria-selected="false" class="flex-1 py-2 px-3 rounded-md text-xs sm:text-sm font-bold transition cursor-pointer text-zinc-400 hover:text-white whitespace-nowrap">
+                                Entrar
+                            </button>
+                        </div>
+
+                        <!-- ==================== REGISTER MULTI-STEP ==================== -->
+                        <div id="registerFlowContainer">
+                            <!-- Step Progress Text -->
+                            <div class="flex items-center justify-between text-xs text-zinc-400 mb-5">
+                                <span id="registerStepLabel" class="font-semibold text-zinc-200">Passo 1 de 3 · Sobre você</span>
+                                <span id="registerStepPct" class="tabular-nums text-zinc-500">1/3</span>
+                            </div>
+
+                            <!-- STEP 1: Nome, Biografia (opcional), Idade -->
+                            <form id="registerStep1Form" class="space-y-4">
+                                <div>
+                                    <label for="regNameInput" class="block text-xs font-semibold text-zinc-300 mb-1.5">Nome</label>
+                                    <input id="regNameInput" type="text" required minlength="2" maxlength="80" autocomplete="name" placeholder="Como quer ser chamado" class="pk-input">
+                                </div>
+
+                                <div>
+                                    <div class="flex items-center justify-between mb-1.5">
+                                        <label for="regBioInput" class="block text-xs font-semibold text-zinc-300">Biografia</label>
+                                        <span class="text-[11px] text-zinc-500">Opcional</span>
+                                    </div>
+                                    <textarea id="regBioInput" rows="2" maxlength="300" placeholder="Conte um pouco sobre seus gostos de filmes e séries" class="pk-input resize-none"></textarea>
+                                </div>
+
+                                <div>
+                                    <label for="regAgeInput" class="block text-xs font-semibold text-zinc-300 mb-1.5">Idade</label>
+                                    <input id="regAgeInput" type="number" required min="1" max="120" inputmode="numeric" placeholder="Sua idade" class="pk-input">
+                                </div>
+
+                                <div id="step1ErrorBox" class="hidden text-xs font-medium text-red-400 bg-red-950/40 border border-red-500/30 rounded-lg px-3 py-2.5"></div>
+
+                                <button type="submit" class="pk-btn-primary">
+                                    <span>Próximo</span>
+                                    <i class="fas fa-arrow-right text-xs"></i>
+                                </button>
+                            </form>
+
+                            <!-- STEP 2: E-mail e Senha -->
+                            <form id="registerStep2Form" class="hidden space-y-4">
+                                <div>
+                                    <label for="regEmailInput" class="block text-xs font-semibold text-zinc-300 mb-1.5">E-mail</label>
+                                    <input id="regEmailInput" type="email" required autocomplete="email" placeholder="seuemail@exemplo.com" class="pk-input">
+                                </div>
+
+                                <div>
+                                    <label for="regPassInput" class="block text-xs font-semibold text-zinc-300 mb-1.5">Senha</label>
+                                    <div class="relative">
+                                        <input id="regPassInput" type="password" required minlength="6" autocomplete="new-password" placeholder="Mínimo de 6 caracteres" class="pk-input pr-11">
+                                        <button type="button" id="toggleRegPassBtn" aria-label="Mostrar ou ocultar senha" class="absolute right-3 top-1/2 -translate-y-1/2 text-zinc-400 hover:text-white p-1 cursor-pointer">
+                                            <i class="fas fa-eye text-xs"></i>
+                                        </button>
+                                    </div>
+                                </div>
+
+                                <div id="step2ErrorBox" class="hidden text-xs font-medium text-red-400 bg-red-950/40 border border-red-500/30 rounded-lg px-3 py-2.5"></div>
+
+                                <div class="flex items-center gap-3 pt-1">
+                                    <button type="button" id="step2BackBtn" class="pk-btn-secondary shrink-0">
+                                        Voltar
+                                    </button>
+                                    <button type="submit" id="step2SubmitBtn" class="pk-btn-primary flex-1">
+                                        <span>Continuar</span>
+                                        <i class="fas fa-arrow-right text-xs"></i>
+                                    </button>
+                                </div>
+                            </form>
+
+                            <!-- STEP 3: Confirmação de E-mail -->
+                            <div id="registerStep3Verify" class="hidden space-y-4">
+                                <div class="p-4 rounded-lg bg-zinc-900/90 border border-white/10 space-y-2.5">
+                                    <div class="flex items-center gap-2.5 text-white font-bold text-sm">
+                                        <i class="fas fa-envelope-open-text text-[#e50914]"></i>
+                                        <span>Confirme seu e-mail, verifique a caixa de spam também</span>
+                                    </div>
+                                    <p class="text-xs text-zinc-300 leading-relaxed">
+                                        Enviamos um link de confirmação para <strong id="verifyEmailTarget" class="text-white"></strong>. Abra seu e-mail, clique no link recebido (lembre de conferir a caixa de spam ou lixo eletrônico) e depois avance para escolher a foto do seu perfil.
+                                    </p>
+                                </div>
+
+                                <div id="step3FeedbackBox" class="hidden text-xs font-medium rounded-lg px-3 py-2.5 border"></div>
+
+                                <button type="button" id="verifyConfirmedBtn" class="pk-btn-primary">
+                                    <span>Já confirmei meu e-mail</span>
+                                    <i class="fas fa-check text-xs"></i>
+                                </button>
+
+                                <div class="flex items-center justify-between gap-3 pt-1">
+                                    <button type="button" id="resendConfirmEmailBtn" class="text-xs font-semibold text-zinc-300 hover:text-white transition cursor-pointer">
+                                        Reenviar e-mail
+                                    </button>
+                                    <button type="button" id="changeConfirmEmailBtn" class="text-xs font-semibold text-zinc-500 hover:text-zinc-200 transition cursor-pointer">
+                                        Alterar e-mail
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- ==================== LOGIN FORM ==================== -->
+                        <div id="loginFlowContainer" class="hidden">
+                            <form id="loginForm" class="space-y-4">
+                                <div>
+                                    <label for="loginEmailInput" class="block text-xs font-semibold text-zinc-300 mb-1.5">E-mail</label>
+                                    <input id="loginEmailInput" type="email" required autocomplete="email" placeholder="seuemail@exemplo.com" class="pk-input">
+                                </div>
+
+                                <div>
+                                    <label for="loginPassInput" class="block text-xs font-semibold text-zinc-300 mb-1.5">Senha</label>
+                                    <div class="relative">
+                                        <input id="loginPassInput" type="password" required autocomplete="current-password" placeholder="Sua senha" class="pk-input pr-11">
+                                        <button type="button" id="toggleLoginPassBtn" aria-label="Mostrar ou ocultar senha" class="absolute right-3 top-1/2 -translate-y-1/2 text-zinc-400 hover:text-white p-1 cursor-pointer">
+                                            <i class="fas fa-eye text-xs"></i>
+                                        </button>
+                                    </div>
+                                </div>
+
+                                <div id="loginErrorBox" class="hidden text-xs font-medium text-red-400 bg-red-950/40 border border-red-500/30 rounded-lg px-3 py-2.5"></div>
+
+                                <button type="submit" id="loginSubmitBtn" class="pk-btn-primary">
+                                    Entrar
+                                </button>
+
+                                <div class="flex items-center justify-between pt-1">
+                                    <button type="button" id="openForgotBtn" class="text-xs font-medium text-zinc-400 hover:text-white transition cursor-pointer">
+                                        Esqueci minha senha
+                                    </button>
+                                    <button type="button" id="switchToRegLink" class="text-xs font-semibold text-white hover:underline cursor-pointer">
+                                        Criar uma conta
+                                    </button>
+                                </div>
+                            </form>
+
+                            <!-- Forgot Password Form -->
+                            <form id="forgotForm" class="hidden space-y-4">
+                                <p class="text-xs text-zinc-300 leading-relaxed">
+                                    Informe seu e-mail para receber o link de redefinição de senha.
+                                </p>
+                                <div>
+                                    <label for="forgotEmailInput" class="block text-xs font-semibold text-zinc-300 mb-1.5">E-mail</label>
+                                    <input id="forgotEmailInput" type="email" required autocomplete="email" placeholder="seuemail@exemplo.com" class="pk-input">
+                                </div>
+                                <div id="forgotFeedbackBox" class="hidden text-xs font-medium rounded-lg px-3 py-2.5 border"></div>
+                                <div class="flex items-center gap-3">
+                                    <button type="button" id="backToLoginBtn" class="pk-btn-secondary shrink-0">Voltar</button>
+                                    <button type="submit" id="forgotSubmitBtn" class="pk-btn-primary flex-1">Enviar link</button>
+                                </div>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Catalog Preview Section (visible when scrolling down) -->
+        <section id="catalogPreviewSection" class="max-w-6xl w-full mx-auto px-4 sm:px-8 py-12 sm:py-16 space-y-12">
+            <div class="space-y-4">
+                <div class="flex items-end justify-between gap-4">
+                    <div>
+                        <h2 class="text-xl sm:text-2xl font-bold text-white tracking-tight">Em alta no catálogo</h2>
+                        <p class="text-xs sm:text-sm text-zinc-400 mt-1">Uma amostra dos filmes e séries disponíveis após entrar.</p>
+                    </div>
+                </div>
+                <div id="catalogPreviewStrip" class="flex items-stretch gap-3.5 overflow-x-auto no-scrollbar pb-2">
+                    <!-- Populated from filmes.json -->
+                </div>
+            </div>
+
+            <!-- Minimalist 3-column value proposition -->
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-5 border-t border-white/10 pt-10">
+                <div class="bg-[#0d0d10] border border-white/10 rounded-xl p-6 space-y-2">
+                    <h3 class="text-base font-bold text-white">Catálogo sempre atualizado</h3>
+                    <p class="text-xs sm:text-sm text-zinc-400 leading-relaxed">
+                        Filmes, séries e conteúdo infantil organizados por gênero, com histórico para continuar de onde parou.
+                    </p>
+                </div>
+                <div class="bg-[#0d0d10] border border-white/10 rounded-xl p-6 space-y-2">
+                    <h3 class="text-base font-bold text-white">PK Party em tempo real</h3>
+                    <p class="text-xs sm:text-sm text-zinc-400 leading-relaxed">
+                        Crie salas para assistir sincronizado com amigos, conversar no chat e falar por áudio ao vivo.
+                    </p>
+                </div>
+                <div class="bg-[#0d0d10] border border-white/10 rounded-xl p-6 space-y-2">
+                    <h3 class="text-base font-bold text-white">Perfil personalizado</h3>
+                    <p class="text-xs sm:text-sm text-zinc-400 leading-relaxed">
+                        Escolha seu ícone favorito entre dezenas de coleções e personalize sua conta em segundos.
+                    </p>
+                </div>
+            </div>
+        </section>
+
+        <footer class="mt-auto border-t border-white/10 py-6 px-4 sm:px-8 text-center text-xs text-zinc-500">
+            PK FILMES · Experiência de cinema e Watch Party
+        </footer>
+    </div>
+
+    <!-- ====================================================================== -->
+    <!-- VIEW 1.5: PROPOSTA EXCLUSIVA (APÓS CADASTRO / LOGIN, ANTES DO PERFIL)  -->
+    <!-- ====================================================================== -->
+    <div id="courseOfferView" class="hidden min-h-screen pk-offer-stage flex flex-col">
+        <div class="pk-offer-glow" aria-hidden="true"></div>
+
+        <header class="relative z-10 w-full max-w-6xl mx-auto px-4 sm:px-8 h-16 sm:h-20 flex items-center justify-between gap-4 border-b border-white/10">
+            <div class="flex items-center gap-3 min-w-0">
+                <span class="pk-brand shrink-0">PK FILMES</span>
+                <span class="hidden sm:inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-amber-300 bg-amber-500/10 border border-amber-400/25 px-2.5 py-1 rounded-md">
+                    <i class="fas fa-bolt text-[10px]" aria-hidden="true"></i>
+                    Proposta Exclusiva
+                </span>
+            </div>
+            <button type="button" id="offerHeaderSkipBtn" class="text-xs sm:text-sm font-semibold text-zinc-400 hover:text-white transition px-3 py-2 rounded-lg hover:bg-white/5 cursor-pointer whitespace-nowrap">
+                Ir para perfis <i class="fas fa-chevron-right text-[10px] ml-1" aria-hidden="true"></i>
+            </button>
+        </header>
+
+        <main class="relative z-10 flex-1 w-full max-w-6xl mx-auto px-4 sm:px-8 py-6 sm:py-10 flex items-center">
+            <div class="w-full grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-10 items-center">
+
+                <!-- Left: Executive Proposal & Value Pillars -->
+                <div class="lg:col-span-7 space-y-5 sm:space-y-6">
+                    <div class="space-y-3">
+                        <p class="inline-flex items-center gap-2 text-xs sm:text-sm font-semibold text-emerald-300">
+                            <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" aria-hidden="true"></span>
+                            <span>Olá, <strong id="offerUserFirstName" class="text-white">bem-vindo(a)</strong>! Antes de entrar para assistir...</span>
+                        </p>
+
+                        <h1 class="text-2xl sm:text-4xl lg:text-[42px] font-extrabold text-white tracking-tight leading-[1.12] text-balance">
+                            Tenha uma plataforma <span class="text-[#ff3b47]">igual ao PK FILMES</span> criada pelo seu Celular ou PC com IA Grátis
+                        </h1>
+
+                        <p class="text-sm sm:text-base text-zinc-300 leading-relaxed max-w-2xl">
+                            Em vez de ser apenas espectador, você pode colocar no ar o <strong class="text-white">seu próprio streaming completo</strong> — com Watch Party ao vivo, sistema VIP, perfis personalizados e catálogo pronto, mesmo sem saber programar.
+                        </p>
+                    </div>
+
+                    <!-- 4 Value Pillars -->
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        <div class="pk-offer-pillar rounded-xl p-3.5 sm:p-4 flex items-start gap-3">
+                            <div class="w-9 h-9 rounded-lg bg-red-500/15 border border-red-500/30 text-red-400 flex items-center justify-center shrink-0">
+                                <i class="fas fa-mobile-alt text-sm" aria-hidden="true"></i>
+                            </div>
+                            <div class="min-w-0">
+                                <h2 class="text-xs sm:text-sm font-bold text-white">Celular ou PC com IA Grátis</h2>
+                                <p class="text-[11px] sm:text-xs text-zinc-400 leading-relaxed mt-0.5">
+                                    Passo a passo direto ao ponto usando ferramentas de IA gratuitas, sem código complexo.
+                                </p>
+                            </div>
+                        </div>
+
+                        <div class="pk-offer-pillar rounded-xl p-3.5 sm:p-4 flex items-start gap-3">
+                            <div class="w-9 h-9 rounded-lg bg-blue-500/15 border border-blue-500/30 text-blue-400 flex items-center justify-center shrink-0">
+                                <i class="fas fa-film text-sm" aria-hidden="true"></i>
+                            </div>
+                            <div class="min-w-0">
+                                <h2 class="text-xs sm:text-sm font-bold text-white">+1.000 Filmes e Séries</h2>
+                                <p class="text-[11px] sm:text-xs text-zinc-400 leading-relaxed mt-0.5">
+                                    Banco de dados estruturado pronto para usar com capas, categorias e player PC/Mobile/TV.
+                                </p>
+                            </div>
+                        </div>
+
+                        <div class="pk-offer-pillar rounded-xl p-3.5 sm:p-4 flex items-start gap-3">
+                            <div class="w-9 h-9 rounded-lg bg-purple-500/15 border border-purple-500/30 text-purple-400 flex items-center justify-center shrink-0">
+                                <i class="fas fa-users text-sm" aria-hidden="true"></i>
+                            </div>
+                            <div class="min-w-0">
+                                <h2 class="text-xs sm:text-sm font-bold text-white">Watch Party + Sistema VIP</h2>
+                                <p class="text-[11px] sm:text-xs text-zinc-400 leading-relaxed mt-0.5">
+                                    Salas ao vivo sincronizadas, chat, amizades, painel admin e monetização integrada.
+                                </p>
+                            </div>
+                        </div>
+
+                        <div class="pk-offer-pillar rounded-xl p-3.5 sm:p-4 flex items-start gap-3">
+                            <div class="w-9 h-9 rounded-lg bg-emerald-500/15 border border-emerald-500/30 text-emerald-400 flex items-center justify-center shrink-0">
+                                <i class="fas fa-shield-alt text-sm" aria-hidden="true"></i>
+                            </div>
+                            <div class="min-w-0">
+                                <h2 class="text-xs sm:text-sm font-bold text-white">Suporte 24h + 7 Dias Risco Zero</h2>
+                                <p class="text-[11px] sm:text-xs text-zinc-400 leading-relaxed mt-0.5">
+                                    Suporte 24 horas para tirar dúvidas e 7 dias de garantia total para reembolso na Kiwify.
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Trust Row -->
+                    <div class="flex flex-wrap items-center gap-x-5 gap-y-2 text-[11px] sm:text-xs text-zinc-400 pt-1">
+                        <span class="inline-flex items-center gap-1.5"><i class="fas fa-check text-emerald-400" aria-hidden="true"></i> Acesso imediato e vitalício</span>
+                        <span class="inline-flex items-center gap-1.5"><i class="fas fa-check text-emerald-400" aria-hidden="true"></i> Pagamento único (sem mensalidade)</span>
+                        <span class="inline-flex items-center gap-1.5"><i class="fas fa-lock text-zinc-300" aria-hidden="true"></i> Checkout 100% seguro Kiwify</span>
+                    </div>
+                </div>
+
+                <!-- Right: Conversion Decision Card -->
+                <div class="lg:col-span-5">
+                    <div class="pk-offer-card rounded-2xl overflow-hidden">
+                        <div class="relative h-36 sm:h-40 overflow-hidden bg-zinc-950">
+                            <img src="/assets/course_cinema_banner.jpg" alt="PK FILMES Academy" class="w-full h-full object-cover opacity-80" referrerpolicy="no-referrer">
+                            <div class="absolute inset-0 bg-gradient-to-t from-[#0d0d13] via-[#0d0d13]/55 to-transparent"></div>
+                            <div class="absolute top-3 left-3 right-3 flex items-center justify-between gap-2">
+                                <span class="px-2.5 py-1 rounded-md bg-black/75 border border-white/15 text-[10px] font-extrabold uppercase tracking-wider text-white">
+                                    PK Academy · Oficial
+                                </span>
+                                <span class="px-2.5 py-1 rounded-md bg-[#e50914] text-[10px] font-extrabold uppercase tracking-wider text-white shadow">
+                                    61% OFF Hoje
+                                </span>
+                            </div>
+                            <div class="absolute bottom-3 left-4 right-4">
+                                <p class="text-xs font-bold text-zinc-200">Condição especial para membros recém-chegados</p>
+                            </div>
+                        </div>
+
+                        <div class="p-5 sm:p-6 space-y-5">
+                            <!-- Pricing + Countdown -->
+                            <div class="flex items-end justify-between gap-3 pb-4 border-b border-white/10">
+                                <div>
+                                    <span class="text-[11px] font-semibold text-zinc-400 block">Investimento único</span>
+                                    <div class="flex items-baseline gap-2.5 mt-0.5 tabular-nums">
+                                        <span class="text-sm text-zinc-500 line-through">R$ 130</span>
+                                        <span class="text-3xl sm:text-4xl font-extrabold text-white tracking-tight">R$ 50</span>
+                                    </div>
+                                </div>
+                                <div class="text-right">
+                                    <span class="text-[10px] uppercase tracking-wider font-bold text-amber-300 block">Oferta expira em</span>
+                                    <span id="offerPromoCountdown" class="text-sm sm:text-base font-extrabold text-amber-400 font-mono tabular-nums">23:59:59</span>
+                                </div>
+                            </div>
+
+                            <!-- Concise Included Checklist -->
+                            <ul class="space-y-2 text-xs sm:text-sm text-zinc-200">
+                                <li class="flex items-center gap-2.5">
+                                    <i class="fas fa-check-circle text-emerald-400 text-xs shrink-0" aria-hidden="true"></i>
+                                    <span>Projeto completo igual ao PK FILMES pronto para publicar</span>
+                                </li>
+                                <li class="flex items-center gap-2.5">
+                                    <i class="fas fa-check-circle text-emerald-400 text-xs shrink-0" aria-hidden="true"></i>
+                                    <span>Banco com +1.000 filmes e séries + Watch Party</span>
+                                </li>
+                                <li class="flex items-center gap-2.5">
+                                    <i class="fas fa-check-circle text-emerald-400 text-xs shrink-0" aria-hidden="true"></i>
+                                    <span>Suporte 24 horas + Garantia incondicional de 7 dias</span>
+                                </li>
+                            </ul>
+
+                            <!-- Checkout Opened Confirmation (hidden until primary CTA clicked) -->
+                            <div id="offerCheckoutOpenedBanner" class="hidden rounded-xl bg-emerald-950/50 border border-emerald-500/35 px-3.5 py-2.5 text-xs text-emerald-200 leading-relaxed">
+                                <i class="fas fa-external-link-alt text-emerald-400 mr-1.5" aria-hidden="true"></i>
+                                Página oficial da Kiwify aberta em uma nova aba! Quando quiser continuar assistindo, clique no botão abaixo.
+                            </div>
+
+                            <!-- Decision Buttons -->
+                            <div class="space-y-2.5 pt-1">
+                                <a href="https://pay.kiwify.com.br/6IRFz4L" target="_blank" rel="noopener noreferrer" id="offerCheckoutCta" class="pk-offer-cta w-full min-h-[50px] px-5 py-3 rounded-xl text-white font-extrabold text-sm sm:text-base flex items-center justify-center gap-2.5 text-center">
+                                    <span>Quero Criar Meu Site por R$ 50</span>
+                                    <i class="fas fa-arrow-right text-xs" aria-hidden="true"></i>
+                                </a>
+
+                                <button type="button" id="offerDeclineBtn" class="pk-offer-decline w-full min-h-[44px] px-4 py-2.5 rounded-xl text-zinc-300 font-semibold text-xs sm:text-sm flex items-center justify-center gap-2 cursor-pointer">
+                                    <span>Não tenho interesse</span>
+                                </button>
+                            </div>
+
+                            <div class="flex items-center justify-between gap-2 pt-1 text-[11px] text-zinc-500">
+                                <a href="curso.html?src=login_proposal" target="_blank" rel="noopener noreferrer" class="hover:text-zinc-300 underline underline-offset-4 transition">
+                                    Ver detalhes completos do curso
+                                </a>
+                                <span>Kiwify · Acesso imediato</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </main>
+    </div>
+
+    <!-- ====================================================================== -->
+    <!-- VIEW 2: PROFILE GATE FOR RETURNING USERS ("Quem está assistindo?")     -->
+    <!-- ====================================================================== -->
+    <div id="profileGateView" class="hidden min-h-screen bg-black flex flex-col">
+        <header class="w-full max-w-[1800px] mx-auto px-4 sm:px-10 h-16 sm:h-20 flex items-center justify-between">
+            <span class="pk-brand">PK FILMES</span>
+        </header>
+
+        <main class="flex-1 w-full max-w-[1600px] mx-auto flex flex-col items-center justify-center px-4 sm:px-8 pb-10 sm:pb-16">
+            <h1 class="profile-gate-title font-bold text-white tracking-tight mb-6 sm:mb-10 text-center text-balance">
+                Quem está assistindo?
+            </h1>
+
+            <div class="flex flex-wrap items-center justify-center gap-6 sm:gap-10">
+                <button type="button" id="enterProfileCardBtn" class="profile-gate-card group">
+                    <div class="profile-gate-avatar-wrap">
+                        <div class="profile-gate-avatar">
+                            <img id="gateProfileAvatarImg" src="" alt="Foto do perfil" referrerpolicy="no-referrer" class="w-full h-full object-cover block">
+                        </div>
+                        <img id="gateProfileBorderImg" src="" alt="" referrerpolicy="no-referrer" class="pk-avatar-border-overlay hidden">
+                    </div>
+                    <span id="gateProfileName" class="profile-gate-name font-semibold text-zinc-300 group-hover:text-white transition max-w-[220px] truncate">
+                        Usuário PK
+                    </span>
+                </button>
+            </div>
+
+            <div class="mt-8 sm:mt-12 flex flex-wrap items-center justify-center gap-3 sm:gap-5">
+                <button type="button" id="gateChangeIconBtn" class="pk-btn-secondary text-xs sm:text-sm min-h-[44px]">
+                    Trocar ícone do perfil
+                </button>
+                <button type="button" id="gateLogoutBtn" class="text-xs sm:text-sm font-medium text-zinc-400 hover:text-white px-4 py-2.5 min-h-[44px] rounded-lg transition cursor-pointer">
+                    Trocar de conta / Sair
+                </button>
+            </div>
+        </main>
+    </div>
+
+    <!-- ====================================================================== -->
+    <!-- VIEW 3: AVATAR ICON PICKER (Black Netflix Layout, Round Icons by Row)  -->
+    <!-- ====================================================================== -->
+    <div id="avatarPickerView" class="hidden min-h-screen bg-black text-white flex flex-col">
+        <header class="w-full border-b border-white/10 bg-black sticky top-0 z-30">
+            <div class="max-w-6xl mx-auto px-4 sm:px-8 h-16 flex items-center justify-between">
+                <span class="pk-brand">PK FILMES</span>
+            </div>
+        </header>
+
+        <main class="max-w-6xl w-full mx-auto px-4 sm:px-8 py-8 sm:py-10 pb-28 space-y-8">
+            <div>
+                <button type="button" id="avatarPickerBackBtn" aria-label="Voltar" class="inline-flex items-center justify-center w-10 h-10 rounded-full text-zinc-300 hover:text-white hover:bg-white/10 transition cursor-pointer mb-4">
+                    <i class="fas fa-arrow-left text-base"></i>
+                </button>
+
+                <h1 class="text-2xl sm:text-4xl font-bold text-white tracking-tight">
+                    Personalize seu perfil
+                </h1>
+
+                <div id="avatarPickerPreviewCard" class="mt-4 flex flex-wrap items-center justify-between gap-4 bg-[#121216] border border-white/10 rounded-xl p-4 relative overflow-hidden bg-cover bg-center">
+                    <div class="absolute inset-0 bg-gradient-to-r from-black/80 via-black/55 to-black/75 pointer-events-none"></div>
+                    <div class="relative z-10 flex items-center gap-4">
+                        <div class="relative w-16 h-16 shrink-0 flex items-center justify-center">
+                            <div class="w-full h-full rounded-full overflow-hidden border border-white/25 bg-zinc-900">
+                                <img id="avatarPickerMiniPreview" src="" alt="Prévia do ícone" referrerpolicy="no-referrer" class="w-full h-full object-cover">
+                            </div>
+                            <img id="avatarPickerMiniBorder" src="" alt="" referrerpolicy="no-referrer" class="pk-avatar-border-overlay hidden">
+                        </div>
+                        <div>
+                            <div class="text-sm sm:text-base text-zinc-300">
+                                Perfil de <strong id="avatarPickerForName" class="text-white font-bold">você</strong>
+                            </div>
+                            <p id="avatarPickerBorderStatus" class="text-xs text-zinc-400 mt-0.5">
+                                Escolha sua foto e uma borda animada (10 grátis disponíveis)
+                            </p>
+                        </div>
+                    </div>
+                    <button type="button" id="avatarPickerContinueBtn" class="relative z-10 pk-btn-primary text-xs sm:text-sm min-h-[42px] px-5">
+                        Continuar com este visual
+                    </button>
+                </div>
+            </div>
+
+            <!-- Animated Borders Selection (10 Free + Remaining VIP) -->
+            <section class="space-y-3" aria-label="Bordas animadas do perfil">
+                <div class="flex items-center justify-between gap-3 flex-wrap">
+                    <h2 class="text-base sm:text-lg font-bold text-white tracking-tight flex items-center gap-2.5 flex-wrap">
+                        <span>Borda Animada do Perfil</span>
+                        <span class="text-xs font-medium text-zinc-400">10 Grátis · Restante VIP</span>
+                    </h2>
+                </div>
+                <div id="borderPickerContainer" class="relative avatar-row-stage">
+                    <!-- Populated dynamically from AVATAR_BORDERS -->
+                </div>
+            </section>
+
+            <!-- Animated Background Covers Selection -->
+            <section class="space-y-3" aria-label="Fundo animado do perfil">
+                <div class="flex items-center justify-between gap-3 flex-wrap">
+                    <h2 class="text-base sm:text-lg font-bold text-white tracking-tight flex items-center gap-2.5 flex-wrap">
+                        <span>Fundo Animado do Perfil</span>
+                        <span class="text-xs font-medium text-zinc-400">Grátis</span>
+                    </h2>
+                </div>
+                <div id="coverPickerContainer" class="relative avatar-row-stage">
+                    <!-- Populated dynamically from PROFILE_COVERS -->
+                </div>
+            </section>
+
+            <!-- Categorized Rows (Round icons side by side) -->
+            <div id="avatarSectionsContainer" class="space-y-9">
+                <!-- Populated dynamically from avatarsData.js -->
+            </div>
+        </main>
+    </div>
+
+    <!-- Confirmation Modal when picking an avatar icon -->
+    <div id="avatarConfirmModal" class="hidden fixed inset-0 z-50 bg-black/85 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="w-full max-w-sm bg-[#121214] border border-white/15 rounded-2xl p-6 text-center space-y-5 shadow-2xl">
+            <div class="relative w-28 h-28 mx-auto flex items-center justify-center">
+                <div class="w-full h-full rounded-full overflow-hidden border-2 border-white shadow-lg bg-zinc-900">
+                    <img id="confirmModalAvatarImg" src="" alt="Ícone escolhido" referrerpolicy="no-referrer" class="w-full h-full object-cover">
+                </div>
+                <img id="confirmModalBorderImg" src="" alt="" referrerpolicy="no-referrer" class="pk-avatar-border-overlay hidden">
+            </div>
+            <div class="space-y-1">
+                <h2 class="text-lg font-bold text-white">Usar este ícone no seu perfil?</h2>
+                <p id="confirmModalCharacterName" class="text-xs text-zinc-400"></p>
+            </div>
+            <div id="confirmModalError" class="hidden text-xs font-medium text-red-400 bg-red-950/40 border border-red-500/30 rounded-lg px-3 py-2"></div>
+            <div class="flex items-center gap-3">
+                <button type="button" id="cancelAvatarConfirmBtn" class="pk-btn-secondary flex-1">
+                    Escolher outro
+                </button>
+                <button type="button" id="confirmAvatarSaveBtn" class="pk-btn-primary flex-1">
+                    Confirmar e Entrar
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- VIP Locked Avatar Modal -->
+    <div id="avatarVipLockedModal" class="hidden fixed inset-0 z-50 bg-black/85 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="w-full max-w-sm bg-[#121214] border border-amber-500/30 rounded-2xl p-6 text-center space-y-4 shadow-2xl">
+            <div class="relative w-24 h-24 mx-auto flex items-center justify-center">
+                <div class="w-full h-full rounded-full overflow-hidden border-2 border-amber-400/70 shadow-lg bg-zinc-900 relative">
+                    <img id="vipLockedAvatarImg" src="" alt="Item VIP" referrerpolicy="no-referrer" class="w-full h-full object-cover opacity-80">
+                    <div class="absolute inset-0 flex items-center justify-center bg-black/35 text-amber-300 text-xl">
+                        <i class="fas fa-lock"></i>
+                    </div>
+                </div>
+                <img id="vipLockedBorderImg" src="" alt="" referrerpolicy="no-referrer" class="pk-avatar-border-overlay hidden">
+            </div>
+            <div class="space-y-1.5">
+                <div class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-amber-500/15 border border-amber-400/40 text-amber-300 text-[11px] font-bold uppercase tracking-wider">
+                    <i class="fas fa-crown text-[10px]"></i> Exclusivo VIP
+                </div>
+                <h2 id="vipLockedCharacterName" class="text-lg font-bold text-white">Avatar VIP</h2>
+                <p id="vipLockedDescription" class="text-xs text-zinc-400 leading-relaxed">Esta coleção de fotos de perfil está disponível apenas para assinantes VIP.</p>
+            </div>
+            <div class="flex items-center gap-3 pt-1">
+                <button type="button" id="closeVipLockedModalBtn" class="pk-btn-secondary flex-1">
+                    Fechar
+                </button>
+                <a href="vip.html" class="pk-btn-primary flex-1 text-center" style="background:#f59e0b;color:#111;text-decoration:none;">
+                    <i class="fas fa-crown text-xs"></i> Seja VIP
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <script type="module">
+        import { supabase } from './supabaseClient.js';
+        import { loginWithEmail, registerWithEmail, sendPasswordResetEmail, logout } from './auth.js';
+        import { verifyStrictSupabaseAuth, purgeLocalAuthState, markProfileGatePassed, clearProfileGatePassed, hasPassedProfileGate, sanitizeNextPath } from './authGuard.js';
+        import { AVATAR_SECTIONS, AVATAR_BORDERS, formatAvatarLabel, isVipOnlyAvatarUrl, isVipOnlyBorderUrl } from './avatarsData.js';
+
+        const safeNextTarget = sanitizeNextPath(new URLSearchParams(window.location.search).get('next'), 'index.html');
+
+        const DEFAULT_ICON_URL = AVATAR_SECTIONS[0].urls[35] || AVATAR_SECTIONS[0].urls[0];
+        const DEFAULT_PROFILE_COVER_URL = 'https://i.pinimg.com/originals/c0/e7/4c/c0e74c1e2e69e6cd6218a014e824a30b.gif';
+        const PROFILE_COVERS = [
+            { label: 'Capa Padrão', url: DEFAULT_PROFILE_COVER_URL, isDefault: true },
+            { label: 'Luffy Tempestade', url: 'https://wallpapers-clan.com/wp-content/uploads/2025/08/luffy-one-piece-lightning-storm-animated-gif-wallpaper-preview.gif' },
+            { label: 'Capa Animada 1', url: 'https://i.pinimg.com/originals/e9/e0/7c/e9e07cd1308b531c59510f3dad4263aa.gif' },
+            { label: 'Capa Animada 2', url: 'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcT9H-cA7mJDAO526MG3IxkOp9BEuPup-S8BStwm_7cFZA&s=10' },
+            { label: 'The Witcher Geralt', url: 'https://wallpapers-clan.com/wp-content/uploads/2025/09/witcher-geralt-aesthetic-gif-pc-wallpaper-preview.gif' },
+            { label: 'Capa Animada 3', url: 'https://images.steamusercontent.com/ugc/1792974219414477852/F9307BFA70E7ED4D2F6DAB56228A68B1883B29C3/?imw=637&imh=358&ima=fit&impolicy=Letterbox&imcolor=%23000000&letterbox=true' },
+            { label: 'Capa Animada 4', url: 'https://giffiles.alphacoders.com/350/35060.gif' },
+            { label: 'Homem de Ferro', url: 'https://wallpapers-clan.com/wp-content/uploads/2025/10/marvel-iron-man-tony-stark-underwater-gif-desktop-wallpaper-preview.gif' },
+            { label: 'Miles Morales', url: 'https://wallpapers-clan.com/wp-content/uploads/2024/08/marvel-miles-morales-dark-gif-desktop-wallpaper-preview.gif' },
+            { label: 'Capa Animada 5', url: 'https://i.redd.it/bjicmxm3l36h1.gif' },
+            { label: 'Homem-Aranha Lua Cheia', url: 'https://wallpapers-clan.com/wp-content/uploads/2024/04/spider-man-full-moon-fog-dark-gif-preview-desktop-wallpaper.gif' },
+            { label: 'Capa Animada 6', url: 'https://i.pinimg.com/originals/79/0c/ff/790cff6682847b53e80d1b20718997b2.gif' },
+            { label: 'Capa Animada 7', url: 'https://i.pinimg.com/originals/99/ac/56/99ac56778a77088b008481ebbed0cb97.gif' },
+            { label: 'Capa Animada 8', url: 'https://i.redd.it/bpxxqqvps4h91.gif' },
+            { label: 'Capa Animada 9', url: 'https://i.pinimg.com/originals/47/6d/9f/476d9f1fc9bbe0955cb36c507dac9495.gif' },
+            { label: 'Capa Animada 10', url: 'https://i.pinimg.com/originals/75/3e/37/753e37e75bcac37823db08388bc8e5b6.gif' },
+            { label: 'Capa Animada 11', url: 'https://i.pinimg.com/originals/24/5d/e0/245de0f6762408d17b51f333f9a74c57.gif' },
+            { label: 'Capa Animada 12', url: 'https://wallpaperaccess.com/full/3882513.gif' },
+            { label: 'Capa Animada 13', url: 'https://wallpapers-clan.com/wp-content/uploads/2024/03/dragon-ball-goku-sparks-gif-preview-desktop-wallpaper.gif' },
+            { label: 'Capa Animada 14', url: 'https://wallpapers-clan.com/wp-content/uploads/2024/04/deku-storm-mha-anime-gif-preview-desktop-wallpaper.gif' },
+            { label: 'Capa Animada 15', url: 'https://i.pinimg.com/originals/f5/f2/74/f5f27448c036af645c27467c789ad759.gif' },
+            { label: 'Capa Animada 16', url: 'https://i.pinimg.com/originals/72/99/2a/72992a41f68ee2816b1961d47df8e353.gif' },
+            { label: 'Capa Animada 17', url: 'https://64.media.tumblr.com/22c1703df70e495315bfebe6f40b9269/7b35b1c700ff8d5d-c5/s1280x1920/549acf29115f58c0cf2ce1f98606ac4e608abd55.gif' },
+            { label: 'Capa Animada 18', url: 'https://i.redd.it/g9g1wmwi6y551.gif' },
+            { label: 'Capa Animada 19', url: 'https://wallpapers-clan.com/wp-content/uploads/2024/08/rick-and-morty-trippy-gif-desktop-wallpaper-preview.gif' },
+            { label: 'Capa Animada 20', url: 'https://i.pinimg.com/originals/fa/16/51/fa16514fbec646d08f51e1bd5fdc6ab5.gif' },
+            { label: 'Capa Animada 21', url: 'https://i.pinimg.com/originals/6e/39/6a/6e396ac75293f741be7b7855ba4968e5.gif' },
+            { label: 'Capa Animada 22', url: 'https://i.pinimg.com/originals/4a/bc/3c/4abc3c8afd93c5cce42e7a8045a19f97.gif' },
+            { label: 'Capa Animada 23', url: 'https://wallpapers-clan.com/wp-content/uploads/2025/11/rick-sanchez-monochrome-art-against-vibrant-green-gif-desktop-wallpaper-preview.gif' },
+            { label: 'Capa Animada 24', url: 'https://i.redd.it/quigyhmln4gh1.gif' },
+            { label: 'Capa Animada 25', url: 'https://i.pinimg.com/originals/cb/c4/60/cbc46089e606d74db7b72ef669bedd9c.gif' },
+            { label: 'Capa Animada 26', url: 'https://i.pinimg.com/originals/aa/dc/d3/aadcd3904af2dcaeb268101456bf2216.gif' },
+            { label: 'Capa Animada 27', url: 'https://i.pinimg.com/originals/20/8f/e4/208fe4f3f156c3fd68818391eb48715f.gif' },
+            { label: 'Capa Animada 28', url: 'https://64.media.tumblr.com/27a5facc6deed53d7e694c45689bb3e2/ed5dd7f95c995280-41/s1280x1920/d25f80c858315ab0de53fd67f4d81402ae8aa3e6.gif' },
+            { label: 'Capa Animada 29', url: 'https://i.pinimg.com/originals/0f/d4/f6/0fd4f623308ecfecc7bbcc6cc47f890d.gif' },
+            { label: 'Capa Animada 30', url: 'https://i.pinimg.com/originals/b0/fd/66/b0fd66f02729d04b662751251685b7f6.gif' },
+            { label: 'Capa Animada 31', url: 'https://i.pinimg.com/originals/6b/8c/2d/6b8c2d8db532c7d54766638ed009c8e7.gif' },
+            { label: 'Capa Animada 32', url: 'https://i.pinimg.com/originals/d9/b9/1b/d9b91bb30922ccda4544f3671c11abca.gif' },
+            { label: 'Capa Animada 33', url: 'https://i.pinimg.com/originals/5b/14/71/5b1471a9637282500aeb871f9b40ed9d.gif' },
+            { label: 'Capa Animada 34', url: 'https://i.pinimg.com/originals/2f/30/ea/2f30ea603d4bc2511fca321a99543daa.gif' },
+            { label: 'Capa Animada 35', url: 'https://giffiles.alphacoders.com/641/6416.gif' },
+            { label: 'Capa Animada 36', url: 'https://i.pinimg.com/originals/8c/47/fd/8c47fdb35b38fe3c659ee9955d891e5d.gif' },
+            { label: 'Capa Animada 37', url: 'https://i.pinimg.com/originals/ec/c8/bb/ecc8bb1b87251c0f0a21f6e2ac210b8f.gif' },
+            { label: 'Capa Animada 38', url: 'https://i.pinimg.com/originals/54/a0/56/54a056b7717f9ab46d775ad99e093be0.gif' },
+            { label: 'Capa Animada 39', url: 'https://wallpapers-clan.com/wp-content/uploads/2024/08/stranger-things-eleven-snow-gif-desktop-wallpaper-preview.gif' },
+            { label: 'Capa Animada 40', url: 'https://i.pinimg.com/originals/46/af/18/46af18a16cb66116897e941609bcdc3a.gif' },
+            { label: 'Capa Animada 41', url: 'https://media2.giphy.com/media/Ck8ALbc3WRJwKnDuSo/source.gif' },
+            { label: 'Capa Animada 42', url: 'https://64.media.tumblr.com/b99674569712075d723b36aef8af392c/tumblr_puk5ntmaLe1vfg7u3o4_540.gifv' },
+            { label: 'Capa Animada 43', url: 'https://i.redd.it/26rncn273z301.gif' },
+            { label: 'Capa Animada 44', url: 'https://mir-s3-cdn-cf.behance.net/project_modules/hd/18c61d121563959.60c9cc960586d.gif' }
+        ];
+        const PENDING_DRAFT_KEY = 'pk_pending_signup';
+        const FILMES_API = '/api/catalog?preview=1';
+
+        const bootLoadingView = document.getElementById('bootLoadingView');
+        const authLandingView = document.getElementById('authLandingView');
+        const courseOfferView = document.getElementById('courseOfferView');
+        const profileGateView = document.getElementById('profileGateView');
+        const avatarPickerView = document.getElementById('avatarPickerView');
+
+        const tabRegisterBtn = document.getElementById('tabRegisterBtn');
+        const tabLoginBtn = document.getElementById('tabLoginBtn');
+        const headerModeToggleBtn = document.getElementById('headerModeToggleBtn');
+        const registerFlowContainer = document.getElementById('registerFlowContainer');
+        const loginFlowContainer = document.getElementById('loginFlowContainer');
+
+        const registerStepLabel = document.getElementById('registerStepLabel');
+        const registerStepPct = document.getElementById('registerStepPct');
+        const registerStep1Form = document.getElementById('registerStep1Form');
+        const registerStep2Form = document.getElementById('registerStep2Form');
+        const registerStep3Verify = document.getElementById('registerStep3Verify');
+
+        const regNameInput = document.getElementById('regNameInput');
+        const regBioInput = document.getElementById('regBioInput');
+        const regAgeInput = document.getElementById('regAgeInput');
+        const regEmailInput = document.getElementById('regEmailInput');
+        const regPassInput = document.getElementById('regPassInput');
+
+        const step1ErrorBox = document.getElementById('step1ErrorBox');
+        const step2ErrorBox = document.getElementById('step2ErrorBox');
+        const step3FeedbackBox = document.getElementById('step3FeedbackBox');
+        const verifyEmailTarget = document.getElementById('verifyEmailTarget');
+
+        const loginForm = document.getElementById('loginForm');
+        const forgotForm = document.getElementById('forgotForm');
+        const loginEmailInput = document.getElementById('loginEmailInput');
+        const loginPassInput = document.getElementById('loginPassInput');
+        const loginErrorBox = document.getElementById('loginErrorBox');
+        const forgotFeedbackBox = document.getElementById('forgotFeedbackBox');
+
+        let currentAuthMode = 'register';
+        let activeUser = null;
+        let activeProfile = null;
+        let selectedAvatarUrl = DEFAULT_ICON_URL;
+        let selectedBorderUrl = '';
+        let selectedBackgroundUrl = DEFAULT_PROFILE_COVER_URL;
+        let pendingAvatarChoice = null;
+        let signupCredentials = { name: '', bio: '', age: '', email: '', password: '' };
+        let isEditingExistingProfileAvatar = false;
+        let resendCooldownTimer = null;
+
+        function readPendingDraft() {
+            try {
+                const raw = localStorage.getItem(PENDING_DRAFT_KEY);
+                return raw ? JSON.parse(raw) : null;
+            } catch {
+                return null;
+            }
+        }
+
+        function savePendingDraft(data) {
+            try {
+                localStorage.setItem(PENDING_DRAFT_KEY, JSON.stringify(data));
+            } catch {}
+        }
+
+        function clearPendingDraft() {
+            try {
+                localStorage.removeItem(PENDING_DRAFT_KEY);
+            } catch {}
+        }
+
+        function showError(el, msg) {
+            if (!el) return;
+            el.textContent = msg;
+            el.classList.remove('hidden');
+        }
+
+        function hideEl(el) {
+            if (el) el.classList.add('hidden');
+        }
+
+        function showFeedback(el, msg, isSuccess = true) {
+            if (!el) return;
+            el.textContent = msg;
+            el.className = `text-xs font-medium rounded-lg px-3 py-2.5 border ${
+                isSuccess
+                    ? 'text-emerald-300 bg-emerald-950/40 border-emerald-500/30'
+                    : 'text-red-400 bg-red-950/40 border-red-500/30'
+            }`;
+            el.classList.remove('hidden');
+        }
+
+        const OFFER_SEEN_KEY = 'pk_login_offer_seen_uid';
+        const PROMO_STORAGE_KEY = 'pkCoursePromoTargetTime';
+        const PROMO_DURATION_MS = 24 * 60 * 60 * 1000 - 1000;
+        let offerCountdownTimer = null;
+
+        function hasSeenOfferForUser(uid) {
+            if (!uid) return false;
+            try {
+                return sessionStorage.getItem(OFFER_SEEN_KEY) === String(uid);
+            } catch {
+                return false;
+            }
+        }
+
+        function markOfferSeenForUser(uid) {
+            if (!uid) return;
+            try {
+                sessionStorage.setItem(OFFER_SEEN_KEY, String(uid));
+            } catch {}
+        }
+
+        function clearOfferSeenForUser() {
+            try {
+                sessionStorage.removeItem(OFFER_SEEN_KEY);
+            } catch {}
+        }
+
+        function stopOfferCountdown() {
+            if (offerCountdownTimer) {
+                clearInterval(offerCountdownTimer);
+                offerCountdownTimer = null;
+            }
+        }
+
+        function startOfferCountdown() {
+            stopOfferCountdown();
+            const el = document.getElementById('offerPromoCountdown');
+            if (!el) return;
+            let promoTarget = 0;
+            try {
+                const raw = localStorage.getItem(PROMO_STORAGE_KEY);
+                promoTarget = raw ? parseInt(raw, 10) : 0;
+                if (!promoTarget || promoTarget <= Date.now()) {
+                    promoTarget = Date.now() + PROMO_DURATION_MS;
+                    localStorage.setItem(PROMO_STORAGE_KEY, String(promoTarget));
+                }
+            } catch {
+                promoTarget = Date.now() + PROMO_DURATION_MS;
+            }
+            const tick = () => {
+                const diff = promoTarget - Date.now();
+                if (diff <= 0) {
+                    promoTarget = Date.now() + PROMO_DURATION_MS;
+                    try { localStorage.setItem(PROMO_STORAGE_KEY, String(promoTarget)); } catch {}
+                    return;
+                }
+                const h = Math.floor(diff / 3600000);
+                const m = Math.floor((diff % 3600000) / 60000);
+                const sec = Math.floor((diff % 60000) / 1000);
+                el.textContent = `${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')}:${String(sec).padStart(2, '0')}`;
+            };
+            tick();
+            offerCountdownTimer = setInterval(tick, 1000);
+        }
+
+        function trackProposalViewOnce() {
+            try {
+                const key = 'pk_course_view_login_proposal';
+                const lastTs = Number(sessionStorage.getItem(key) || 0);
+                if (lastTs > 0 && (Date.now() - lastTs) < 600000) return;
+                sessionStorage.setItem(key, String(Date.now()));
+                Promise.resolve(
+                    supabase.rpc('track_course_event', {
+                        p_event_type: 'view',
+                        p_referrer: 'login_proposal'
+                    })
+                ).catch(() => {});
+            } catch {}
+        }
+
+        function showView(name) {
+            bootLoadingView.classList.add('hidden');
+            authLandingView.classList.add('hidden');
+            courseOfferView.classList.add('hidden');
+            profileGateView.classList.add('hidden');
+            avatarPickerView.classList.add('hidden');
+
+            if (name !== 'course-offer') stopOfferCountdown();
+
+            if (name === 'auth') authLandingView.classList.remove('hidden');
+            else if (name === 'course-offer') {
+                courseOfferView.classList.remove('hidden');
+                startOfferCountdown();
+            }
+            else if (name === 'profiles') profileGateView.classList.remove('hidden');
+            else if (name === 'avatar-picker') avatarPickerView.classList.remove('hidden');
+            else bootLoadingView.classList.remove('hidden');
+        }
+
+        function setAuthMode(mode) {
+            currentAuthMode = mode === 'login' ? 'login' : 'register';
+            if (currentAuthMode === 'register') {
+                tabRegisterBtn.className = 'flex-1 py-2 px-3 rounded-md text-xs sm:text-sm font-bold transition cursor-pointer bg-[#e50914] text-white whitespace-nowrap';
+                tabLoginBtn.className = 'flex-1 py-2 px-3 rounded-md text-xs sm:text-sm font-bold transition cursor-pointer text-zinc-400 hover:text-white whitespace-nowrap';
+                tabRegisterBtn.setAttribute('aria-selected', 'true');
+                tabLoginBtn.setAttribute('aria-selected', 'false');
+                headerModeToggleBtn.textContent = 'Entrar';
+                registerFlowContainer.classList.remove('hidden');
+                loginFlowContainer.classList.add('hidden');
+            } else {
+                tabLoginBtn.className = 'flex-1 py-2 px-3 rounded-md text-xs sm:text-sm font-bold transition cursor-pointer bg-[#e50914] text-white whitespace-nowrap';
+                tabRegisterBtn.className = 'flex-1 py-2 px-3 rounded-md text-xs sm:text-sm font-bold transition cursor-pointer text-zinc-400 hover:text-white whitespace-nowrap';
+                tabLoginBtn.setAttribute('aria-selected', 'true');
+                tabRegisterBtn.setAttribute('aria-selected', 'false');
+                headerModeToggleBtn.textContent = 'Criar conta';
+                loginFlowContainer.classList.remove('hidden');
+                registerFlowContainer.classList.add('hidden');
+                loginForm.classList.remove('hidden');
+                forgotForm.classList.add('hidden');
+            }
+        }
+
+        function setRegisterStep(stepNum) {
+            registerStep1Form.classList.add('hidden');
+            registerStep2Form.classList.add('hidden');
+            registerStep3Verify.classList.add('hidden');
+
+            if (stepNum === 1) {
+                registerStepLabel.textContent = 'Passo 1 de 3 · Sobre você';
+                registerStepPct.textContent = '1/3';
+                registerStep1Form.classList.remove('hidden');
+            } else if (stepNum === 2) {
+                registerStepLabel.textContent = 'Passo 2 de 3 · E-mail e senha';
+                registerStepPct.textContent = '2/3';
+                registerStep2Form.classList.remove('hidden');
+            } else if (stepNum === 3) {
+                registerStepLabel.textContent = 'Passo 3 de 3 · Confirmação';
+                registerStepPct.textContent = '3/3';
+                verifyEmailTarget.textContent = signupCredentials.email || '';
+                registerStep3Verify.classList.remove('hidden');
+            }
+        }
+
+        function togglePasswordInput(inputEl, btnEl) {
+            const isHidden = inputEl.type === 'password';
+            inputEl.type = isHidden ? 'text' : 'password';
+            btnEl.innerHTML = isHidden
+                ? '<i class="fas fa-eye-slash text-xs"></i>'
+                : '<i class="fas fa-eye text-xs"></i>';
+        }
+
+        document.getElementById('toggleRegPassBtn').addEventListener('click', () => {
+            togglePasswordInput(regPassInput, document.getElementById('toggleRegPassBtn'));
+        });
+        document.getElementById('toggleLoginPassBtn').addEventListener('click', () => {
+            togglePasswordInput(loginPassInput, document.getElementById('toggleLoginPassBtn'));
+        });
+
+        tabRegisterBtn.addEventListener('click', () => setAuthMode('register'));
+        tabLoginBtn.addEventListener('click', () => setAuthMode('login'));
+        headerModeToggleBtn.addEventListener('click', () => {
+            setAuthMode(currentAuthMode === 'register' ? 'login' : 'register');
+        });
+        document.getElementById('switchToRegLink').addEventListener('click', () => {
+            setAuthMode('register');
+            setRegisterStep(1);
+        });
+        document.getElementById('openForgotBtn').addEventListener('click', () => {
+            loginForm.classList.add('hidden');
+            forgotForm.classList.remove('hidden');
+            hideEl(forgotFeedbackBox);
+            document.getElementById('forgotEmailInput').value = loginEmailInput.value.trim();
+        });
+        document.getElementById('backToLoginBtn').addEventListener('click', () => {
+            forgotForm.classList.add('hidden');
+            loginForm.classList.remove('hidden');
+        });
+
+        // STEP 1 SUBMIT: Name, Bio (optional), Age -> Next
+        registerStep1Form.addEventListener('submit', (e) => {
+            e.preventDefault();
+            hideEl(step1ErrorBox);
+
+            const name = regNameInput.value.trim();
+            const bio = regBioInput.value.trim();
+            const ageRaw = regAgeInput.value.trim();
+            const ageNum = Number(ageRaw);
+
+            if (name.length < 2) {
+                showError(step1ErrorBox, 'Digite seu nome com pelo menos 2 caracteres.');
+                return;
+            }
+            if (!ageRaw || Number.isNaN(ageNum) || ageNum < 1 || ageNum > 120) {
+                showError(step1ErrorBox, 'Informe uma idade válida.');
+                return;
+            }
+
+            signupCredentials.name = name;
+            signupCredentials.bio = bio;
+            signupCredentials.age = ageNum;
+
+            savePendingDraft({
+                name: signupCredentials.name,
+                bio: signupCredentials.bio,
+                age: signupCredentials.age,
+                email: signupCredentials.email || ''
+            });
+
+            setRegisterStep(2);
+            regEmailInput.focus();
+        });
+
+        document.getElementById('step2BackBtn').addEventListener('click', () => {
+            hideEl(step2ErrorBox);
+            setRegisterStep(1);
+        });
+
+        // STEP 2 SUBMIT: Email & Password -> Sign up & Email confirmation screen
+        registerStep2Form.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const submitBtn = document.getElementById('step2SubmitBtn');
+            if (submitBtn.disabled) return;
+            hideEl(step2ErrorBox);
+
+            const email = regEmailInput.value.trim();
+            const password = regPassInput.value;
+
+            if (!email || !email.includes('@')) {
+                showError(step2ErrorBox, 'Informe um endereço de e-mail válido.');
+                return;
+            }
+            if (!password || password.length < 6) {
+                showError(step2ErrorBox, 'A senha deve ter pelo menos 6 caracteres.');
+                return;
+            }
+
+            signupCredentials.email = email;
+            signupCredentials.password = password;
+            savePendingDraft({
+                name: signupCredentials.name,
+                bio: signupCredentials.bio,
+                age: signupCredentials.age,
+                email
+            });
+
+            submitBtn.disabled = true;
+            submitBtn.innerHTML = '<i class="fas fa-spinner fa-spin text-xs"></i><span>Enviando...</span>';
+
+            try {
+                const data = await registerWithEmail(email, password, signupCredentials.name, {
+                    bio: signupCredentials.bio,
+                    age: signupCredentials.age,
+                    avatarUrl: DEFAULT_ICON_URL,
+                    redirectPath: '/login.html?step=avatar'
+                });
+
+                if (data?.user && Array.isArray(data.user.identities) && data.user.identities.length === 0) {
+                    showError(step2ErrorBox, 'Este e-mail já está cadastrado. Clique em "Entrar" para acessar sua conta.');
+                    return;
+                }
+
+                if (data?.session && data?.user) {
+                    clearProfileGatePassed();
+                    activeUser = data.user;
+                    isEditingExistingProfileAvatar = false;
+                    openAvatarPicker(signupCredentials.name, DEFAULT_ICON_URL);
+                    return;
+                }
+
+                hideEl(step3FeedbackBox);
+                setRegisterStep(3);
+            } catch (err) {
+                const rawMsg = String(err?.message || '');
+                const errCode = String(err?.code || '');
+                let friendly = 'Não foi possível criar sua conta agora. Tente novamente.';
+                if (/already registered|already exists/i.test(rawMsg)) {
+                    friendly = 'Este e-mail já possui conta. Use a aba "Entrar".';
+                } else if (/password/i.test(rawMsg)) {
+                    friendly = 'A senha precisa ter pelo menos 6 caracteres.';
+                } else if (/email rate limit|over_email_send_rate_limit/i.test(rawMsg + ' ' + errCode)) {
+                    friendly = 'Limite de envio de e-mails de confirmação atingido no Supabase (no plano gratuito sem SMTP próprio há limite por hora). Aguarde um pouco para tentar novamente ou desative "Confirm email" / configure um SMTP nas configurações de Auth do Supabase.';
+                } else if (/rate limit|too many/i.test(rawMsg + ' ' + errCode)) {
+                    friendly = 'Muitas tentativas em sequência. Aguarde alguns instantes antes de tentar novamente.';
+                } else if (rawMsg) {
+                    friendly = rawMsg;
+                }
+                showError(step2ErrorBox, friendly);
+            } finally {
+                submitBtn.disabled = false;
+                submitBtn.innerHTML = '<span>Continuar</span><i class="fas fa-arrow-right text-xs"></i>';
+            }
+        });
+
+        // STEP 3: Check confirmation or resend
+        document.getElementById('verifyConfirmedBtn').addEventListener('click', async () => {
+            const btn = document.getElementById('verifyConfirmedBtn');
+            if (btn.disabled) return;
+            hideEl(step3FeedbackBox);
+            btn.disabled = true;
+            btn.innerHTML = '<i class="fas fa-spinner fa-spin text-xs"></i><span>Verificando...</span>';
+
+            try {
+                const { data: sessData } = await supabase.auth.getSession();
+                if (sessData?.session?.user) {
+                    clearProfileGatePassed();
+                    activeUser = sessData.session.user;
+                    isEditingExistingProfileAvatar = false;
+                    openAvatarPicker(signupCredentials.name || activeUser.user_metadata?.display_name, DEFAULT_ICON_URL);
+                    return;
+                }
+
+                if (signupCredentials.email && signupCredentials.password) {
+                    const user = await loginWithEmail(signupCredentials.email, signupCredentials.password);
+                    if (user) {
+                        clearProfileGatePassed();
+                        activeUser = user;
+                        isEditingExistingProfileAvatar = false;
+                        openAvatarPicker(signupCredentials.name || user.user_metadata?.display_name, DEFAULT_ICON_URL);
+                        return;
+                    }
+                }
+
+                showFeedback(
+                    step3FeedbackBox,
+                    'Seu e-mail ainda não foi confirmado. Clique no link enviado para sua caixa de entrada ou spam e tente novamente.',
+                    false
+                );
+            } catch (err) {
+                const msg = String(err?.message || '');
+                if (/email not confirmed/i.test(msg)) {
+                    showFeedback(
+                        step3FeedbackBox,
+                        'E-mail ainda não confirmado. Verifique sua caixa de entrada e também a caixa de spam.',
+                        false
+                    );
+                } else {
+                    showFeedback(step3FeedbackBox, msg || 'Ainda não foi possível confirmar. Tente novamente em instantes.', false);
+                }
+            } finally {
+                btn.disabled = false;
+                btn.innerHTML = '<span>Já confirmei meu e-mail</span><i class="fas fa-check text-xs"></i>';
+            }
+        });
+
+        document.getElementById('resendConfirmEmailBtn').addEventListener('click', async () => {
+            const btn = document.getElementById('resendConfirmEmailBtn');
+            if (btn.disabled || !signupCredentials.email) return;
+
+            try {
+                const { error } = await supabase.auth.resend({
+                    type: 'signup',
+                    email: signupCredentials.email,
+                    options: {
+                        emailRedirectTo: window.location.origin + '/login.html?step=avatar'
+                    }
+                });
+                if (error) throw error;
+                showFeedback(step3FeedbackBox, 'E-mail reenviado! Confira sua caixa de entrada e spam.', true);
+
+                let remaining = 60;
+                btn.disabled = true;
+                btn.textContent = `Aguarde ${remaining}s`;
+                if (resendCooldownTimer) clearInterval(resendCooldownTimer);
+                resendCooldownTimer = setInterval(() => {
+                    remaining -= 1;
+                    if (remaining <= 0) {
+                        clearInterval(resendCooldownTimer);
+                        btn.disabled = false;
+                        btn.textContent = 'Reenviar e-mail';
+                    } else {
+                        btn.textContent = `Aguarde ${remaining}s`;
+                    }
+                }, 1000);
+            } catch (err) {
+                const rawMsg = String(err?.message || '');
+                const errCode = String(err?.code || '');
+                if (/rate limit|too many|over_email_send_rate_limit/i.test(rawMsg + ' ' + errCode)) {
+                    showFeedback(step3FeedbackBox, 'Limite de envio de e-mails atingido no Supabase. Aguarde alguns minutos antes de reenviar.', false);
+                } else {
+                    showFeedback(step3FeedbackBox, rawMsg || 'Não foi possível reenviar agora.', false);
+                }
+            }
+        });
+
+        document.getElementById('changeConfirmEmailBtn').addEventListener('click', () => {
+            hideEl(step3FeedbackBox);
+            setRegisterStep(2);
+        });
+
+        // LOGIN SUBMIT
+        loginForm.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const btn = document.getElementById('loginSubmitBtn');
+            if (btn.disabled) return;
+            hideEl(loginErrorBox);
+            const email = loginEmailInput.value.trim();
+            const password = loginPassInput.value;
+
+            btn.disabled = true;
+            btn.innerHTML = '<i class="fas fa-spinner fa-spin text-xs"></i><span>Entrando...</span>';
+
+            try {
+                const user = await loginWithEmail(email, password);
+                clearProfileGatePassed();
+                clearOfferSeenForUser();
+                activeUser = user;
+                await loadProfileAndShowGate(user);
+            } catch (err) {
+                const msg = String(err?.message || '');
+                if (/email not confirmed/i.test(msg)) {
+                    showError(loginErrorBox, 'Confirme seu e-mail antes de entrar. Verifique também a caixa de spam.');
+                } else if (/invalid login credentials/i.test(msg)) {
+                    showError(loginErrorBox, 'E-mail ou senha incorretos.');
+                } else if (/rate limit|too many/i.test(msg)) {
+                    showError(loginErrorBox, 'Muitas tentativas de login seguidas. Aguarde alguns instantes.');
+                } else {
+                    showError(loginErrorBox, msg || 'Erro ao fazer login.');
+                }
+            } finally {
+                btn.disabled = false;
+                btn.textContent = 'Entrar';
+            }
+        });
+
+        // FORGOT PASSWORD SUBMIT
+        forgotForm.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const btn = document.getElementById('forgotSubmitBtn');
+            if (btn.disabled) return;
+            hideEl(forgotFeedbackBox);
+            const email = document.getElementById('forgotEmailInput').value.trim();
+            btn.disabled = true;
+            try {
+                await sendPasswordResetEmail(email, '/perfil.html');
+                showFeedback(forgotFeedbackBox, 'Link de recuperação enviado! Confira sua caixa de entrada e spam.', true);
+            } catch (err) {
+                const rawMsg = String(err?.message || '');
+                if (/rate limit|too many|over_email_send_rate_limit/i.test(rawMsg)) {
+                    showFeedback(forgotFeedbackBox, 'Limite de envio de e-mails atingido. Aguarde alguns minutos antes de tentar novamente.', false);
+                } else {
+                    showFeedback(forgotFeedbackBox, rawMsg || 'Não foi possível enviar o link.', false);
+                }
+            } finally {
+                btn.disabled = false;
+            }
+        });
+
+        // PROFILE GATE ACTIONS ("Quem está assistindo?")
+        document.getElementById('enterProfileCardBtn').addEventListener('click', () => {
+            if (activeUser?.id) {
+                markProfileGatePassed(activeUser.id);
+            }
+            window.location.href = safeNextTarget;
+        });
+
+        document.getElementById('gateChangeIconBtn').addEventListener('click', () => {
+            isEditingExistingProfileAvatar = true;
+            const name = activeProfile?.display_name || activeUser?.user_metadata?.display_name || 'você';
+            const currentPhoto = activeProfile?.photo_url || activeUser?.user_metadata?.avatar_url || DEFAULT_ICON_URL;
+            const currentBorder = activeProfile?.border_url || activeUser?.user_metadata?.border_url || '';
+            const currentBackground = activeProfile?.background_url || activeUser?.user_metadata?.background_url || DEFAULT_PROFILE_COVER_URL;
+            openAvatarPicker(name, currentPhoto, currentBorder, currentBackground);
+        });
+
+        function proceedFromOfferToProfiles() {
+            if (activeUser?.id) {
+                markOfferSeenForUser(activeUser.id);
+            }
+            showView('profiles');
+            if (window.matchMedia && !window.matchMedia('(pointer: coarse)').matches) {
+                setTimeout(() => {
+                    document.getElementById('enterProfileCardBtn')?.focus();
+                }, 40);
+            }
+        }
+
+        document.getElementById('offerDeclineBtn')?.addEventListener('click', proceedFromOfferToProfiles);
+        document.getElementById('offerHeaderSkipBtn')?.addEventListener('click', proceedFromOfferToProfiles);
+
+        document.getElementById('offerCheckoutCta')?.addEventListener('click', () => {
+            try {
+                Promise.resolve(
+                    supabase.rpc('track_course_event', {
+                        p_event_type: 'click',
+                        p_referrer: 'login_proposal'
+                    })
+                ).catch(() => {});
+            } catch {}
+            const banner = document.getElementById('offerCheckoutOpenedBanner');
+            if (banner) banner.classList.remove('hidden');
+            const declineBtn = document.getElementById('offerDeclineBtn');
+            if (declineBtn) {
+                declineBtn.innerHTML = '<span>Continuar para Quem está assistindo</span><i class="fas fa-arrow-right text-xs" aria-hidden="true"></i>';
+            }
+        });
+
+        document.getElementById('gateLogoutBtn').addEventListener('click', async () => {
+            try {
+                await logout();
+            } catch {}
+            purgeLocalAuthState();
+            clearOfferSeenForUser();
+            activeUser = null;
+            activeProfile = null;
+            setAuthMode('login');
+            showView('auth');
+        });
+
+        function isUserVip() {
+            return Boolean(activeProfile?.vip || activeProfile?.vip_duo || activeProfile?.premium);
+        }
+
+        // AVATAR PICKER RENDERING & CONFIRMATION
+        function renderAvatarSections() {
+            const container = document.getElementById('avatarSectionsContainer');
+            if (!container) return;
+            const userHasVip = isUserVip();
+            container.innerHTML = '';
+
+            AVATAR_SECTIONS.forEach((section) => {
+                const isVipSection = Boolean(section.vipOnly);
+                const isLocked = isVipSection && !userHasVip;
+
+                const wrapper = document.createElement('section');
+                wrapper.className = 'space-y-3';
+
+                const heading = document.createElement('h2');
+                heading.className = 'text-base sm:text-lg font-bold text-white tracking-tight flex items-center gap-2.5 flex-wrap';
+                const titleSpan = document.createElement('span');
+                titleSpan.textContent = section.title;
+                heading.appendChild(titleSpan);
+
+                if (isVipSection) {
+                    const vipBadge = document.createElement('span');
+                    vipBadge.className = 'inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-extrabold uppercase tracking-wider bg-amber-500/20 text-amber-300 border border-amber-400/40';
+                    vipBadge.innerHTML = isLocked
+                        ? '<i class="fas fa-crown text-[9px]"></i> VIP <i class="fas fa-lock text-[9px] ml-0.5"></i>'
+                        : '<i class="fas fa-crown text-[9px]"></i> VIP';
+                    heading.appendChild(vipBadge);
+                }
+
+                const stage = document.createElement('div');
+                stage.className = 'relative avatar-row-stage';
+
+                const row = document.createElement('div');
+                row.className = 'flex items-center gap-3.5 sm:gap-4 overflow-x-auto no-scrollbar py-2 scroll-smooth';
+
+                section.urls.forEach((url) => {
+                    const label = formatAvatarLabel(url);
+                    const btn = document.createElement('button');
+                    btn.type = 'button';
+                    btn.className = 'avatar-circle-btn';
+                    btn.dataset.avatarUrl = url;
+                    btn.title = isLocked ? `${label} (Exclusivo VIP)` : label;
+                    btn.setAttribute('aria-label', isLocked ? `${label} - Exclusivo VIP` : `Selecionar ícone ${label}`);
+                    if (isVipSection) {
+                        btn.style.borderColor = isLocked ? 'rgba(245, 158, 11, 0.45)' : 'rgba(245, 158, 11, 0.7)';
+                    }
+
+                    const img = document.createElement('img');
+                    img.src = url;
+                    img.alt = label;
+                    img.loading = 'lazy';
+                    img.referrerPolicy = 'no-referrer';
+                    if (isLocked) {
+                        img.style.filter = 'brightness(0.72)';
+                    }
+                    img.onerror = () => {
+                        btn.remove();
+                    };
+
+                    btn.appendChild(img);
+
+                    if (isLocked) {
+                        const lockOverlay = document.createElement('span');
+                        lockOverlay.className = 'pointer-events-none absolute inset-x-0 bottom-1 flex justify-center';
+                        lockOverlay.innerHTML = '<span class="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-full bg-black/85 border border-amber-400/60 text-amber-300 text-[9px] font-bold shadow"><i class="fas fa-lock"></i> VIP</span>';
+                        btn.appendChild(lockOverlay);
+                    }
+
+                    btn.addEventListener('click', () => handleAvatarSelected(url, label, isLocked));
+                    row.appendChild(btn);
+                });
+
+                const rightArrow = document.createElement('button');
+                rightArrow.type = 'button';
+                rightArrow.className = 'row-arrow-btn right-1';
+                rightArrow.setAttribute('aria-label', `Rolar ${section.title} para direita`);
+                rightArrow.innerHTML = '<i class="fas fa-chevron-right text-xs"></i>';
+                rightArrow.addEventListener('click', () => {
+                    row.scrollBy({ left: 360, behavior: 'smooth' });
+                });
+
+                const leftArrow = document.createElement('button');
+                leftArrow.type = 'button';
+                leftArrow.className = 'row-arrow-btn left-1';
+                leftArrow.setAttribute('aria-label', `Rolar ${section.title} para esquerda`);
+                leftArrow.innerHTML = '<i class="fas fa-chevron-left text-xs"></i>';
+                leftArrow.addEventListener('click', () => {
+                    row.scrollBy({ left: -360, behavior: 'smooth' });
+                });
+
+                stage.append(leftArrow, row, rightArrow);
+                wrapper.append(heading, stage);
+                container.appendChild(wrapper);
+            });
+        }
+
+        function safeCssCoverUrl(raw) {
+            const s = String(raw || '').trim();
+            if (!s) return '';
+            try {
+                const u = new URL(s, window.location.origin);
+                if (u.protocol === 'http:' || u.protocol === 'https:') {
+                    return u.href.replace(/["'()\\]/g, '\\$&');
+                }
+            } catch (_) {}
+            return '';
+        }
+
+        function syncAvatarAndBorderPreviews() {
+            const previewCard = document.getElementById('avatarPickerPreviewCard');
+            const miniAvatar = document.getElementById('avatarPickerMiniPreview');
+            const miniBorder = document.getElementById('avatarPickerMiniBorder');
+            const statusEl = document.getElementById('avatarPickerBorderStatus');
+            if (previewCard) {
+                const safeCover = safeCssCoverUrl(selectedBackgroundUrl || DEFAULT_PROFILE_COVER_URL);
+                previewCard.style.backgroundImage = safeCover ? `url("${safeCover}")` : '';
+            }
+            if (miniAvatar) miniAvatar.src = selectedAvatarUrl || DEFAULT_ICON_URL;
+            if (miniBorder) {
+                if (selectedBorderUrl) {
+                    miniBorder.src = selectedBorderUrl;
+                    miniBorder.classList.remove('hidden');
+                } else {
+                    miniBorder.src = '';
+                    miniBorder.classList.add('hidden');
+                }
+            }
+            if (statusEl) {
+                const chosenBorder = AVATAR_BORDERS.find((b) => b.url === selectedBorderUrl);
+                statusEl.textContent = chosenBorder
+                    ? `Borda selecionada: ${chosenBorder.label}${chosenBorder.vipOnly ? ' (VIP)' : ' (Grátis)'}`
+                    : 'Sem borda selecionada · 10 bordas grátis disponíveis';
+            }
+        }
+
+        function highlightSelectedAvatar(url) {
+            document.querySelectorAll('.avatar-circle-btn').forEach((btn) => {
+                btn.classList.toggle('selected', btn.dataset.avatarUrl === url);
+            });
+        }
+
+        function highlightSelectedBorder(borderUrl) {
+            document.querySelectorAll('.border-choice-btn').forEach((btn) => {
+                btn.classList.toggle('selected', (btn.dataset.borderUrl || '') === (borderUrl || ''));
+            });
+        }
+
+        function highlightSelectedCover(coverUrl) {
+            document.querySelectorAll('.cover-choice-btn').forEach((btn) => {
+                btn.classList.toggle('selected', (btn.dataset.coverUrl || '') === (coverUrl || ''));
+            });
+        }
+
+        function renderBorderPicker() {
+            const container = document.getElementById('borderPickerContainer');
+            if (!container) return;
+            const userHasVip = isUserVip();
+            container.innerHTML = '';
+
+            const row = document.createElement('div');
+            row.className = 'flex items-center gap-3 overflow-x-auto no-scrollbar py-2 scroll-smooth';
+
+            // Option 0: No border
+            const noneBtn = document.createElement('button');
+            noneBtn.type = 'button';
+            noneBtn.className = 'border-choice-btn flex-col gap-1 text-zinc-300';
+            noneBtn.dataset.borderUrl = '';
+            noneBtn.title = 'Sem borda';
+            noneBtn.innerHTML = '<i class="fas fa-ban text-base text-zinc-400"></i><span class="text-[10px] font-bold">Sem borda</span>';
+            noneBtn.addEventListener('click', () => {
+                selectedBorderUrl = '';
+                highlightSelectedBorder('');
+                syncAvatarAndBorderPreviews();
+            });
+            row.appendChild(noneBtn);
+
+            AVATAR_BORDERS.forEach((border) => {
+                const isLocked = Boolean(border.vipOnly) && !userHasVip;
+                const btn = document.createElement('button');
+                btn.type = 'button';
+                btn.className = 'border-choice-btn';
+                btn.dataset.borderUrl = border.url;
+                btn.title = isLocked ? `${border.label} (VIP)` : `${border.label} (Grátis)`;
+                btn.setAttribute('aria-label', isLocked ? `${border.label} - Exclusivo VIP` : `Selecionar ${border.label}`);
+                if (border.vipOnly) {
+                    btn.style.borderColor = isLocked ? 'rgba(245, 158, 11, 0.38)' : 'rgba(245, 158, 11, 0.72)';
+                }
+
+                const previewWrap = document.createElement('div');
+                previewWrap.className = 'relative w-12 h-12 sm:w-14 sm:h-14 flex items-center justify-center pointer-events-none';
+
+                const baseImg = document.createElement('img');
+                baseImg.src = selectedAvatarUrl || DEFAULT_ICON_URL;
+                baseImg.alt = '';
+                baseImg.referrerPolicy = 'no-referrer';
+                baseImg.className = 'w-10 h-10 sm:w-12 sm:h-12 rounded-full object-cover bg-zinc-900 opacity-85 border-sample-avatar';
+
+                const borderImg = document.createElement('img');
+                borderImg.src = border.url;
+                borderImg.alt = border.label;
+                borderImg.loading = 'lazy';
+                borderImg.referrerPolicy = 'no-referrer';
+                borderImg.className = 'pk-avatar-border-overlay';
+                if (isLocked) borderImg.style.opacity = '0.75';
+
+                previewWrap.append(baseImg, borderImg);
+                btn.appendChild(previewWrap);
+
+                const badge = document.createElement('span');
+                badge.className = isLocked
+                    ? 'pointer-events-none absolute -bottom-1 left-1/2 -translate-x-1/2 inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded-full bg-black/90 border border-amber-400/60 text-amber-300 text-[9px] font-bold shadow whitespace-nowrap'
+                    : border.vipOnly
+                        ? 'pointer-events-none absolute -bottom-1 left-1/2 -translate-x-1/2 inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded-full bg-amber-500/20 border border-amber-400/60 text-amber-200 text-[9px] font-bold whitespace-nowrap'
+                        : 'pointer-events-none absolute -bottom-1 left-1/2 -translate-x-1/2 px-1.5 py-0.5 rounded-full bg-emerald-500/20 border border-emerald-400/40 text-emerald-200 text-[9px] font-bold whitespace-nowrap';
+                badge.innerHTML = isLocked
+                    ? '<i class="fas fa-lock text-[8px]"></i> VIP'
+                    : (border.vipOnly ? '<i class="fas fa-crown text-[8px]"></i> VIP' : 'Grátis');
+                btn.appendChild(badge);
+
+                btn.addEventListener('click', () => {
+                    if (isLocked) {
+                        document.getElementById('vipLockedAvatarImg').src = selectedAvatarUrl || DEFAULT_ICON_URL;
+                        const lockedBorder = document.getElementById('vipLockedBorderImg');
+                        if (lockedBorder) {
+                            lockedBorder.src = border.url;
+                            lockedBorder.classList.remove('hidden');
+                        }
+                        document.getElementById('vipLockedCharacterName').textContent = border.label || 'Borda VIP';
+                        const descEl = document.getElementById('vipLockedDescription');
+                        if (descEl) descEl.textContent = 'Esta borda animada exclusiva faz parte dos benefícios para assinantes VIP.';
+                        document.getElementById('avatarVipLockedModal').classList.remove('hidden');
+                        return;
+                    }
+                    selectedBorderUrl = border.url;
+                    highlightSelectedBorder(selectedBorderUrl);
+                    syncAvatarAndBorderPreviews();
+                });
+
+                row.appendChild(btn);
+            });
+
+            const rightArrow = document.createElement('button');
+            rightArrow.type = 'button';
+            rightArrow.className = 'row-arrow-btn right-1';
+            rightArrow.setAttribute('aria-label', 'Rolar bordas para direita');
+            rightArrow.innerHTML = '<i class="fas fa-chevron-right text-xs"></i>';
+            rightArrow.addEventListener('click', () => row.scrollBy({ left: 360, behavior: 'smooth' }));
+
+            const leftArrow = document.createElement('button');
+            leftArrow.type = 'button';
+            leftArrow.className = 'row-arrow-btn left-1';
+            leftArrow.setAttribute('aria-label', 'Rolar bordas para esquerda');
+            leftArrow.innerHTML = '<i class="fas fa-chevron-left text-xs"></i>';
+            leftArrow.addEventListener('click', () => row.scrollBy({ left: -360, behavior: 'smooth' }));
+
+            container.append(leftArrow, row, rightArrow);
+        }
+
+        function renderCoverPicker() {
+            const container = document.getElementById('coverPickerContainer');
+            if (!container) return;
+            container.innerHTML = '';
+
+            const row = document.createElement('div');
+            row.className = 'flex items-center gap-3 overflow-x-auto no-scrollbar py-2 scroll-smooth';
+
+            PROFILE_COVERS.forEach((cover) => {
+                const btn = document.createElement('button');
+                btn.type = 'button';
+                btn.className = 'cover-choice-btn';
+                btn.dataset.coverUrl = cover.url;
+                btn.title = cover.label;
+                btn.setAttribute('aria-label', `Selecionar ${cover.label}`);
+
+                const img = document.createElement('img');
+                img.src = cover.url;
+                img.alt = cover.label;
+                img.loading = 'lazy';
+                img.referrerPolicy = 'no-referrer';
+                img.className = 'w-full h-full object-cover pointer-events-none';
+                btn.appendChild(img);
+
+                const badge = document.createElement('span');
+                badge.className = 'pointer-events-none absolute bottom-1.5 left-1.5 px-1.5 py-0.5 rounded-full bg-black/80 border border-white/20 text-zinc-200 text-[9px] font-bold shadow whitespace-nowrap';
+                badge.textContent = cover.isDefault ? 'Padrão' : 'Grátis';
+                btn.appendChild(badge);
+
+                btn.addEventListener('click', () => {
+                    selectedBackgroundUrl = cover.url;
+                    highlightSelectedCover(selectedBackgroundUrl);
+                    syncAvatarAndBorderPreviews();
+                });
+
+                row.appendChild(btn);
+            });
+
+            const rightArrow = document.createElement('button');
+            rightArrow.type = 'button';
+            rightArrow.className = 'row-arrow-btn right-1';
+            rightArrow.setAttribute('aria-label', 'Rolar fundos para direita');
+            rightArrow.innerHTML = '<i class="fas fa-chevron-right text-xs"></i>';
+            rightArrow.addEventListener('click', () => row.scrollBy({ left: 360, behavior: 'smooth' }));
+
+            const leftArrow = document.createElement('button');
+            leftArrow.type = 'button';
+            leftArrow.className = 'row-arrow-btn left-1';
+            leftArrow.setAttribute('aria-label', 'Rolar fundos para esquerda');
+            leftArrow.innerHTML = '<i class="fas fa-chevron-left text-xs"></i>';
+            leftArrow.addEventListener('click', () => row.scrollBy({ left: -360, behavior: 'smooth' }));
+
+            container.append(leftArrow, row, rightArrow);
+        }
+
+        function openAvatarPicker(displayName, currentPhotoUrl, currentBorderUrl = '', currentBackgroundUrl = DEFAULT_PROFILE_COVER_URL) {
+            selectedAvatarUrl = currentPhotoUrl || DEFAULT_ICON_URL;
+            const initialBorder = currentBorderUrl || '';
+            selectedBorderUrl = (isVipOnlyBorderUrl(initialBorder) && !isUserVip()) ? '' : initialBorder;
+            selectedBackgroundUrl = currentBackgroundUrl || DEFAULT_PROFILE_COVER_URL;
+            renderBorderPicker();
+            renderCoverPicker();
+            renderAvatarSections();
+            document.getElementById('avatarPickerForName').textContent = displayName || 'você';
+            syncAvatarAndBorderPreviews();
+            highlightSelectedAvatar(selectedAvatarUrl);
+            highlightSelectedBorder(selectedBorderUrl);
+            highlightSelectedCover(selectedBackgroundUrl);
+            showView('avatar-picker');
+            window.scrollTo({ top: 0, behavior: 'instant' });
+        }
+
+        function openAvatarConfirmModal(avatarUrl, label) {
+            pendingAvatarChoice = avatarUrl;
+            document.getElementById('confirmModalAvatarImg').src = avatarUrl;
+            const confirmBorderImg = document.getElementById('confirmModalBorderImg');
+            if (confirmBorderImg) {
+                if (selectedBorderUrl) {
+                    confirmBorderImg.src = selectedBorderUrl;
+                    confirmBorderImg.classList.remove('hidden');
+                } else {
+                    confirmBorderImg.src = '';
+                    confirmBorderImg.classList.add('hidden');
+                }
+            }
+            const borderObj = AVATAR_BORDERS.find((b) => b.url === selectedBorderUrl);
+            document.getElementById('confirmModalCharacterName').textContent = borderObj
+                ? `${label} · ${borderObj.label}`
+                : label;
+            hideEl(document.getElementById('confirmModalError'));
+            document.getElementById('avatarConfirmModal').classList.remove('hidden');
+        }
+
+        function handleAvatarSelected(url, label, isLocked = false) {
+            if (isLocked || (isVipOnlyAvatarUrl(url) && !isUserVip())) {
+                document.getElementById('vipLockedAvatarImg').src = url;
+                const lockedBorder = document.getElementById('vipLockedBorderImg');
+                if (lockedBorder) {
+                    lockedBorder.src = '';
+                    lockedBorder.classList.add('hidden');
+                }
+                document.getElementById('vipLockedCharacterName').textContent = label || 'Avatar VIP';
+                const descEl = document.getElementById('vipLockedDescription');
+                if (descEl) descEl.textContent = 'Esta coleção de fotos de perfil está disponível apenas para assinantes VIP.';
+                document.getElementById('avatarVipLockedModal').classList.remove('hidden');
+                return;
+            }
+            selectedAvatarUrl = url;
+            highlightSelectedAvatar(url);
+            syncAvatarAndBorderPreviews();
+            document.querySelectorAll('.border-sample-avatar').forEach((img) => { img.src = url; });
+            openAvatarConfirmModal(url, label);
+        }
+
+        document.getElementById('avatarPickerContinueBtn')?.addEventListener('click', () => {
+            const avatarUrl = selectedAvatarUrl || DEFAULT_ICON_URL;
+            openAvatarConfirmModal(avatarUrl, formatAvatarLabel(avatarUrl));
+        });
+
+        document.getElementById('closeVipLockedModalBtn').addEventListener('click', () => {
+            document.getElementById('avatarVipLockedModal').classList.add('hidden');
+        });
+
+        document.getElementById('cancelAvatarConfirmBtn').addEventListener('click', () => {
+            document.getElementById('avatarConfirmModal').classList.add('hidden');
+        });
+
+        document.getElementById('avatarPickerBackBtn').addEventListener('click', () => {
+            if (isEditingExistingProfileAvatar && activeUser) {
+                showView('profiles');
+            } else if (activeUser) {
+                loadProfileAndShowGate(activeUser);
+            } else {
+                showView('auth');
+            }
+        });
+
+        document.getElementById('confirmAvatarSaveBtn').addEventListener('click', async () => {
+            const btn = document.getElementById('confirmAvatarSaveBtn');
+            const errEl = document.getElementById('confirmModalError');
+            hideEl(errEl);
+
+            const chosenUrl = pendingAvatarChoice || selectedAvatarUrl || DEFAULT_ICON_URL;
+            const chosenBorderUrl = selectedBorderUrl || '';
+            const chosenBackgroundUrl = selectedBackgroundUrl || DEFAULT_PROFILE_COVER_URL;
+            if (isVipOnlyAvatarUrl(chosenUrl) && !isUserVip()) {
+                showError(errEl, 'Este avatar é exclusivo para assinantes VIP.');
+                return;
+            }
+            if (chosenBorderUrl && isVipOnlyBorderUrl(chosenBorderUrl) && !isUserVip()) {
+                showError(errEl, 'Esta borda animada é exclusiva para assinantes VIP.');
+                return;
+            }
+            const draft = readPendingDraft();
+            const finalName = (
+                signupCredentials.name ||
+                draft?.name ||
+                activeProfile?.display_name ||
+                activeUser?.user_metadata?.display_name ||
+                activeUser?.email?.split('@')[0] ||
+                'Usuário PK'
+            ).trim().slice(0, 80);
+
+            const finalBio = (
+                signupCredentials.bio !== ''
+                    ? signupCredentials.bio
+                    : (draft?.bio ?? activeProfile?.bio ?? activeUser?.user_metadata?.bio ?? '')
+            ).trim().slice(0, 300);
+
+            const finalAge = signupCredentials.age || draft?.age || activeUser?.user_metadata?.age || null;
+
+            btn.disabled = true;
+            btn.innerHTML = '<i class="fas fa-spinner fa-spin text-xs"></i><span>Salvando...</span>';
+
+            try {
+                const { data: sessionData } = await supabase.auth.getSession();
+                const user = sessionData?.session?.user || activeUser;
+                if (!user) {
+                    throw new Error('Sessão expirada. Faça login novamente.');
+                }
+
+                const profilePayload = {
+                    display_name: finalName,
+                    photo_url: chosenUrl,
+                    border_url: chosenBorderUrl,
+                    background_url: chosenBackgroundUrl
+                };
+                if (finalBio !== undefined) {
+                    profilePayload.bio = finalBio;
+                }
+
+                const { error: profileErr } = await supabase
+                    .from('profiles')
+                    .update(profilePayload)
+                    .eq('id', user.id);
+
+                if (profileErr) throw profileErr;
+
+                const metaUpdate = {
+                    display_name: finalName,
+                    avatar_url: chosenUrl,
+                    border_url: chosenBorderUrl,
+                    background_url: chosenBackgroundUrl,
+                    bio: finalBio
+                };
+                if (finalAge) metaUpdate.age = Number(finalAge);
+
+                await supabase.auth.updateUser({ data: metaUpdate }).catch(() => {});
+
+                localStorage.setItem('currentUserProfile', JSON.stringify({
+                    uid: user.id,
+                    id: user.id,
+                    displayName: finalName,
+                    photoURL: chosenUrl,
+                    borderUrl: chosenBorderUrl,
+                    border_url: chosenBorderUrl,
+                    background_url: chosenBackgroundUrl,
+                    email: user.email || null
+                }));
+                clearPendingDraft();
+
+                if (isEditingExistingProfileAvatar) {
+                    markProfileGatePassed(user.id);
+                    window.location.href = safeNextTarget;
+                    return;
+                }
+
+                clearProfileGatePassed();
+                clearOfferSeenForUser();
+                document.getElementById('avatarConfirmModal').classList.add('hidden');
+                btn.disabled = false;
+                btn.textContent = 'Confirmar e Entrar';
+                activeUser = user;
+                await loadProfileAndShowGate(user);
+            } catch (err) {
+                showError(errEl, err?.message || 'Não foi possível salvar o perfil.');
+                btn.disabled = false;
+                btn.textContent = 'Confirmar e Entrar';
+            }
+        });
+
+        // CATALOG PREVIEW & MOSAIC LOADER (RedeMuvi direct preview with resilient fallbacks)
+        async function loadCatalogPreview() {
+            const strip = document.getElementById('catalogPreviewStrip');
+            const mosaic = document.getElementById('heroMosaicGrid');
+            try {
+                const fetchPreviewList = async (url) => {
+                    const controller = typeof AbortController !== 'undefined' ? new AbortController() : null;
+                    const timer = controller ? setTimeout(() => controller.abort(), 8000) : null;
+                    try {
+                        const res = await fetch(url, controller ? { signal: controller.signal } : undefined);
+                        if (!res.ok) return [];
+                        const text = await res.text();
+                        const rawParsed = text ? JSON.parse(text.replace(/^\uFEFF/, '').trim()) : [];
+                        const arr = Array.isArray(rawParsed) ? rawParsed : (Array.isArray(rawParsed?.items) ? rawParsed.items : []);
+                        return Array.isArray(arr) ? arr : [];
+                    } catch (_) {
+                        return [];
+                    } finally {
+                        if (timer) clearTimeout(timer);
+                    }
+                };
+
+                let list = await fetchPreviewList(FILMES_API);
+                if (!list.length) {
+                    list = await fetchPreviewList('/api/redemuvi?page=1&limit=36');
+                }
+                if (!list.length) {
+                    const snapshot = await fetchPreviewList('/data/redemuvi-catalog.json');
+                    list = snapshot.slice(0, 80);
+                }
+                if (!Array.isArray(list) || list.length === 0) return;
+
+                const unique = [];
+                const seen = new Set();
+                for (const item of list) {
+                    const rawName = window.PKCatalog ? window.PKCatalog.fixMojibake(item?.nome || '') : String(item?.nome || '');
+                    const name = rawName.replace(/\s*-\s*PK\s*$/gi, '').trim();
+                    const cover = String(item?.capa || '').trim();
+                    if (!name || !cover.startsWith('http')) continue;
+                    const baseName = name.split(/\s*[-–|]\s*(?:T\d|Temporada|EP|Episódio)/i)[0].trim();
+                    if (seen.has(baseName)) continue;
+                    seen.add(baseName);
+                    const isSeries = Boolean(item?.isSerie || String(item?.id || '').includes('_S'));
+                    const rawCat = item?.categoria ? (window.PKCatalog ? window.PKCatalog.fixMojibake(item.categoria) : String(item.categoria)) : '';
+                    unique.push({ nome: baseName, capa: cover, categoria: rawCat || (isSeries ? 'Série' : 'Filme') });
+                    if (unique.length >= 24) break;
+                }
+
+                if (mosaic && unique.length > 0) {
+                    mosaic.innerHTML = '';
+                    unique.slice(0, 18).forEach((m) => {
+                        const tile = document.createElement('div');
+                        tile.className = 'hero-backdrop-tile';
+                        const img = document.createElement('img');
+                        img.src = m.capa;
+                        img.alt = '';
+                        img.loading = 'lazy';
+                        img.referrerPolicy = 'no-referrer';
+                        img.onerror = () => tile.remove();
+                        tile.appendChild(img);
+                        mosaic.appendChild(tile);
+                    });
+                }
+
+                if (strip && unique.length > 0) {
+                    strip.innerHTML = '';
+                    unique.slice(0, 14).forEach((m) => {
+                        const card = document.createElement('button');
+                        card.type = 'button';
+                        card.className = 'catalog-preview-card text-left';
+                        card.addEventListener('click', () => {
+                            window.scrollTo({ top: 0, behavior: 'smooth' });
+                            regNameInput.focus();
+                        });
+
+                        const posterWrap = document.createElement('div');
+                        posterWrap.className = 'aspect-[2/3] w-full bg-zinc-900 overflow-hidden';
+                        const img = document.createElement('img');
+                        img.src = m.capa;
+                        img.alt = m.nome;
+                        img.loading = 'lazy';
+                        img.referrerPolicy = 'no-referrer';
+                        img.className = 'w-full h-full object-cover';
+                        img.onerror = () => card.remove();
+                        posterWrap.appendChild(img);
+
+                        const meta = document.createElement('div');
+                        meta.className = 'p-2.5';
+                        const titleEl = document.createElement('div');
+                        titleEl.className = 'text-xs font-semibold text-white truncate';
+                        titleEl.textContent = m.nome;
+                        const catEl = document.createElement('div');
+                        catEl.className = 'text-[11px] text-zinc-400 truncate mt-0.5';
+                        catEl.textContent = m.categoria || 'Catálogo RedeMuvi';
+                        meta.append(titleEl, catEl);
+
+                        card.append(posterWrap, meta);
+                        strip.appendChild(card);
+                    });
+                }
+            } catch (err) {
+                console.warn('Catálogo preview indisponível:', err);
+            }
+        }
+
+        async function loadProfileAndShowGate(user, { skipOffer = false } = {}) {
+            let profile = null;
+            try {
+                const { data } = await supabase
+                    .from('profiles')
+                    .select('id, display_name, photo_url, border_url, background_url, bio, banned, vip, vip_duo, premium')
+                    .eq('id', user.id)
+                    .maybeSingle();
+                profile = data || null;
+            } catch {}
+
+            if (profile?.banned === true) {
+                try { await logout(); } catch {}
+                purgeLocalAuthState();
+                clearOfferSeenForUser();
+                activeUser = null;
+                activeProfile = null;
+                setAuthMode('login');
+                showError(loginErrorBox, 'Sua conta foi suspensa. Entre em contato com o suporte.');
+                showView('auth');
+                loadCatalogPreview();
+                return;
+            }
+
+            activeProfile = profile;
+            const displayName = profile?.display_name || user.user_metadata?.display_name || user.email?.split('@')[0] || 'Usuário PK';
+            const photoUrl = profile?.photo_url || user.user_metadata?.avatar_url || DEFAULT_ICON_URL;
+            const borderUrl = profile?.border_url || user.user_metadata?.border_url || '';
+
+            document.getElementById('gateProfileName').textContent = displayName;
+            const img = document.getElementById('gateProfileAvatarImg');
+            img.src = photoUrl;
+            img.onerror = () => {
+                img.src = DEFAULT_ICON_URL;
+            };
+            const gateBorderImg = document.getElementById('gateProfileBorderImg');
+            if (gateBorderImg) {
+                if (borderUrl) {
+                    gateBorderImg.src = borderUrl;
+                    gateBorderImg.classList.remove('hidden');
+                } else {
+                    gateBorderImg.src = '';
+                    gateBorderImg.classList.add('hidden');
+                }
+            }
+
+            if (!skipOffer && !hasSeenOfferForUser(user.id)) {
+                const firstNameEl = document.getElementById('offerUserFirstName');
+                if (firstNameEl) {
+                    const firstName = String(displayName || '').trim().split(/\s+/)[0] || 'visitante';
+                    firstNameEl.textContent = firstName;
+                }
+                const openedBanner = document.getElementById('offerCheckoutOpenedBanner');
+                if (openedBanner) openedBanner.classList.add('hidden');
+                const declineBtn = document.getElementById('offerDeclineBtn');
+                if (declineBtn) declineBtn.innerHTML = '<span>Não tenho interesse</span>';
+
+                showView('course-offer');
+                trackProposalViewOnce();
+                window.scrollTo({ top: 0, behavior: 'instant' });
+                return;
+            }
+
+            showView('profiles');
+            // Auto-focus profile card on desktop / Smart TV D-pad for instant Enter/OK selection
+            if (window.matchMedia && !window.matchMedia('(pointer: coarse)').matches) {
+                setTimeout(() => {
+                    document.getElementById('enterProfileCardBtn')?.focus();
+                }, 40);
+            }
+        }
+
+        // Listen for cross-tab confirmation ping
+        window.addEventListener('storage', async (evt) => {
+            if (evt.key === 'pk_email_confirmed_ping' || evt.key === 'pkfilmes_supabase_auth') {
+                const authCheck = await verifyStrictSupabaseAuth();
+                if (authCheck.authenticated && authCheck.user && !registerStep3Verify.classList.contains('hidden')) {
+                    activeUser = authCheck.user;
+                    isEditingExistingProfileAvatar = false;
+                    openAvatarPicker(signupCredentials.name || activeUser.user_metadata?.display_name, DEFAULT_ICON_URL);
+                }
+            }
+        });
+
+        async function bootstrap() {
+            const params = new URLSearchParams(window.location.search);
+            const requestedStep = params.get('step');
+            const requestedMode = params.get('mode');
+            const requestedView = params.get('view');
+            const requestedError = params.get('error');
+
+            const authCheck = await verifyStrictSupabaseAuth();
+            const user = authCheck.authenticated ? authCheck.user : null;
+
+            if (!authCheck.authenticated) {
+                await supabase.auth.signOut({ scope: 'local' }).catch(() => {});
+                purgeLocalAuthState();
+            }
+
+            if (user) {
+                activeUser = user;
+                try {
+                    localStorage.setItem('pk_email_confirmed_ping', String(Date.now()));
+                } catch {}
+
+                const draft = readPendingDraft();
+                if (requestedStep === 'avatar' || draft) {
+                    clearProfileGatePassed();
+                    isEditingExistingProfileAvatar = false;
+                    const draftName = draft?.name || user.user_metadata?.display_name || user.email?.split('@')[0] || 'você';
+                    openAvatarPicker(draftName, user.user_metadata?.avatar_url || DEFAULT_ICON_URL, user.user_metadata?.border_url || '', user.user_metadata?.background_url || DEFAULT_PROFILE_COVER_URL);
+                    return;
+                }
+
+                if (requestedView !== 'profiles' && hasPassedProfileGate(user.id)) {
+                    window.location.replace(safeNextTarget);
+                    return;
+                }
+
+                await loadProfileAndShowGate(user, { skipOffer: requestedView === 'profiles' });
+                return;
+            }
+
+            // No active session
+            const draft = readPendingDraft();
+            if (draft && requestedStep === 'avatar') {
+                // User opened email link without session or expired link
+                signupCredentials = { ...signupCredentials, ...draft };
+                regNameInput.value = draft.name || '';
+                regBioInput.value = draft.bio || '';
+                regAgeInput.value = draft.age || '';
+                regEmailInput.value = draft.email || '';
+            }
+
+            if (requestedMode === 'login' || requestedView === 'login' || requestedError === 'banned' || authCheck.reason === 'banned') {
+                setAuthMode('login');
+                if (requestedError === 'banned' || authCheck.reason === 'banned') {
+                    showError(loginErrorBox, 'Sua conta foi suspensa. Entre em contato com o suporte.');
+                }
+            } else {
+                setAuthMode('register');
+                setRegisterStep(1);
+            }
+
+            showView('auth');
+            loadCatalogPreview();
+        }
+
+        bootstrap();
+    </script>
+</body>
+
+</html>

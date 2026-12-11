@@ -1,0 +1,902 @@
+<!DOCTYPE html>
+<html lang="pt-BR" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MP4 Scraper — Painel de Análise de Mídia Autorizada</title>
+    
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    colors: {
+                        brand: {
+                            50: '#f5f3ff',
+                            100: '#ede9fe',
+                            500: '#8b5cf6',
+                            600: '#7c3aed',
+                            700: '#6d28d9',
+                            900: '#4c1d95',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    
+    <!-- Font Awesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+
+    <style>
+        body {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            background-color: #090d16;
+            color: #f1f5f9;
+        }
+        .font-mono {
+            font-family: 'JetBrains Mono', monospace;
+        }
+        /* Custom scrollbar */
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #0f172a;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #334155;
+            border-radius: 9999px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #475569;
+        }
+        .glow-brand {
+            box-shadow: 0 0 25px -5px rgba(124, 58, 237, 0.4);
+        }
+        .glow-card {
+            box-shadow: 0 4px 20px -2px rgba(0, 0, 0, 0.5);
+        }
+        @keyframes pulseStripes {
+            0% { background-position: 0 0; }
+            100% { background-position: 40px 0; }
+        }
+        .progress-striped {
+            background-image: linear-gradient(45deg, rgba(255, 255, 255, 0.15) 25%, transparent 25%, transparent 50%, rgba(255, 255, 255, 0.15) 50%, rgba(255, 255, 255, 0.15) 75%, transparent 75%, transparent);
+            background-size: 40px 40px;
+            animation: pulseStripes 1s linear infinite;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col antialiased selection:bg-brand-500 selection:text-white">
+
+    <!-- Toast Container -->
+    <div id="toastContainer" class="fixed top-5 right-5 z-[9999] flex flex-col gap-2.5 pointer-events-none"></div>
+
+    <div class="flex-grow flex flex-col lg:flex-row min-h-screen">
+        
+        <!-- Sidebar Navigation -->
+        <aside class="w-full lg:w-72 bg-[#0d1322] border-r border-slate-800/80 p-5 flex flex-col justify-between flex-shrink-0">
+            <div>
+                <!-- Brand Logo Header -->
+                <div class="flex items-center gap-3.5 mb-8 pb-5 border-b border-slate-800/80">
+                    <div class="w-11 h-11 rounded-2xl bg-gradient-to-br from-brand-600 to-indigo-600 flex items-center justify-center text-white text-xl shadow-lg shadow-brand-600/30">
+                        <i class="fas fa-spider"></i>
+                    </div>
+                    <div>
+                        <h1 class="text-lg font-extrabold text-white tracking-tight flex items-center gap-2">
+                            MP4 Scraper
+                            <span class="px-2 py-0.5 text-[10px] font-bold bg-brand-500/20 text-brand-300 border border-brand-500/30 rounded-full">v1.0</span>
+                        </h1>
+                        <p class="text-xs text-slate-400 font-medium">Análise de Mídias Autorizadas</p>
+                    </div>
+                </div>
+
+                <!-- Navigation Links -->
+                <nav class="space-y-1.5">
+                    <a href="/scraper.html" class="flex items-center gap-3 px-3.5 py-2.5 bg-brand-600/15 text-brand-300 font-semibold rounded-xl border border-brand-500/30 text-sm transition">
+                        <i class="fas fa-[#8b5cf6] fa-chart-line text-brand-400"></i>
+                        <span>Dashboard Scraper</span>
+                    </a>
+                    <a href="/pkparty.html" class="flex items-center gap-3 px-3.5 py-2.5 text-slate-400 hover:text-slate-200 hover:bg-slate-800/50 font-medium rounded-xl text-sm transition">
+                        <i class="fas fa-film text-slate-500"></i>
+                        <span>Watch Party Room</span>
+                    </a>
+                    <a href="/catalogo.html" class="flex items-center gap-3 px-3.5 py-2.5 text-slate-400 hover:text-slate-200 hover:bg-slate-800/50 font-medium rounded-xl text-sm transition">
+                        <i class="fas fa-layer-group text-slate-500"></i>
+                        <span>Catálogo de Mídias</span>
+                    </a>
+                    <a href="/api/scrape/test-page" target="_blank" class="flex items-center justify-between px-3.5 py-2.5 text-amber-400/90 hover:text-amber-300 hover:bg-amber-500/10 font-medium rounded-xl text-sm transition border border-amber-500/20 mt-4">
+                        <div class="flex items-center gap-2.5">
+                            <i class="fas fa-flask"></i>
+                            <span>Página de Teste</span>
+                        </div>
+                        <i class="fas fa-external-link-alt text-xs"></i>
+                    </a>
+                </nav>
+            </div>
+
+            <!-- Backend Status Card -->
+            <div class="mt-8 pt-5 border-t border-slate-800/80">
+                <div class="p-3.5 bg-slate-900/90 rounded-2xl border border-slate-800 flex items-center justify-between">
+                    <div class="flex items-center gap-2.5">
+                        <span id="backendStatusDot" class="w-2.5 h-2.5 rounded-full bg-emerald-500 animate-pulse"></span>
+                        <div>
+                            <p class="text-xs font-bold text-slate-200">Backend Status</p>
+                            <p id="backendStatusText" class="text-[10px] text-slate-400 font-mono">Conectado / Online</p>
+                        </div>
+                    </div>
+                    <button onclick="checkBackendHealth()" title="Verificar conexão" class="text-slate-500 hover:text-slate-300 text-xs p-1">
+                        <i class="fas fa-sync-alt"></i>
+                    </button>
+                </div>
+            </div>
+        </aside>
+
+        <!-- Main Dashboard Content Area -->
+        <main class="flex-grow p-4 sm:p-6 lg:p-8 space-y-6 overflow-y-auto max-w-7xl mx-auto w-full">
+            
+            <!-- Header Title Banner -->
+            <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 pb-2 border-b border-slate-800/60">
+                <div>
+                    <h2 class="text-2xl sm:text-3xl font-black text-white tracking-tight flex items-center gap-3">
+                        MP4 Scraper
+                        <span class="text-xs font-semibold px-2.5 py-1 bg-emerald-500/10 text-emerald-400 border border-emerald-500/30 rounded-lg">
+                            <i class="fas fa-shield-halved mr-1"></i> Modo Seguro Autorizado
+                        </span>
+                    </h2>
+                    <p class="text-xs sm:text-sm text-slate-400 mt-1">Analise páginas autorizadas e encontre links de mídia para testes com extração automática.</p>
+                </div>
+
+                <div class="flex items-center gap-2">
+                    <button type="button" onclick="loadTestUrl()" class="px-3.5 py-2 bg-amber-500/10 hover:bg-amber-500/20 text-amber-300 border border-amber-500/30 rounded-xl text-xs font-bold transition flex items-center gap-2 shadow-sm">
+                        <i class="fas fa-flask"></i> Usar URL de Teste Integrada
+                    </button>
+                </div>
+            </div>
+
+            <!-- Analysis Control Box -->
+            <section class="bg-slate-900/90 border border-slate-800/90 rounded-2xl p-4 sm:p-6 shadow-xl relative overflow-hidden">
+                <form id="scraperForm" onsubmit="handleStartAnalysis(event)" class="space-y-4">
+                    
+                    <!-- Main URL Input -->
+                    <div class="flex flex-col space-y-2">
+                        <label for="targetUrl" class="text-xs font-bold text-slate-300 uppercase tracking-wider flex items-center gap-2">
+                            <i class="fas fa-link text-brand-400"></i> Cole a URL do site/página autorizada
+                        </label>
+                        <div class="relative flex items-center">
+                            <input 
+                                type="url" 
+                                id="targetUrl" 
+                                name="url" 
+                                required 
+                                placeholder="https://exemplo-autorizado.com/catalogo" 
+                                class="w-full bg-slate-950 border border-slate-700/80 rounded-xl px-4 py-3.5 pl-11 pr-24 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-brand-500 focus:ring-1 focus:ring-brand-500 font-mono transition shadow-inner"
+                            >
+                            <i class="fas fa-globe absolute left-4 text-slate-500 text-sm"></i>
+                            <button 
+                                type="button" 
+                                onclick="clearInputUrl()" 
+                                class="absolute right-3 text-xs text-slate-500 hover:text-slate-300 bg-slate-800 hover:bg-slate-700 px-2.5 py-1 rounded-lg transition"
+                            >
+                                Limpar
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Deep Crawl Settings & Controls -->
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-4 pt-2">
+                        
+                        <!-- Toggle Deep Crawl -->
+                        <div class="bg-slate-950/60 border border-slate-800/80 rounded-xl p-3.5 flex items-center justify-between">
+                            <div>
+                                <label for="deepCrawlToggle" class="text-xs font-bold text-slate-200 cursor-pointer flex items-center gap-1.5">
+                                    <i class="fas fa-sitemap text-indigo-400"></i> Analisar links internos
+                                </label>
+                                <p class="text-[11px] text-slate-400 mt-0.5">Segue links do mesmo domínio</p>
+                            </div>
+                            <input 
+                                type="checkbox" 
+                                id="deepCrawlToggle" 
+                                class="w-5 h-5 accent-brand-600 rounded cursor-pointer"
+                                onchange="toggleCrawlOptions()"
+                            >
+                        </div>
+
+                        <!-- Max Pages -->
+                        <div id="maxPagesContainer" class="bg-slate-950/60 border border-slate-800/80 rounded-xl p-3.5 flex flex-col justify-center opacity-50 transition-opacity">
+                            <div class="flex items-center justify-between mb-1">
+                                <label for="maxPagesInput" class="text-xs font-bold text-slate-300">Máximo de Páginas</label>
+                                <span id="maxPagesValue" class="text-xs font-mono font-bold text-brand-400">10</span>
+                            </div>
+                            <input 
+                                type="range" 
+                                id="maxPagesInput" 
+                                min="1" 
+                                max="50" 
+                                value="10" 
+                                disabled 
+                                class="w-full accent-brand-500 cursor-pointer"
+                                oninput="document.getElementById('maxPagesValue').textContent = this.value"
+                            >
+                        </div>
+
+                        <!-- Max Depth -->
+                        <div id="maxDepthContainer" class="bg-slate-950/60 border border-slate-800/80 rounded-xl p-3.5 flex flex-col justify-center opacity-50 transition-opacity">
+                            <div class="flex items-center justify-between mb-1">
+                                <label for="maxDepthInput" class="text-xs font-bold text-slate-300">Profundidade Máxima</label>
+                                <span id="maxDepthValue" class="text-xs font-mono font-bold text-brand-400">2</span>
+                            </div>
+                            <input 
+                                type="range" 
+                                id="maxDepthInput" 
+                                min="1" 
+                                max="3" 
+                                value="2" 
+                                disabled 
+                                class="w-full accent-brand-500 cursor-pointer"
+                                oninput="document.getElementById('maxDepthValue').textContent = this.value"
+                            >
+                        </div>
+                    </div>
+
+                    <!-- Action Buttons -->
+                    <div class="flex flex-wrap items-center gap-3 pt-3">
+                        <button 
+                            type="submit" 
+                            id="btnStartScrape" 
+                            class="px-6 py-3.5 bg-gradient-to-r from-brand-600 to-indigo-600 hover:from-brand-500 hover:to-indigo-500 text-white font-extrabold text-sm rounded-xl shadow-lg shadow-brand-600/30 transition duration-200 active:scale-95 flex items-center gap-2.5 cursor-pointer"
+                        >
+                            <i class="fas fa-search"></i>
+                            <span>🔎 Iniciar Análise</span>
+                        </button>
+
+                        <button 
+                            type="button" 
+                            id="btnStopScrape" 
+                            onclick="handleStopAnalysis()" 
+                            disabled 
+                            class="px-5 py-3.5 bg-red-500/10 border border-red-500/30 text-red-400 hover:bg-red-500/20 disabled:opacity-40 disabled:cursor-not-allowed font-extrabold text-sm rounded-xl transition flex items-center gap-2 cursor-pointer"
+                        >
+                            <i class="fas fa-square"></i>
+                            <span>⏹ Parar Análise</span>
+                        </button>
+                    </div>
+                </form>
+            </section>
+
+            <!-- Dashboard Metric Stat Cards -->
+            <section class="grid grid-cols-2 md:grid-cols-5 gap-3 sm:gap-4">
+                
+                <!-- Card 1: Pages Analyzed -->
+                <div class="bg-slate-900/80 border border-slate-800/80 rounded-2xl p-4 flex flex-col justify-between shadow-lg">
+                    <div class="flex items-center justify-between text-slate-400 mb-2">
+                        <span class="text-xs font-bold uppercase tracking-wider">Páginas</span>
+                        <div class="w-8 h-8 rounded-xl bg-blue-500/10 text-blue-400 flex items-center justify-center text-sm">
+                            <i class="fas fa-file-code"></i>
+                        </div>
+                    </div>
+                    <div>
+                        <h3 id="statPages" class="text-xl sm:text-2xl font-black text-white font-mono">0</h3>
+                        <p class="text-[10px] text-slate-400 mt-0.5">Páginas Analisadas</p>
+                    </div>
+                </div>
+
+                <!-- Card 2: Contents Found -->
+                <div class="bg-slate-900/80 border border-slate-800/80 rounded-2xl p-4 flex flex-col justify-between shadow-lg">
+                    <div class="flex items-center justify-between text-slate-400 mb-2">
+                        <span class="text-xs font-bold uppercase tracking-wider">Conteúdos</span>
+                        <div class="w-8 h-8 rounded-xl bg-brand-500/10 text-brand-400 flex items-center justify-center text-sm">
+                            <i class="fas fa-film"></i>
+                        </div>
+                    </div>
+                    <div>
+                        <h3 id="statContents" class="text-xl sm:text-2xl font-black text-white font-mono">0</h3>
+                        <p class="text-[10px] text-slate-400 mt-0.5">Encontrados</p>
+                    </div>
+                </div>
+
+                <!-- Card 3: MP4 Found -->
+                <div class="bg-slate-900/80 border border-slate-800/80 rounded-2xl p-4 flex flex-col justify-between shadow-lg">
+                    <div class="flex items-center justify-between text-slate-400 mb-2">
+                        <span class="text-xs font-bold uppercase tracking-wider">MP4</span>
+                        <div class="w-8 h-8 rounded-xl bg-emerald-500/10 text-emerald-400 flex items-center justify-center text-sm">
+                            <i class="fas fa-file-video"></i>
+                        </div>
+                    </div>
+                    <div>
+                        <h3 id="statMp4" class="text-xl sm:text-2xl font-black text-emerald-400 font-mono">0</h3>
+                        <p class="text-[10px] text-slate-400 mt-0.5">Links .MP4 Diretos</p>
+                    </div>
+                </div>
+
+                <!-- Card 4: M3U8 Found -->
+                <div class="bg-slate-900/80 border border-slate-800/80 rounded-2xl p-4 flex flex-col justify-between shadow-lg">
+                    <div class="flex items-center justify-between text-slate-400 mb-2">
+                        <span class="text-xs font-bold uppercase tracking-wider">M3U8</span>
+                        <div class="w-8 h-8 rounded-xl bg-amber-500/10 text-amber-400 flex items-center justify-center text-sm">
+                            <i class="fas fa-broadcast-tower"></i>
+                        </div>
+                    </div>
+                    <div>
+                        <h3 id="statM3u8" class="text-xl sm:text-2xl font-black text-amber-400 font-mono">0</h3>
+                        <p class="text-[10px] text-slate-400 mt-0.5">Streams .M3U8 HLS</p>
+                    </div>
+                </div>
+
+                <!-- Card 5: Errors -->
+                <div class="bg-slate-900/80 border border-slate-800/80 rounded-2xl p-4 flex flex-col justify-between shadow-lg col-span-2 md:col-span-1">
+                    <div class="flex items-center justify-between text-slate-400 mb-2">
+                        <span class="text-xs font-bold uppercase tracking-wider">Erros</span>
+                        <div class="w-8 h-8 rounded-xl bg-rose-500/10 text-rose-400 flex items-center justify-center text-sm">
+                            <i class="fas fa-exclamation-triangle"></i>
+                        </div>
+                    </div>
+                    <div>
+                        <h3 id="statErrors" class="text-xl sm:text-2xl font-black text-rose-400 font-mono">0</h3>
+                        <p class="text-[10px] text-slate-400 mt-0.5">Falhas de Carregamento</p>
+                    </div>
+                </div>
+
+            </section>
+
+            <!-- Real-Time Progress & Terminal Log Console -->
+            <section class="bg-slate-900/90 border border-slate-800/90 rounded-2xl p-4 sm:p-5 shadow-xl space-y-3">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-2 border-b border-slate-800/80">
+                    <div class="flex items-center gap-3">
+                        <span id="statusBadge" class="px-2.5 py-1 rounded-full text-xs font-extrabold bg-slate-800 text-slate-300 border border-slate-700 flex items-center gap-1.5">
+                            <span id="statusDot" class="w-2 h-2 rounded-full bg-slate-400"></span>
+                            <span id="statusText">Aguardando Início</span>
+                        </span>
+                        <span id="currentUrlDisplay" class="text-xs font-mono text-slate-400 truncate max-w-xs sm:max-w-md"></span>
+                    </div>
+
+                    <div class="flex items-center gap-2">
+                        <button onclick="clearTerminalLogs()" class="text-xs text-slate-400 hover:text-slate-200 px-2 py-1 rounded bg-slate-800/60 transition">
+                            <i class="fas fa-eraser mr-1"></i> Limpar Logs
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Animated Progress Bar -->
+                <div class="w-full bg-slate-950 rounded-full h-3 overflow-hidden p-0.5 border border-slate-800">
+                    <div id="progressBar" class="bg-gradient-to-r from-brand-600 to-indigo-500 h-full rounded-full transition-all duration-300 w-0"></div>
+                </div>
+
+                <!-- Terminal Output Log Box -->
+                <div class="bg-slate-950 border border-slate-800/90 rounded-xl p-3.5 h-44 overflow-y-auto font-mono text-xs text-slate-300 space-y-1.5 shadow-inner" id="terminalLogs">
+                    <div class="text-slate-500 italic">[SISTEMA] Aguardando comando para iniciar varredura de páginas...</div>
+                </div>
+            </section>
+
+            <!-- Results Section -->
+            <section class="bg-slate-900/90 border border-slate-800/90 rounded-2xl p-4 sm:p-6 shadow-xl space-y-5">
+                
+                <!-- Results Header & Controls Bar -->
+                <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4 pb-4 border-b border-slate-800/80">
+                    
+                    <!-- Search & Filter Tabs -->
+                    <div class="flex flex-col sm:flex-row sm:items-center gap-3">
+                        
+                        <!-- Search Box -->
+                        <div class="relative">
+                            <input 
+                                type="text" 
+                                id="searchInput" 
+                                placeholder="Buscar por nome ou URL..." 
+                                oninput="filterResults()" 
+                                class="bg-slate-950 border border-slate-700/80 rounded-xl px-3.5 py-2 pl-9 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-brand-500 w-full sm:w-60"
+                            >
+                            <i class="fas fa-search absolute left-3 top-2.5 text-slate-500 text-xs"></i>
+                        </div>
+
+                        <!-- Type Filter Tabs -->
+                        <div class="flex items-center bg-slate-950 p-1 rounded-xl border border-slate-800 text-xs">
+                            <button id="filterAll" onclick="setFilter('all')" class="px-3 py-1.5 rounded-lg font-bold bg-brand-600 text-white transition">
+                                Todos (<span id="cntAll">0</span>)
+                            </button>
+                            <button id="filterMp4" onclick="setFilter('mp4')" class="px-3 py-1.5 rounded-lg font-bold text-slate-400 hover:text-slate-200 transition">
+                                MP4 (<span id="cntMp4">0</span>)
+                            </button>
+                            <button id="filterM3u8" onclick="setFilter('m3u8')" class="px-3 py-1.5 rounded-lg font-bold text-slate-400 hover:text-slate-200 transition">
+                                M3U8 (<span id="cntM3u8">0</span>)
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Export Action Buttons -->
+                    <div class="flex flex-wrap items-center gap-2">
+                        <button onclick="copyAllLinks()" class="px-3 py-2 bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-bold rounded-xl border border-slate-700 transition flex items-center gap-1.5">
+                            <i class="fas fa-copy"></i> Copiar Todos
+                        </button>
+                        <button onclick="exportTxt()" class="px-3.5 py-2 bg-emerald-600/20 hover:bg-emerald-600/30 text-emerald-300 text-xs font-bold rounded-xl border border-emerald-500/30 transition flex items-center gap-1.5">
+                            <i class="fas fa-file-lines"></i> Exportar TXT
+                        </button>
+                        <button onclick="exportJson()" class="px-3.5 py-2 bg-indigo-600/20 hover:bg-indigo-600/30 text-indigo-300 text-xs font-bold rounded-xl border border-indigo-500/30 transition flex items-center gap-1.5">
+                            <i class="fas fa-code"></i> Exportar JSON
+                        </button>
+                        <button onclick="clearResults()" class="px-3 py-2 bg-rose-500/10 hover:bg-rose-500/20 text-rose-400 text-xs font-bold rounded-xl border border-rose-500/20 transition flex items-center gap-1.5">
+                            <i class="fas fa-trash-alt"></i> Limpar
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Results Table Desktop / Cards Mobile -->
+                <div class="overflow-x-auto rounded-xl border border-slate-800">
+                    <table class="w-full text-left text-xs border-collapse">
+                        <thead class="bg-slate-950 text-slate-400 font-bold uppercase tracking-wider border-b border-slate-800">
+                            <tr>
+                                <th class="p-3.5">Nome / Título</th>
+                                <th class="p-3.5">Tipo</th>
+                                <th class="p-3.5">Link Direto</th>
+                                <th class="p-3.5">Origem</th>
+                                <th class="p-3.5 text-center">Ações</th>
+                            </tr>
+                        </thead>
+                        <tbody id="resultsTableBody" class="divide-y divide-slate-800/80 bg-slate-950/40 text-slate-200 font-medium">
+                            <!-- Empty State Row -->
+                            <tr id="emptyRow">
+                                <td colspan="5" class="p-8 text-center text-slate-500">
+                                    <i class="fas fa-folder-open text-3xl mb-2 block opacity-40"></i>
+                                    Nenhuma mídia encontrada até o momento. Insira uma URL acima e clique em "Iniciar Análise".
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+
+            </section>
+        </main>
+    </div>
+
+    <!-- JavaScript Application Logic -->
+    <script>
+        let scrapedResults = [];
+        let currentFilter = 'all';
+        let activeAbortController = null;
+
+        // Health Check On Load
+        async function checkBackendHealth() {
+            const dot = document.getElementById('backendStatusDot');
+            const text = document.getElementById('backendStatusText');
+            try {
+                const res = await fetch('/api/health');
+                if (res.ok) {
+                    dot.className = 'w-2.5 h-2.5 rounded-full bg-emerald-500 animate-pulse';
+                    text.textContent = 'Conectado / Online';
+                } else {
+                    dot.className = 'w-2.5 h-2.5 rounded-full bg-amber-500';
+                    text.textContent = 'Atenção (Status ' + res.status + ')';
+                }
+            } catch (e) {
+                dot.className = 'w-2.5 h-2.5 rounded-full bg-rose-500';
+                text.textContent = 'Offline / Erro';
+            }
+        }
+        checkBackendHealth();
+
+        // Toggle Deep Crawl Range Controls
+        function toggleCrawlOptions() {
+            const enabled = document.getElementById('deepCrawlToggle').checked;
+            const pCont = document.getElementById('maxPagesContainer');
+            const dCont = document.getElementById('maxDepthContainer');
+            const pInp = document.getElementById('maxPagesInput');
+            const dInp = document.getElementById('maxDepthInput');
+
+            if (enabled) {
+                pCont.classList.remove('opacity-50');
+                dCont.classList.remove('opacity-50');
+                pInp.disabled = false;
+                dInp.disabled = false;
+            } else {
+                pCont.classList.add('opacity-50');
+                dCont.classList.add('opacity-50');
+                pInp.disabled = true;
+                dInp.disabled = true;
+            }
+        }
+
+        // Fill Sample Authorized Test URL
+        function loadTestUrl() {
+            const origin = window.location.origin;
+            const testUrl = origin + '/api/scrape/test-page';
+            document.getElementById('targetUrl').value = testUrl;
+            showToast('✅ URL de teste autorizada inserida!', 'success');
+        }
+
+        function clearInputUrl() {
+            document.getElementById('targetUrl').value = '';
+        }
+
+        function appendLog(message, isError = false) {
+            const consoleBox = document.getElementById('terminalLogs');
+            const div = document.createElement('div');
+            div.className = isError ? 'text-rose-400 font-semibold' : 'text-slate-300';
+            div.textContent = message;
+            consoleBox.appendChild(div);
+            consoleBox.scrollTop = consoleBox.scrollHeight;
+        }
+
+        function clearTerminalLogs() {
+            document.getElementById('terminalLogs').innerHTML = '<div class="text-slate-500 italic">[SISTEMA] Logs limpos.</div>';
+        }
+
+        function updateStatsUI(stats) {
+            if (!stats) return;
+            document.getElementById('statPages').textContent = stats.pages || 0;
+            document.getElementById('statContents').textContent = stats.contents || 0;
+            document.getElementById('statMp4').textContent = stats.mp4Count || 0;
+            document.getElementById('statM3u8').textContent = stats.m3u8Count || 0;
+            document.getElementById('statErrors').textContent = stats.errors || 0;
+        }
+
+        function updateProgressBar(percent, isStriped = true) {
+            const bar = document.getElementById('progressBar');
+            bar.style.width = Math.max(0, Math.min(percent, 100)) + '%';
+            if (isStriped) {
+                bar.classList.add('progress-striped');
+            } else {
+                bar.classList.remove('progress-striped');
+            }
+        }
+
+        function setStatus(text, type = 'running') {
+            const dot = document.getElementById('statusDot');
+            const badge = document.getElementById('statusBadge');
+            const textEl = document.getElementById('statusText');
+
+            textEl.textContent = text;
+
+            if (type === 'running') {
+                dot.className = 'w-2 h-2 rounded-full bg-brand-400 animate-ping';
+                badge.className = 'px-2.5 py-1 rounded-full text-xs font-extrabold bg-brand-500/20 text-brand-300 border border-brand-500/30 flex items-center gap-1.5';
+            } else if (type === 'done') {
+                dot.className = 'w-2 h-2 rounded-full bg-emerald-400';
+                badge.className = 'px-2.5 py-1 rounded-full text-xs font-extrabold bg-emerald-500/20 text-emerald-300 border border-emerald-500/30 flex items-center gap-1.5';
+            } else if (type === 'error') {
+                dot.className = 'w-2 h-2 rounded-full bg-rose-500';
+                badge.className = 'px-2.5 py-1 rounded-full text-xs font-extrabold bg-rose-500/20 text-rose-300 border border-rose-500/30 flex items-center gap-1.5';
+            } else if (type === 'stopped') {
+                dot.className = 'w-2 h-2 rounded-full bg-amber-400';
+                badge.className = 'px-2.5 py-1 rounded-full text-xs font-extrabold bg-amber-500/20 text-amber-300 border border-amber-500/30 flex items-center gap-1.5';
+            } else {
+                dot.className = 'w-2 h-2 rounded-full bg-slate-400';
+                badge.className = 'px-2.5 py-1 rounded-full text-xs font-extrabold bg-slate-800 text-slate-300 border border-slate-700 flex items-center gap-1.5';
+            }
+        }
+
+        // Handle Form Submit and Execute Scrape
+        async function handleStartAnalysis(e) {
+            e.preventDefault();
+            const urlInput = document.getElementById('targetUrl').value.trim();
+            if (!urlInput) {
+                showToast('Por favor, informe uma URL válida.', 'error');
+                return;
+            }
+
+            const deepCrawl = document.getElementById('deepCrawlToggle').checked;
+            const maxPages = parseInt(document.getElementById('maxPagesInput').value, 10);
+            const maxDepth = parseInt(document.getElementById('maxDepthInput').value, 10);
+
+            // Toggle UI Buttons
+            document.getElementById('btnStartScrape').disabled = true;
+            document.getElementById('btnStartScrape').classList.add('opacity-50');
+            document.getElementById('btnStopScrape').disabled = false;
+
+            setStatus('Analisando...', 'running');
+            updateProgressBar(5, true);
+            appendLog('🚀 Enviando solicitação de análise para o backend...');
+
+            scrapedResults = [];
+            renderTable();
+
+            activeAbortController = new AbortController();
+
+            try {
+                const response = await fetch('/api/scrape/stream', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ url: urlInput, deepCrawl, maxPages, maxDepth }),
+                    signal: activeAbortController.signal
+                });
+
+                if (!response.ok) {
+                    throw new Error(`Erro na API (${response.status})`);
+                }
+
+                const reader = response.body.getReader();
+                const decoder = new TextDecoder();
+                let buffer = '';
+
+                while (true) {
+                    const { done, value } = await reader.read();
+                    if (done) break;
+
+                    buffer += decoder.decode(value, { stream: true });
+                    const lines = buffer.split('\n\n');
+                    buffer = lines.pop() || '';
+
+                    for (const line of lines) {
+                        if (line.startsWith('data: ')) {
+                            const rawJson = line.replace('data: ', '').trim();
+                            if (!rawJson) continue;
+                            try {
+                                const data = JSON.parse(rawJson);
+                                handleStreamEvent(data);
+                            } catch (err) {
+                                console.error('Error parsing SSE json:', err);
+                            }
+                        }
+                    }
+                }
+
+            } catch (err) {
+                if (err.name === 'AbortError') {
+                    setStatus('Interrompido', 'stopped');
+                    appendLog('⏹ Análise interrompida pelo usuário.');
+                    showToast('Análise interrompida.', 'warning');
+                } else {
+                    setStatus('Erro', 'error');
+                    appendLog('❌ Erro durante scraping: ' + err.message, true);
+                    showToast('Erro: ' + err.message, 'error');
+                }
+            } finally {
+                document.getElementById('btnStartScrape').disabled = false;
+                document.getElementById('btnStartScrape').classList.remove('opacity-50');
+                document.getElementById('btnStopScrape').disabled = true;
+                activeAbortController = null;
+            }
+        }
+
+        // Process Incoming Stream Events from Backend
+        function handleStreamEvent(data) {
+            if (data.type === 'log' && data.message) {
+                appendLog(data.message);
+            } else if (data.type === 'progress') {
+                if (data.url) {
+                    document.getElementById('currentUrlDisplay').textContent = 'URL: ' + data.url;
+                }
+                if (data.progressPercent !== undefined) {
+                    updateProgressBar(data.progressPercent, true);
+                }
+                if (data.stats) {
+                    updateStatsUI(data.stats);
+                }
+            } else if (data.type === 'item' && data.item) {
+                // Add unique result
+                if (!scrapedResults.some(r => r.url === data.item.url)) {
+                    scrapedResults.push(data.item);
+                    renderTable();
+                }
+            } else if (data.type === 'done') {
+                setStatus('Concluído', 'done');
+                updateProgressBar(100, false);
+                if (data.results) {
+                    scrapedResults = data.results;
+                    renderTable();
+                }
+                if (data.stats) {
+                    updateStatsUI(data.stats);
+                }
+                showToast(`🎉 Análise concluída! ${scrapedResults.length} mídias encontradas.`, 'success');
+            } else if (data.type === 'error') {
+                setStatus('Erro', 'error');
+                appendLog(`❌ ${data.error}`, true);
+                showToast(data.error || 'Erro na análise', 'error');
+            }
+        }
+
+        // Stop Analysis
+        function handleStopAnalysis() {
+            if (activeAbortController) {
+                activeAbortController.abort();
+            }
+        }
+
+        // Render Results Table
+        function renderTable() {
+            const tbody = document.getElementById('resultsTableBody');
+            const search = document.getElementById('searchInput').value.toLowerCase().trim();
+
+            const mp4Count = scrapedResults.filter(r => r.type === 'mp4').length;
+            const m3u8Count = scrapedResults.filter(r => r.type === 'm3u8').length;
+
+            document.getElementById('cntAll').textContent = scrapedResults.length;
+            document.getElementById('cntMp4').textContent = mp4Count;
+            document.getElementById('cntM3u8').textContent = m3u8Count;
+
+            let filtered = scrapedResults.filter(r => {
+                if (currentFilter === 'mp4' && r.type !== 'mp4') return false;
+                if (currentFilter === 'm3u8' && r.type !== 'm3u8') return false;
+
+                if (search) {
+                    const nameMatch = r.name.toLowerCase().includes(search);
+                    const urlMatch = r.url.toLowerCase().includes(search);
+                    const sourceMatch = (r.source || '').toLowerCase().includes(search);
+                    return nameMatch || urlMatch || sourceMatch;
+                }
+                return true;
+            });
+
+            if (filtered.length === 0) {
+                tbody.innerHTML = `
+                    <tr>
+                        <td colspan="5" class="p-8 text-center text-slate-500">
+                            <i class="fas fa-search-minus text-2xl mb-2 block opacity-40"></i>
+                            Nenhum resultado encontrado com os filtros atuais.
+                        </td>
+                    </tr>
+                `;
+                return;
+            }
+
+            tbody.innerHTML = filtered.map((item, idx) => {
+                const typeBadge = item.type === 'mp4'
+                    ? `<span class="px-2 py-0.5 rounded-md text-[10px] font-black bg-emerald-500/20 text-emerald-300 border border-emerald-500/30 uppercase">MP4</span>`
+                    : `<span class="px-2 py-0.5 rounded-md text-[10px] font-black bg-amber-500/20 text-amber-300 border border-amber-500/30 uppercase">M3U8</span>`;
+
+                return `
+                    <tr class="hover:bg-slate-900/60 transition">
+                        <td class="p-3.5 max-w-xs">
+                            <div class="font-bold text-white truncate" title="${escapeHtml(item.name)}">${escapeHtml(item.name)}</div>
+                            ${item.pageTitle ? `<div class="text-[10px] text-slate-400 truncate">${escapeHtml(item.pageTitle)}</div>` : ''}
+                        </td>
+                        <td class="p-3.5 whitespace-nowrap">${typeBadge}</td>
+                        <td class="p-3.5 max-w-sm">
+                            <a href="${item.url}" target="_blank" class="font-mono text-[11px] text-brand-300 hover:underline truncate block" title="${item.url}">
+                                ${escapeHtml(item.url)}
+                            </a>
+                        </td>
+                        <td class="p-3.5 max-w-xs">
+                            <a href="${item.source}" target="_blank" class="text-[11px] text-slate-400 hover:text-slate-200 truncate block" title="${item.source}">
+                                ${escapeHtml(item.source)}
+                            </a>
+                        </td>
+                        <td class="p-3.5 text-center whitespace-nowrap">
+                            <div class="flex items-center justify-center gap-1.5">
+                                <button onclick="copyToClipboard('${escapeJs(item.url)}')" class="p-1.5 bg-slate-800 hover:bg-slate-700 text-slate-200 rounded-lg text-xs transition" title="Copiar URL Directa">
+                                    <i class="fas fa-copy"></i>
+                                </button>
+                                <a href="${item.url}" target="_blank" class="p-1.5 bg-brand-600/30 hover:bg-brand-600 text-brand-200 hover:text-white rounded-lg text-xs transition" title="Abrir Link em Nova Aba">
+                                    <i class="fas fa-external-link-alt"></i>
+                                </a>
+                            </div>
+                        </td>
+                    </tr>
+                `;
+            }).join('');
+        }
+
+        // Filter Switcher
+        function setFilter(type) {
+            currentFilter = type;
+            const btnAll = document.getElementById('filterAll');
+            const btnMp4 = document.getElementById('filterMp4');
+            const btnM3u8 = document.getElementById('filterM3u8');
+
+            [btnAll, btnMp4, btnM3u8].forEach(btn => {
+                btn.className = 'px-3 py-1.5 rounded-lg font-bold text-slate-400 hover:text-slate-200 transition';
+            });
+
+            if (type === 'all') btnAll.className = 'px-3 py-1.5 rounded-lg font-bold bg-brand-600 text-white transition';
+            if (type === 'mp4') btnMp4.className = 'px-3 py-1.5 rounded-lg font-bold bg-emerald-600 text-white transition';
+            if (type === 'm3u8') btnM3u8.className = 'px-3 py-1.5 rounded-lg font-bold bg-amber-600 text-white transition';
+
+            renderTable();
+        }
+
+        function filterResults() {
+            renderTable();
+        }
+
+        // Export Functions
+        function copyAllLinks() {
+            if (scrapedResults.length === 0) {
+                showToast('Nenhum resultado para copiar.', 'warning');
+                return;
+            }
+            const links = scrapedResults.map(r => r.url).join('\n');
+            copyToClipboard(links, `📋 ${scrapedResults.length} links copiados para a área de transferência!`);
+        }
+
+        function exportTxt() {
+            if (scrapedResults.length === 0) {
+                showToast('Nenhum resultado para exportar.', 'warning');
+                return;
+            }
+
+            let txtContent = '';
+            scrapedResults.forEach(item => {
+                const label = item.type === 'm3u8' ? 'M3U8' : 'MP4';
+                txtContent += `NOME: ${item.name}\n${label}: ${item.url}\n\n`;
+            });
+
+            downloadFile(txtContent, 'mp4-scraper-resultados.txt', 'text/plain');
+            showToast('📄 Arquivo .txt gerado e baixado!', 'success');
+        }
+
+        function exportJson() {
+            if (scrapedResults.length === 0) {
+                showToast('Nenhum resultado para exportar.', 'warning');
+                return;
+            }
+
+            const jsonString = JSON.stringify(scrapedResults, null, 2);
+            downloadFile(jsonString, 'mp4-scraper-resultados.json', 'application/json');
+            showToast('📊 Arquivo .json gerado e baixado!', 'success');
+        }
+
+        function clearResults() {
+            scrapedResults = [];
+            renderTable();
+            updateStatsUI({ pages: 0, contents: 0, mp4Count: 0, m3u8Count: 0, errors: 0 });
+            setStatus('Limpo', 'idle');
+            updateProgressBar(0, false);
+            showToast('Resultados limpos com sucesso.', 'info');
+        }
+
+        // Helpers
+        function copyToClipboard(text, customMessage) {
+            navigator.clipboard.writeText(text).then(() => {
+                showToast(customMessage || 'Copiado para a área de transferência!', 'success');
+            }).catch(err => {
+                showToast('Falha ao copiar.', 'error');
+            });
+        }
+
+        function downloadFile(content, fileName, contentType) {
+            const blob = new Blob([content], { type: contentType });
+            const a = document.createElement('a');
+            a.href = URL.createObjectURL(blob);
+            a.download = fileName;
+            a.click();
+            URL.revokeObjectURL(a.href);
+        }
+
+        function escapeHtml(str) {
+            if (!str) return '';
+            return String(str)
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;');
+        }
+
+        function escapeJs(str) {
+            if (!str) return '';
+            return String(str).replace(/'/g, "\\'").replace(/"/g, '\\"');
+        }
+
+        function showToast(message, type = 'info') {
+            const container = document.getElementById('toastContainer');
+            const toast = document.createElement('div');
+            
+            let bg = 'bg-slate-900 border-slate-700 text-slate-200';
+            if (type === 'success') bg = 'bg-emerald-950/90 border-emerald-500/50 text-emerald-200 shadow-emerald-950/50';
+            if (type === 'error') bg = 'bg-rose-950/90 border-rose-500/50 text-rose-200 shadow-rose-950/50';
+            if (type === 'warning') bg = 'bg-amber-950/90 border-amber-500/50 text-amber-200 shadow-amber-950/50';
+
+            toast.className = `px-4 py-3 rounded-xl border ${bg} shadow-xl text-xs font-bold transition-all duration-300 transform translate-x-10 opacity-0 flex items-center gap-2 pointer-events-auto`;
+            toast.textContent = message;
+
+            container.appendChild(toast);
+
+            setTimeout(() => {
+                toast.classList.remove('translate-x-10', 'opacity-0');
+            }, 10);
+
+            setTimeout(() => {
+                toast.classList.add('translate-x-10', 'opacity-0');
+                setTimeout(() => toast.remove(), 300);
+            }, 3500);
+        }
+    </script>
+</body>
+</html>

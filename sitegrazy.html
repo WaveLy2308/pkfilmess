@@ -1,0 +1,1697 @@
+<!DOCTYPE html>
+<html lang="pt-BR" class="dark">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Potter Library - Portal Mágico de Filmes</title>
+
+    <!-- FontAwesome 6 & Google Fonts -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;700;800;900&family=Cinzel+Decorative:wght@700;900&family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+    
+    <!-- Tailwind Play CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    colors: {
+                        potterBg: '#0f1015',
+                        potterSurface: '#16171e',
+                        potterCard: '#1a1c24',
+                        potterCardHover: '#232631',
+                        // Gryffindor (Red & Warm Gold)
+                        gryfRed: '#740001',
+                        gryfRedLight: '#990000',
+                        gryfGold: '#D4AF37',
+                        // Slytherin (Emerald & Purple/Silver)
+                        slythGreen: '#1A472A',
+                        slythGreenLight: '#2E7D32',
+                        slythPurple: '#5D2A82',
+                        slythSilver: '#AAAAAA',
+                        // Ravenclaw (Royal Blue & Bronze)
+                        raveBlue: '#0E1A40',
+                        raveBlueLight: '#1F3C88',
+                        raveBronze: '#946B2D',
+                        // Hufflepuff (Canary Yellow & Charcoal)
+                        huffYellow: '#ECB939',
+                        huffYellowLight: '#F0C75E',
+                        huffBlack: '#222222',
+                        // Core Magic Tones
+                        potterGold: '#D4AF37',
+                        potterGoldLight: '#F3E5AB',
+                    },
+                    fontFamily: {
+                        cinzel: ['"Cinzel"', 'serif'],
+                        decorative: ['"Cinzel Decorative"', 'serif'],
+                        sans: ['"Inter"', 'sans-serif'],
+                        mono: ['"JetBrains Mono"', 'monospace'],
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        body {
+            background-color: #0f1015;
+            color: #f3efea;
+            font-family: 'Inter', sans-serif;
+            overflow-x: hidden;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        /* Clean scrollbars */
+        .no-scrollbar::-webkit-scrollbar {
+            display: none;
+        }
+        .no-scrollbar {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
+
+        /* Glassmorphism nav */
+        .glass-nav {
+            background: rgba(15, 16, 21, 0.94);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border-top: 1px solid rgba(212, 175, 55, 0.15);
+        }
+
+        /* Floating stars */
+        @keyframes floatMagic {
+            0% { transform: translateY(105vh) rotate(0deg); opacity: 0; }
+            20% { opacity: 0.5; }
+            80% { opacity: 0.5; }
+            100% { transform: translateY(-10vh) rotate(360deg); opacity: 0; }
+        }
+        .magic-particle {
+            position: fixed;
+            pointer-events: none;
+            color: #D4AF37;
+            z-index: 1;
+            animation: floatMagic 14s linear infinite;
+        }
+
+        .line-clamp-1 {
+            display: -webkit-box;
+            -webkit-line-clamp: 1;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+        }
+        .line-clamp-2 {
+            display: -webkit-box;
+            -webkit-line-clamp: 2;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+        }
+
+        /* House Active Glows */
+        .house-tab-all.active {
+            background: linear-gradient(135deg, rgba(212, 175, 55, 0.25), rgba(212, 175, 55, 0.05));
+            border-color: #D4AF37;
+            color: #F3E5AB;
+            box-shadow: 0 0 15px rgba(212, 175, 55, 0.3);
+        }
+        .house-tab-gryf.active {
+            background: linear-gradient(135deg, #740001, #990000);
+            border-color: #D4AF37;
+            color: #FFF;
+            box-shadow: 0 0 15px rgba(116, 0, 1, 0.5);
+        }
+        .house-tab-slyth.active {
+            background: linear-gradient(135deg, #1A472A, #0D522C);
+            border-color: #8A3DA6;
+            color: #FFF;
+            box-shadow: 0 0 15px rgba(26, 71, 42, 0.6);
+        }
+        .house-tab-rave.active {
+            background: linear-gradient(135deg, #0E1A40, #1F3C88);
+            border-color: #946B2D;
+            color: #FFF;
+            box-shadow: 0 0 15px rgba(14, 26, 64, 0.7);
+        }
+        .house-tab-huff.active {
+            background: linear-gradient(135deg, #ECB939, #D4A017);
+            border-color: #222;
+            color: #111;
+            box-shadow: 0 0 15px rgba(236, 185, 57, 0.4);
+        }
+
+        /* Animated Title Pulse */
+        @keyframes pulseSoft {
+            0%, 100% { transform: scale(1); opacity: 1; }
+            50% { transform: scale(1.04); opacity: 0.9; }
+        }
+        .pulse-icon {
+            animation: pulseSoft 3s ease-in-out infinite;
+        }
+
+        /* Custom Modern Timeline Scrubber (Dribbble UI Style) */
+        .timeline-track {
+            position: relative;
+            width: 100%;
+            height: 6px;
+            background: rgba(255, 255, 255, 0.15);
+            border-radius: 9999px;
+            cursor: pointer;
+            transition: height 0.15s ease;
+        }
+        .timeline-track:hover {
+            height: 8px;
+        }
+        .timeline-buffer {
+            position: absolute;
+            left: 0;
+            top: 0;
+            bottom: 0;
+            background: rgba(255, 255, 255, 0.3);
+            border-radius: 9999px;
+            pointer-events: none;
+            width: 0%;
+        }
+        .timeline-progress {
+            position: absolute;
+            left: 0;
+            top: 0;
+            bottom: 0;
+            background: linear-gradient(90deg, #740001, #D4AF37, #ECB939);
+            border-radius: 9999px;
+            pointer-events: none;
+            width: 0%;
+        }
+        .timeline-thumb {
+            position: absolute;
+            top: 50%;
+            width: 14px;
+            height: 14px;
+            background: #FFFFFF;
+            border: 2px solid #D4AF37;
+            border-radius: 9999px;
+            transform: translate(-50%, -50%) scale(0);
+            box-shadow: 0 0 12px rgba(212, 175, 55, 0.9);
+            pointer-events: none;
+            transition: transform 0.15s ease;
+        }
+        .timeline-track:hover .timeline-thumb,
+        .timeline-track.dragging .timeline-thumb {
+            transform: translate(-50%, -50%) scale(1);
+        }
+
+        /* Volume slider */
+        input[type=range].volume-range {
+            accent-color: #D4AF37;
+        }
+
+        /* Double tap animation */
+        @keyframes rippleJump {
+            0% { transform: scale(0.8); opacity: 0; }
+            50% { transform: scale(1.1); opacity: 1; }
+            100% { transform: scale(1.3); opacity: 0; }
+        }
+        .ripple-active {
+            animation: rippleJump 0.6s ease-out forwards;
+        }
+    </style>
+</head>
+
+<body class="min-h-screen bg-[#0f1015] text-[#f3efea] flex justify-center items-start antialiased selection:bg-[#d4af37]/30 selection:text-white">
+
+    <!-- MAGICAL PARTICLES LAYER -->
+    <div id="particleContainer" class="fixed inset-0 pointer-events-none z-0 overflow-hidden"></div>
+
+    <!-- MAIN APP CONTAINER -->
+    <div class="w-full max-w-md sm:max-w-xl md:max-w-4xl lg:max-w-5xl min-h-screen bg-[#0f1015] shadow-2xl relative flex flex-col z-10 pb-20 border-x border-white/5">
+
+        <!-- ==================================================== -->
+        <!-- SCREEN 1: HOME CATALOG VIEW (Destaques & Gêneros)     -->
+        <!-- ==================================================== -->
+        <main id="homeScreen" class="flex-1 flex flex-col transition-all duration-300">
+            
+            <!-- TOP APP HEADER WITH SEARCH -->
+            <header class="sticky top-0 z-40 bg-[#0f1015]/95 backdrop-blur-md px-4 sm:px-6 py-3.5 flex items-center justify-between border-b border-white/5 gap-3">
+                
+                <!-- Logo Badge -->
+                <a href="sitegrazy.html" class="flex items-center gap-2 group cursor-pointer text-decoration-none shrink-0">
+                    <div class="w-8 h-8 rounded-xl bg-gradient-to-tr from-[#740001] via-[#D4AF37] to-[#1A472A] p-[2px] flex items-center justify-center shadow-lg shadow-[#740001]/30">
+                        <div class="w-full h-full bg-[#16171e] rounded-[10px] flex items-center justify-center">
+                            <i class="fas fa-hat-wizard text-[#D4AF37] text-xs"></i>
+                        </div>
+                    </div>
+                </a>
+
+                <!-- Search Input Bar -->
+                <div class="relative flex-1">
+                    <i class="fas fa-search absolute left-3.5 top-1/2 -translate-y-1/2 text-gray-400 text-xs"></i>
+                    <input type="text" id="searchInput" oninput="handleSearch(this.value)" placeholder="Buscar no acervo de Hogwarts..." 
+                        class="w-full bg-[#16171e] text-xs sm:text-sm text-gray-100 placeholder-gray-400 rounded-full pl-9 pr-4 py-2.5 border border-white/10 focus:border-[#D4AF37]/60 focus:outline-none focus:ring-1 focus:ring-[#D4AF37]/50 transition duration-200">
+                </div>
+
+                <!-- Notifications Button -->
+                <button onclick="toggleNotifications()" class="relative p-2.5 bg-[#16171e] hover:bg-[#232631] border border-white/10 rounded-full text-gray-300 hover:text-[#D4AF37] transition shrink-0 cursor-pointer" title="Avisos do Diretor">
+                    <i class="fas fa-bell text-sm"></i>
+                    <span class="absolute top-1 right-1 w-2 h-2 bg-rose-500 rounded-full ring-2 ring-[#0f1015]"></span>
+                </button>
+            </header>
+
+            <!-- NOTIFICATIONS POPUP -->
+            <div id="notificationMenu" class="hidden absolute top-16 right-4 z-50 w-72 bg-[#16171e] border border-[#D4AF37]/30 rounded-2xl p-3.5 shadow-2xl space-y-2">
+                <div class="flex items-center justify-between pb-2 border-b border-white/10">
+                    <span class="text-xs font-bold text-[#D4AF37] uppercase tracking-wider font-cinzel">Mensagens de Hogwarts</span>
+                    <i class="fas fa-scroll text-gray-400 text-xs"></i>
+                </div>
+                <div class="space-y-2 text-xs">
+                    <div class="p-2 bg-white/5 rounded-xl hover:bg-white/10 transition cursor-pointer" onclick="openMovieDetails('671')">
+                        <p class="font-bold text-gray-200">⚡ Coleção Harry Potter Completa</p>
+                        <p class="text-gray-400 text-[11px]">Todos os 8 filmes e Animais Fantásticos com player cinema estilizado!</p>
+                    </div>
+                    <div class="p-2 bg-white/5 rounded-xl hover:bg-white/10 transition cursor-pointer">
+                        <p class="font-bold text-gray-200">🎬 Player Glassmorphism Moderno</p>
+                        <p class="text-gray-400 text-[11px]">Controles flutuantes, busca na timeline, atalhos de teclado e tela cheia.</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- SCROLLABLE BODY CONTENT -->
+            <div class="px-4 sm:px-6 py-4 space-y-6">
+
+                <!-- 1. CASAS DE HOGWARTS FILTER BAR -->
+                <section class="space-y-2">
+                    <div class="flex items-center justify-between">
+                        <h4 class="text-xs font-bold text-[#D4AF37] tracking-wider uppercase font-cinzel flex items-center gap-1.5">
+                            <i class="fas fa-shield-halved text-[#D4AF37]"></i> Casas de Hogwarts
+                        </h4>
+                        <span id="activeHouseLabel" class="text-[11px] text-gray-400 font-medium">Todas as Casas</span>
+                    </div>
+
+                    <!-- 4 House Pills -->
+                    <div class="flex items-center gap-2 overflow-x-auto no-scrollbar py-1 text-xs font-bold" id="housesFilterBar">
+                        <!-- All Houses -->
+                        <button onclick="filterByHouse('all')" id="houseBtn_all" class="house-tab-all active px-3.5 py-2 rounded-xl border border-white/10 bg-[#16171e] text-gray-300 flex items-center gap-1.5 shrink-0 transition cursor-pointer">
+                            <i class="fas fa-hat-wizard text-[#D4AF37]"></i> Hogwarts
+                        </button>
+                        <!-- Gryffindor -->
+                        <button onclick="filterByHouse('gryf')" id="houseBtn_gryf" class="house-tab-gryf px-3.5 py-2 rounded-xl border border-[#740001]/40 bg-[#16171e] text-gray-300 flex items-center gap-1.5 shrink-0 transition cursor-pointer">
+                            <span class="w-2.5 h-2.5 rounded-full bg-[#740001] border border-[#D4AF37]"></span> Grifinória (🦁)
+                        </button>
+                        <!-- Slytherin -->
+                        <button onclick="filterByHouse('slyth')" id="houseBtn_slyth" class="house-tab-slyth px-3.5 py-2 rounded-xl border border-[#1A472A]/40 bg-[#16171e] text-gray-300 flex items-center gap-1.5 shrink-0 transition cursor-pointer">
+                            <span class="w-2.5 h-2.5 rounded-full bg-[#1A472A] border border-[#8A3DA6]"></span> Sonserina (🐍)
+                        </button>
+                        <!-- Ravenclaw -->
+                        <button onclick="filterByHouse('rave')" id="houseBtn_rave" class="house-tab-rave px-3.5 py-2 rounded-xl border border-[#0E1A40]/40 bg-[#16171e] text-gray-300 flex items-center gap-1.5 shrink-0 transition cursor-pointer">
+                            <span class="w-2.5 h-2.5 rounded-full bg-[#0E1A40] border border-[#946B2D]"></span> Corvinal (🦅)
+                        </button>
+                        <!-- Hufflepuff -->
+                        <button onclick="filterByHouse('huff')" id="houseBtn_huff" class="house-tab-huff px-3.5 py-2 rounded-xl border border-[#ECB939]/40 bg-[#16171e] text-gray-300 flex items-center gap-1.5 shrink-0 transition cursor-pointer">
+                            <span class="w-2.5 h-2.5 rounded-full bg-[#ECB939] border border-[#222]"></span> Lufa-Lufa (🦡)
+                        </button>
+                    </div>
+                </section>
+
+                <!-- 2. FEATURED BANNER SLIDER (Harry Potter Spotlight) -->
+                <section class="relative">
+                    <div id="bannerCard" class="relative w-full h-44 sm:h-52 md:h-60 rounded-3xl overflow-hidden border border-[#D4AF37]/30 shadow-2xl bg-[#16171e] cursor-pointer group" onclick="triggerActiveBannerAction()">
+                        <!-- Banner Backdrop -->
+                        <img id="bannerImg" src="https://images.unsplash.com/photo-1514894780887-121968d00567?auto=format&fit=crop&q=80&w=1200" alt="Destaque Harry Potter" class="w-full h-full object-cover group-hover:scale-105 transition duration-700">
+                        <!-- Gradients -->
+                        <div class="absolute inset-0 bg-gradient-to-r from-[#0f1015]/95 via-[#0f1015]/70 to-transparent w-full sm:w-3/4"></div>
+                        <div class="absolute inset-0 bg-gradient-to-t from-[#0f1015] via-transparent to-transparent opacity-80"></div>
+
+                        <!-- Content -->
+                        <div class="absolute inset-0 p-4 sm:p-5 flex flex-col justify-between z-10">
+                            <div>
+                                <span class="px-2.5 py-0.5 rounded-full bg-[#740001] border border-[#D4AF37]/50 text-[#F3E5AB] text-[10px] font-black uppercase tracking-wider shadow">
+                                    <i class="fas fa-wand-magic-sparkles mr-1"></i> Saga Harry Potter
+                                </span>
+                                <h2 id="bannerTitle" class="text-base sm:text-xl md:text-2xl font-black font-cinzel text-white mt-1.5 leading-tight line-clamp-1 drop-shadow-md">
+                                    Harry Potter e a Pedra Filosofal
+                                </h2>
+                                <p id="bannerSub" class="text-[11px] sm:text-xs text-gray-300 mt-1 max-w-sm line-clamp-2 font-medium">
+                                    Explore o início da jornada do Menino Que Sobreviveu em Hogwarts com trailer oficial e player em alta definição.
+                                </p>
+                            </div>
+
+                            <!-- Bottom Carousel Indicators & Play Action -->
+                            <div class="flex items-center justify-between">
+                                <div class="flex items-center gap-1.5" id="bannerDots"></div>
+                                <button class="px-3.5 py-1.5 bg-gradient-to-r from-[#740001] to-[#990000] hover:from-[#990000] hover:to-[#740001] text-white text-xs font-bold rounded-xl shadow-lg border border-[#D4AF37]/40 flex items-center gap-1.5 transition">
+                                    <i class="fas fa-play text-[10px] text-[#D4AF37]"></i> Ver Detalhes & Player
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- 3. DESTAQUES HARRY POTTER (Horizontal Gallery) -->
+                <section class="space-y-2.5">
+                    <div class="flex items-center justify-between">
+                        <div>
+                            <h3 class="text-xs sm:text-sm font-black font-cinzel text-white flex items-center gap-2">
+                                <span class="text-amber-400 text-sm pulse-icon">⚡</span> 
+                                <span>Coleção Harry Potter Completa</span>
+                            </h3>
+                            <p class="text-[10px] sm:text-[11px] text-gray-400 font-medium">A saga completa do bruxo mais famoso de todos os tempos</p>
+                        </div>
+                        
+                        <div class="flex items-center gap-1.5">
+                            <button onclick="scrollGalleryRow('recommendedContainer', -1)" class="w-7 h-7 rounded-full bg-[#16171e] hover:bg-[#232631] border border-white/10 text-gray-300 hover:text-[#D4AF37] flex items-center justify-center text-xs transition cursor-pointer">
+                                <i class="fas fa-chevron-left"></i>
+                            </button>
+                            <button onclick="scrollGalleryRow('recommendedContainer', 1)" class="w-7 h-7 rounded-full bg-[#16171e] hover:bg-[#232631] border border-white/10 text-gray-300 hover:text-[#D4AF37] flex items-center justify-center text-xs transition cursor-pointer">
+                                <i class="fas fa-chevron-right"></i>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Horizontal Scroll Container -->
+                    <div class="flex gap-3.5 overflow-x-auto no-scrollbar py-1 scroll-smooth" id="recommendedContainer">
+                        <div class="w-full py-8 text-center text-xs text-gray-400 font-bold">
+                            <i class="fas fa-circle-notch animate-spin mr-2 text-[#D4AF37]"></i> Invocando filmes da API...
+                        </div>
+                    </div>
+                </section>
+
+                <!-- 4. DYNAMIC GENRE HORIZONTAL GALLERIES -->
+                <div id="genreSectionsContainer" class="space-y-6">
+                    <div class="py-8 text-center text-xs text-gray-400 font-bold">
+                        <i class="fas fa-sparkles animate-pulse mr-2 text-[#D4AF37]"></i> Organizando galerias mágicas por gênero...
+                    </div>
+                </div>
+
+            </div>
+        </main>
+
+        <!-- ==================================================== -->
+        <!-- SCREEN 2: MOVIE DETAILS VIEW WITH REAL TRAILER       -->
+        <!-- ==================================================== -->
+        <div id="detailScreen" class="hidden flex-1 flex-col transition-all duration-300 relative bg-[#0f1015]">
+            
+            <!-- TOP HERO WITH EMBEDDED REAL TRAILER -->
+            <div class="relative w-full aspect-video sm:h-80 md:h-96 bg-black overflow-hidden" id="detailTrailerWrapper">
+                
+                <!-- YouTube Trailer Player Frame -->
+                <div id="trailerFrameContainer" class="w-full h-full relative"></div>
+
+                <!-- Floating Top Controls -->
+                <div class="absolute top-3 inset-x-3 flex items-center justify-between z-30 pointer-events-none">
+                    <button onclick="closeDetails()" class="pointer-events-auto w-9 h-9 rounded-full bg-black/70 backdrop-blur-md border border-white/20 text-white flex items-center justify-center hover:bg-[#740001] transition cursor-pointer shadow-lg" title="Voltar ao Catálogo">
+                        <i class="fas fa-arrow-left text-xs"></i>
+                    </button>
+                    <div class="flex items-center gap-2 pointer-events-auto">
+                        <button id="toggleTrailerBtn" onclick="toggleTrailerMode()" class="px-2.5 py-1.5 rounded-full bg-black/70 backdrop-blur-md border border-[#D4AF37]/40 text-[#D4AF37] text-[11px] font-bold flex items-center gap-1 hover:bg-[#16171e] transition cursor-pointer shadow-lg">
+                            <i class="fas fa-video text-xs"></i> <span id="toggleTrailerText">Trailer Oficial</span>
+                        </button>
+                        <button onclick="shareCurrentItem()" class="w-9 h-9 rounded-full bg-black/70 backdrop-blur-md border border-white/20 text-white flex items-center justify-center hover:bg-[#16171e] transition cursor-pointer shadow-lg" title="Compartilhar">
+                            <i class="fas fa-share-nodes text-xs"></i>
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- OVERLAPPING MOVIE DETAILS SHEET -->
+            <div class="relative -mt-6 px-4 sm:px-6 pb-28 rounded-t-3xl bg-[#0f1015] border-t border-white/10 flex-1 space-y-4 shadow-2xl">
+                
+                <!-- Title & House Theme Badge -->
+                <div class="pt-2">
+                    <div class="flex items-center justify-between gap-2 flex-wrap mb-1">
+                        <span id="detailHouseTag" class="px-2.5 py-0.5 rounded-full text-[10px] font-extrabold uppercase tracking-wider bg-[#740001]/30 border border-[#740001] text-rose-300">
+                            🦁 Grifinória / Hogwarts
+                        </span>
+                        <span id="detailHdBadge" class="px-2 py-0.5 rounded bg-white/10 text-[9px] font-bold text-gray-300">
+                            4K ULTRA HD • 5.1
+                        </span>
+                    </div>
+
+                    <h1 id="detailTitle" class="text-lg sm:text-2xl font-black font-cinzel text-white leading-tight">
+                        Harry Potter e a Pedra Filosofal
+                    </h1>
+                    <p id="detailDirector" class="text-xs font-semibold text-[#D4AF37] mt-1">
+                        Direção: Chris Columbus • Roteiro: J.K. Rowling
+                    </p>
+                </div>
+
+                <!-- DIRECT WATCH ACTION BUTTON IN DETAILS HEADER -->
+                <div class="flex items-center gap-2.5 pt-1">
+                    <button onclick="openPlayerPopup()" class="flex-1 py-3 px-4 bg-gradient-to-r from-[#740001] via-[#990000] to-[#D4AF37] hover:brightness-110 text-white font-black text-xs sm:text-sm rounded-2xl shadow-xl shadow-[#740001]/40 border border-[#D4AF37]/50 flex items-center justify-center gap-2 cursor-pointer transition transform active:scale-95">
+                        <i class="fas fa-play text-xs text-[#F3E5AB]"></i>
+                        <span>Assistir Filme Completo</span>
+                    </button>
+                    <button onclick="toggleTrailerMode()" class="py-3 px-3.5 bg-[#16171e] hover:bg-[#232631] border border-white/15 text-[#D4AF37] rounded-2xl text-xs font-bold flex items-center justify-center gap-1.5 transition cursor-pointer" title="Alternar Trailer">
+                        <i class="fas fa-film text-xs"></i>
+                        <span class="hidden sm:inline">Trailer</span>
+                    </button>
+                </div>
+
+                <!-- Metadata Row (Rating, Runtime, Year) -->
+                <div class="flex items-center gap-3 text-xs text-gray-300 font-semibold py-1 border-y border-white/5 flex-wrap">
+                    <div class="flex items-center gap-1 text-amber-400 font-bold">
+                        <i class="fas fa-star text-xs"></i>
+                        <span id="detailRating">8.2 TMDB</span>
+                    </div>
+                    <span class="text-gray-600">•</span>
+                    <div class="flex items-center gap-1 text-gray-300">
+                        <i class="fas fa-clock text-xs text-gray-400"></i>
+                        <span id="detailRuntime">2h 32min</span>
+                    </div>
+                    <span class="text-gray-600">•</span>
+                    <span id="detailYear" class="text-gray-400">2001</span>
+                    <span class="text-gray-600">•</span>
+                    <span id="detailAgeRating" class="px-1.5 py-0.2 bg-white/10 rounded text-[10px] text-gray-300">12+</span>
+                </div>
+
+                <!-- Category Pills (Themed by House) -->
+                <div class="flex items-center gap-2 flex-wrap" id="detailTags">
+                    <span class="px-3 py-1 rounded-full bg-white/5 border border-white/10 text-[11px] font-bold text-gray-200">Fantasia</span>
+                    <span class="px-3 py-1 rounded-full bg-white/5 border border-white/10 text-[11px] font-bold text-gray-200">Aventura</span>
+                    <span class="px-3 py-1 rounded-full bg-white/5 border border-white/10 text-[11px] font-bold text-gray-200">Magia</span>
+                </div>
+
+                <!-- Full Synopsis -->
+                <div class="space-y-1.5 pt-1">
+                    <h4 class="text-xs font-bold text-[#D4AF37] uppercase tracking-wider font-cinzel flex items-center gap-1.5">
+                        <i class="fas fa-feather-pointed"></i> Sinopse Oficial
+                    </h4>
+                    <p id="detailSynopsis" class="text-xs sm:text-sm text-gray-300 leading-relaxed font-normal">
+                        Harry Potter é um garoto órfão que vive infeliz com seus tios, os Dursley. No seu aniversário de 11 anos, ele descobre que é um bruxo e é convidado para estudar na Escola de Magia e Bruxaria de Hogwarts.
+                    </p>
+                </div>
+
+                <!-- Cast / Elenco -->
+                <div class="space-y-1 pt-1" id="castContainerSection">
+                    <h4 class="text-xs font-bold text-gray-400 uppercase tracking-wider font-cinzel">Elenco Principal</h4>
+                    <p id="detailCast" class="text-xs text-gray-400 font-medium">
+                        Daniel Radcliffe, Emma Watson, Rupert Grint, Alan Rickman, Robbie Coltrane
+                    </p>
+                </div>
+
+                <!-- Related Hogwarts Saga Row -->
+                <div class="space-y-2 pt-2">
+                    <h4 class="text-xs font-bold text-[#D4AF37] uppercase tracking-wider font-cinzel flex items-center justify-between">
+                        <span>Outros Filmes Sugeridos</span>
+                        <span class="text-[10px] text-gray-400 font-normal">Coleção Mágica</span>
+                    </h4>
+                    <div class="flex gap-2.5 overflow-x-auto no-scrollbar py-1" id="sagaRelatedContainer"></div>
+                </div>
+
+            </div>
+
+            <!-- STICKY BOTTOM ACTION BAR -->
+            <div class="fixed bottom-0 inset-x-0 max-w-md sm:max-w-xl md:max-w-4xl lg:max-w-5xl mx-auto p-3.5 bg-[#0f1015]/95 backdrop-blur-md border-t border-white/10 z-40 flex items-center gap-3">
+                <!-- Add to My List -->
+                <button id="addLibraryBtn" onclick="toggleLibraryCurrentMovie()" class="flex-1 py-3 px-3.5 bg-[#16171e] hover:bg-[#232631] border border-white/15 text-white font-bold text-xs sm:text-sm rounded-xl transition duration-200 flex items-center justify-center gap-2 cursor-pointer shadow">
+                    <i id="addLibraryIcon" class="fas fa-plus text-xs text-[#D4AF37]"></i>
+                    <span id="addLibraryText">Minha Lista</span>
+                </button>
+
+                <!-- Primary Watch Full Movie Button in Modal -->
+                <button id="mainWatchBtn" onclick="openPlayerPopup()" class="flex-1 py-3 px-3.5 bg-gradient-to-r from-[#740001] via-[#990000] to-[#D4AF37] hover:brightness-110 text-white font-bold text-xs sm:text-sm rounded-xl shadow-lg shadow-[#740001]/40 transition duration-200 flex items-center justify-center gap-2 cursor-pointer">
+                    <i class="fas fa-play text-xs text-[#F3E5AB]"></i>
+                    <span>Assistir</span>
+                </button>
+            </div>
+
+        </div>
+
+        <!-- ========================================================================= -->
+        <!-- POPUP MODAL: PLAYER CUSTOMIZADO ULTRA LIMPO (Inspirado no Dribbble Video) -->
+        <!-- ========================================================================= -->
+        <div id="playerPopupModal" class="fixed inset-0 z-50 bg-black flex flex-col justify-center items-center p-0 transition-all duration-300 hidden select-none">
+            
+            <!-- VIDEO & OVERLAY CONTAINER -->
+            <div id="playerModalContainer" class="w-full h-full max-w-6xl max-h-screen bg-black relative flex items-center justify-center overflow-hidden group">
+                
+                <!-- 1. HTML5 DIRECT VIDEO ELEMENT -->
+                <video id="cleanVideoPlayer" 
+                    class="w-full h-full object-contain bg-black cursor-pointer" 
+                    playsinline 
+                    preload="auto" 
+                    referrerpolicy="no-referrer"
+                    crossorigin="anonymous">
+                </video>
+
+                <!-- 2. IFRAME MOUNT (Only if video is third-party embed like redetoons/cards) -->
+                <div id="iframeMountBackup" class="w-full h-full hidden absolute inset-0 bg-black z-10"></div>
+
+                <!-- 3. CENTER SCREEN BIG PLAY / BUFFER SPINNER -->
+                <div id="centerScreenAction" class="absolute inset-0 flex items-center justify-center pointer-events-none z-20">
+                    <!-- Buffer Loading Spinner -->
+                    <div id="playerBufferingSpinner" class="hidden w-16 h-16 rounded-full border-4 border-white/20 border-t-[#D4AF37] animate-spin shadow-2xl"></div>
+
+                    <!-- Center Glass Play Pulse Indicator -->
+                    <div id="centerPlayPulse" class="hidden w-20 h-20 rounded-full bg-black/60 backdrop-blur-md border border-white/20 text-white flex items-center justify-center text-3xl shadow-2xl transition transform duration-200">
+                        <i id="centerPlayPulseIcon" class="fas fa-play text-[#D4AF37] ml-1"></i>
+                    </div>
+
+                    <!-- Quick Double Tap Visual Feedback -->
+                    <div id="doubleTapLeft" class="absolute left-10 w-24 h-24 rounded-full bg-white/10 backdrop-blur-sm border border-white/20 text-white flex flex-col items-center justify-center text-sm font-bold opacity-0 pointer-events-none transition">
+                        <i class="fas fa-rotate-left text-xl mb-1 text-[#D4AF37]"></i>
+                        <span>-10s</span>
+                    </div>
+                    <div id="doubleTapRight" class="absolute right-10 w-24 h-24 rounded-full bg-white/10 backdrop-blur-sm border border-white/20 text-white flex flex-col items-center justify-center text-sm font-bold opacity-0 pointer-events-none transition">
+                        <i class="fas fa-rotate-right text-xl mb-1 text-[#D4AF37]"></i>
+                        <span>+10s</span>
+                    </div>
+                </div>
+
+                <!-- 4. TOP FLOATING GLASS HEADER OVERLAY -->
+                <div id="playerTopOverlay" class="absolute top-0 inset-x-0 z-30 p-4 sm:p-6 bg-gradient-to-b from-black/90 via-black/40 to-transparent flex items-center justify-between gap-4 transition-opacity duration-300 opacity-100">
+                    <!-- Left: Back Button & Movie Title -->
+                    <div class="flex items-center gap-3 min-w-0">
+                        <button onclick="closePlayerPopup()" class="w-10 h-10 rounded-2xl bg-white/10 hover:bg-white/20 backdrop-blur-xl border border-white/15 text-white flex items-center justify-center transition cursor-pointer shadow-lg active:scale-95" title="Fechar Player">
+                            <i class="fas fa-arrow-left text-sm"></i>
+                        </button>
+                        <div class="min-w-0">
+                            <h3 id="modalPlayerTitle" class="text-sm sm:text-base font-bold font-cinzel text-white truncate drop-shadow-md">
+                                Harry Potter
+                            </h3>
+                            <div class="flex items-center gap-2 text-[10px] text-gray-300 font-semibold mt-0.5">
+                                <span class="px-1.5 py-0.2 rounded bg-red-600/80 text-white font-black text-[9px]">4K ULTRA HD</span>
+                                <span id="modalPlayerMeta">Áudio Dublado • 5.1</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Right: Quick Fullscreen & Close -->
+                    <div class="flex items-center gap-2.5">
+                        <button onclick="toggleModalFullscreen()" class="w-10 h-10 rounded-2xl bg-white/10 hover:bg-white/20 backdrop-blur-xl border border-white/15 text-white flex items-center justify-center transition cursor-pointer shadow-lg active:scale-95" title="Tela Cheia">
+                            <i id="topFsIcon" class="fas fa-expand text-sm"></i>
+                        </button>
+                        <button onclick="closePlayerPopup()" class="w-10 h-10 rounded-2xl bg-rose-600/70 hover:bg-rose-600 backdrop-blur-xl border border-white/20 text-white flex items-center justify-center transition cursor-pointer shadow-lg active:scale-95" title="Sair">
+                            <i class="fas fa-times text-sm"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- 5. BOTTOM FLOATING GLASS DOCK (Inspirado no Dribbble Player) -->
+                <div id="playerBottomOverlay" class="absolute bottom-0 inset-x-0 z-30 p-3 sm:p-6 bg-gradient-to-t from-black/95 via-black/60 to-transparent flex flex-col gap-2.5 transition-opacity duration-300 opacity-100">
+                    
+                    <!-- Floating Glass Dock Container -->
+                    <div class="w-full bg-[#16171e]/85 backdrop-blur-2xl border border-white/15 rounded-2xl sm:rounded-3xl p-3 sm:p-4 shadow-2xl flex flex-col gap-3">
+                        
+                        <!-- A. INTERACTIVE PROGRESS / SCRUBBER TIMELINE BAR -->
+                        <div class="relative w-full py-1">
+                            <!-- Time tooltip preview on hover -->
+                            <div id="timelineHoverTooltip" class="absolute -top-7 px-2 py-0.5 rounded-lg bg-black/90 text-[10px] font-mono text-[#D4AF37] border border-white/15 shadow opacity-0 pointer-events-none transform -translate-x-1/2 transition-opacity">
+                                00:00:00
+                            </div>
+
+                            <!-- Clickable Track -->
+                            <div id="timelineTrack" class="timeline-track" onclick="seekByTimeline(event)" onmousemove="hoverTimeline(event)" onmouseleave="leaveTimeline()">
+                                <div id="timelineBuffer" class="timeline-buffer"></div>
+                                <div id="timelineProgress" class="timeline-progress"></div>
+                                <div id="timelineThumb" class="timeline-thumb"></div>
+                            </div>
+                        </div>
+
+                        <!-- B. CONTROLS BAR -->
+                        <div class="flex items-center justify-between gap-2 sm:gap-4 flex-wrap">
+                            
+                            <!-- Left Controls Group -->
+                            <div class="flex items-center gap-2 sm:gap-3">
+                                <!-- Play / Pause Toggle -->
+                                <button onclick="toggleVideoPlayback()" id="playPauseBtn" class="w-10 h-10 rounded-xl sm:rounded-2xl bg-gradient-to-tr from-[#740001] to-[#990000] hover:brightness-110 text-white flex items-center justify-center transition shadow-lg shadow-[#740001]/30 cursor-pointer active:scale-95" title="Reproduzir / Pausar (Espaço)">
+                                    <i id="playPauseIcon" class="fas fa-play text-sm text-[#F3E5AB]"></i>
+                                </button>
+
+                                <!-- -10s / +10s Skip -->
+                                <button onclick="skipSeconds(-10)" class="w-9 h-9 rounded-xl bg-white/5 hover:bg-white/15 text-gray-300 hover:text-white flex items-center justify-center transition cursor-pointer text-xs font-bold" title="Voltar 10s">
+                                    <i class="fas fa-rotate-left"></i>
+                                </button>
+                                <button onclick="skipSeconds(10)" class="w-9 h-9 rounded-xl bg-white/5 hover:bg-white/15 text-gray-300 hover:text-white flex items-center justify-center transition cursor-pointer text-xs font-bold" title="Avançar 10s">
+                                    <i class="fas fa-rotate-right"></i>
+                                </button>
+
+                                <!-- Volume Slider -->
+                                <div class="hidden sm:flex items-center gap-2 group/vol pl-1">
+                                    <button onclick="toggleMute()" id="volBtn" class="text-gray-300 hover:text-white transition cursor-pointer text-sm">
+                                        <i id="volIcon" class="fas fa-volume-high"></i>
+                                    </button>
+                                    <input type="range" id="volumeSlider" min="0" max="1" step="0.05" value="1" oninput="changeVolume(this.value)" class="volume-range w-16 h-1 bg-white/20 rounded-lg cursor-pointer">
+                                </div>
+
+                                <!-- Time Display -->
+                                <div class="text-[11px] sm:text-xs font-mono font-semibold text-gray-300 tracking-wider pl-1">
+                                    <span id="currentTimeLabel" class="text-white font-bold">00:00</span>
+                                    <span class="text-gray-500">/</span>
+                                    <span id="totalDurationLabel" class="text-gray-400">00:00</span>
+                                </div>
+                            </div>
+
+                            <!-- Right Controls Group -->
+                            <div class="flex items-center gap-2 sm:gap-2.5">
+                                
+                                <!-- Speed Selector Pill -->
+                                <div class="relative">
+                                    <button onclick="cycleSpeed()" id="speedPill" class="px-2.5 py-1.5 rounded-xl bg-white/10 hover:bg-white/20 text-[11px] font-bold text-gray-200 flex items-center gap-1 transition cursor-pointer border border-white/10" title="Velocidade de Reprodução">
+                                        <i class="fas fa-gauge text-[10px] text-[#D4AF37]"></i>
+                                        <span id="speedLabel">1.0x</span>
+                                    </button>
+                                </div>
+
+                                <!-- Dubbed / Audio Pill -->
+                                <span class="hidden md:inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl bg-white/5 border border-white/10 text-[10px] font-bold text-[#D4AF37]">
+                                    <i class="fas fa-language text-xs"></i> PT-BR
+                                </span>
+
+                                <!-- Picture in Picture -->
+                                <button onclick="togglePiP()" class="w-9 h-9 rounded-xl bg-white/5 hover:bg-white/15 text-gray-300 hover:text-white flex items-center justify-center transition cursor-pointer text-xs" title="Picture in Picture">
+                                    <i class="fas fa-arrow-up-right-from-square"></i>
+                                </button>
+
+                                <!-- Fullscreen Toggle -->
+                                <button onclick="toggleModalFullscreen()" class="w-9 h-9 rounded-xl bg-white/10 hover:bg-white/20 text-white flex items-center justify-center transition cursor-pointer text-sm shadow border border-white/10" title="Tela Cheia (F)">
+                                    <i id="bottomFsIcon" class="fas fa-expand"></i>
+                                </button>
+                            </div>
+
+                        </div>
+
+                    </div>
+                </div>
+
+            </div>
+        </div>
+
+        <!-- ==================================================== -->
+        <!-- BOTTOM NAVIGATION BAR                                -->
+        <!-- ==================================================== -->
+        <nav id="bottomNav" class="fixed bottom-0 inset-x-0 max-w-md sm:max-w-xl md:max-w-4xl lg:max-w-5xl mx-auto h-16 glass-nav z-40 flex items-center justify-around px-4">
+            
+            <!-- Tab 1: Início -->
+            <button onclick="switchTab('home')" id="tabHome" class="flex flex-col items-center justify-center text-[#D4AF37] transition group cursor-pointer">
+                <div class="w-10 h-10 rounded-2xl bg-[#D4AF37]/15 flex items-center justify-center text-[#D4AF37] shadow-lg shadow-[#D4AF37]/10 transition">
+                    <i class="fas fa-house text-base"></i>
+                </div>
+            </button>
+
+            <!-- Tab 2: Casas de Hogwarts -->
+            <button onclick="switchTab('houses')" id="tabHouses" class="flex flex-col items-center justify-center text-gray-400 hover:text-white transition group cursor-pointer" title="Casas">
+                <div class="w-10 h-10 rounded-2xl flex items-center justify-center text-gray-400 group-hover:text-white transition">
+                    <i class="fas fa-shield-halved text-base"></i>
+                </div>
+            </button>
+
+            <!-- Tab 3: Minha Lista -->
+            <button onclick="switchTab('library')" id="tabLibrary" class="flex flex-col items-center justify-center text-gray-400 hover:text-white transition group cursor-pointer" title="Minha Lista">
+                <div class="w-10 h-10 rounded-2xl flex items-center justify-center text-gray-400 group-hover:text-white transition">
+                    <i class="fas fa-bookmark text-base"></i>
+                </div>
+            </button>
+
+            <!-- Tab 4: Catálogo Geral -->
+            <button onclick="window.location.href='catalogo.html'" id="tabCatalog" class="flex flex-col items-center justify-center text-gray-400 hover:text-white transition group cursor-pointer" title="Catálogo Completo">
+                <div class="w-10 h-10 rounded-2xl flex items-center justify-center text-gray-400 group-hover:text-white transition">
+                    <i class="fas fa-clapperboard text-base"></i>
+                </div>
+            </button>
+
+        </nav>
+
+    </div>
+
+    <!-- MAIN JAVASCRIPT LOGIC & REAL API ENGINE -->
+    <script>
+        const API_FILMES = 'https://raw.githubusercontent.com/WaveLy2308/api_pobreflix_filmes/refs/heads/main/filmes.json';
+        const TMDB_API_KEY = 'af8b0300c48e26a8b4da9bbf571515ce';
+        const TMDB_BASE_URL = 'https://api.themoviedb.org/3';
+        const TMDB_IMG_URL = 'https://image.tmdb.org/t/p/original';
+        const TMDB_POSTER_URL = 'https://image.tmdb.org/t/p/w500';
+
+        // Animated Catchy Genre Titles Dictionary
+        const CATCHY_GENRE_TITLES = {
+            'ação': { title: 'Ação pra esquentar a noite...', subtitle: 'Adrenalina pura, perseguições e batalhas de tirar o fôlego', icon: '🔥' },
+            'comédia': { title: 'Comédias pra rir até doer a barriga...', subtitle: 'Diversão garantida para relaxar e soltar boas risadas', icon: '😂' },
+            'aventura': { title: 'Aventuras & Jornadas Épicas...', subtitle: 'Explore terras mágicas, perigos e grandes expedições', icon: '🗡️' },
+            'terror': { title: 'Terror pra não dormir no escuro...', subtitle: 'Sustos, calafrios, mistérios sombrios e possessões', icon: '👻' },
+            'suspense': { title: 'Suspense pra roer as unhas...', subtitle: 'Tensão psicológica e reviravoltas do início ao fim', icon: '👁️' },
+            'drama': { title: 'Dramas que tocam a alma...', subtitle: 'Histórias profundas e atuações memoráveis', icon: '🎭' },
+            'animação': { title: 'Animações para toda a família...', subtitle: 'Mundos coloridos e aventuras encantadoras para todas as idades', icon: '🦄' },
+            'ficção científica': { title: 'Ficção Científica pra viajar no universo...', subtitle: 'Tecnologia avançada, viagens espaciais e futuros distópicos', icon: '🚀' },
+            'romance': { title: 'Romances pra aquecer o coração...', subtitle: 'Grandes histórias de amor e paixões inesquecíveis', icon: '❤️' },
+            'fantasia': { title: 'Magia, Feitiçaria & Fantasia...', subtitle: 'Criaturas místicas, bruxaria e reinos encantados', icon: '✨' },
+            'crime': { title: 'Investigações & Crimes Misteriosos...', subtitle: 'Detetives, máfias e grandes mistérios policiais', icon: '🕵️' },
+            'família': { title: 'Sessão Família no Sofá...', subtitle: 'Momentos especiais para curtir junto com quem você ama', icon: '🍿' }
+        };
+
+        // Real Curated Harry Potter Official Trailer Keys (YouTube)
+        const HP_TRAILERS = {
+            '671': 'VyHV0BRmydw', '672': '1bq0qFFiy8U', '673': 'lAxgztbYD0w', '674': '3EGojp4Hh6I',
+            '675': 'y6ZOOWS235k', '767': 'sg81Lts5kYY', '12444': 'MxqsmsD8y5k', '12445': 'mObK5RJLUXI',
+            '259316': 'ViuDsy7yb8M', '338952': '5sEaYB427_Q', '338953': 'Y9dr2zw-TXQ'
+        };
+
+        let allMovies = [];
+        let harryPotterMovies = [];
+        let activeHouse = 'all';
+        let currentMovie = null;
+        let currentTrailerKey = '';
+        let isShowingTrailer = true;
+        let currentBannerIndex = 0;
+        let bannerTimer = null;
+        let myLibrary = new Set(JSON.parse(localStorage.getItem('my_potter_library') || '["671"]'));
+
+        // Custom Player State
+        let controlsHideTimeout = null;
+        const availableSpeeds = [0.75, 1.0, 1.25, 1.5, 2.0];
+        let currentSpeedIndex = 1;
+        let lastTapTime = 0;
+
+        function fixMojibake(str) {
+            if (!str) return '';
+            let result = str;
+            const replacements = {
+                '\u00C3\u00A1': 'á', '\u00C3\u00A2': 'â', '\u00C3\u00A3': 'ã', '\u00C3\u00A0': 'à',
+                '\u00C3\u00A9': 'é', '\u00C3\u00AA': 'ê', '\u00C3\u00AD': 'í', '\u00C3\u00B3': 'ó',
+                '\u00C3\u00B4': 'ô', '\u00C3\u00B5': 'õ', '\u00C3\u00BA': 'ú', '\u00C3\u00A7': 'ç',
+                '\u00C3\u0081': 'Á', '\u00C3\u0082': 'Â', '\u00C3\u0083': 'Ã', '\u00C3\u0089': 'É',
+                '\u00C3\u008A': 'Ê', '\u00C3\u008D': 'Í', '\u00C3\u0093': 'Ó', '\u00C3\u0094': 'Ô',
+                '\u00C3\u0095': 'Õ', '\u00C3\u009A': 'Ú', '\u00C3\u0087': 'Ç'
+            };
+            for (const [bad, good] of Object.entries(replacements)) {
+                result = result.split(bad).join(good);
+            }
+            result = result.replace(/\s*-\s*(?:🕷️|🕸️)?\s*PK\s*$/gi, '');
+            return result.trim();
+        }
+
+        // INITIAL LOAD
+        window.addEventListener('DOMContentLoaded', () => {
+            initParticles();
+            setupPlayerEventListeners();
+            fetchMoviesFromApi();
+        });
+
+        // PARTICLES
+        function initParticles() {
+            const container = document.getElementById('particleContainer');
+            if (!container) return;
+            for (let i = 0; i < 14; i++) {
+                const p = document.createElement('div');
+                p.className = 'magic-particle';
+                p.innerHTML = '<i class="fas fa-sparkles text-[10px]"></i>';
+                p.style.left = `${Math.random() * 100}%`;
+                p.style.animationDuration = `${9 + Math.random() * 8}s`;
+                p.style.animationDelay = `${Math.random() * 6}s`;
+                container.appendChild(p);
+            }
+        }
+
+        // FETCH REAL GITHUB API DATA
+        async function fetchMoviesFromApi() {
+            try {
+                const cached = localStorage.getItem('cached_filmes_db');
+                if (cached) {
+                    const parsed = JSON.parse(cached);
+                    if (Array.isArray(parsed) && parsed.length > 0) {
+                        allMovies = parsed;
+                        processLoadedMovies();
+                    }
+                }
+
+                const res = await fetch(API_FILMES);
+                if (res.ok) {
+                    const text = await res.text();
+                    const parsedRemote = JSON.parse(text.replace(/^\uFEFF/, '').trim());
+                    if (Array.isArray(parsedRemote) && parsedRemote.length > 0) {
+                        allMovies = parsedRemote;
+                        localStorage.setItem('cached_filmes_db', JSON.stringify(allMovies));
+                        processLoadedMovies();
+                    }
+                }
+            } catch (err) {
+                console.warn('Erro ao carregar dados:', err);
+                if (allMovies.length > 0) processLoadedMovies();
+            }
+        }
+
+        function processLoadedMovies() {
+            allMovies.forEach(m => {
+                m.nome = fixMojibake(m.nome);
+                m.categoria = fixMojibake(m.categoria);
+            });
+
+            harryPotterMovies = allMovies.filter(m => {
+                if (!m.nome) return false;
+                const n = m.nome.toLowerCase();
+                return n.includes('harry potter') || n.includes('animais fant') || String(m.id) in HP_TRAILERS;
+            });
+
+            const orderMap = {'671': 1, '672': 2, '673': 3, '674': 4, '675': 5, '767': 6, '12444': 7, '12445': 8, '259316': 9, '338952': 10, '338953': 11};
+            harryPotterMovies.sort((a, b) => (orderMap[a.id] || 99) - (orderMap[b.id] || 99));
+
+            setupBannerCarousel();
+            renderRecommendedCards(harryPotterMovies);
+            filterByHouse('all');
+        }
+
+        // HOUSE FILTERING
+        function filterByHouse(houseKey) {
+            activeHouse = houseKey;
+
+            ['all', 'gryf', 'slyth', 'rave', 'huff'].forEach(k => {
+                const btn = document.getElementById(`houseBtn_${k}`);
+                if (btn) {
+                    if (k === houseKey) btn.classList.add('active');
+                    else btn.classList.remove('active');
+                }
+            });
+
+            const houseNames = {
+                'all': 'Todas as Casas de Hogwarts',
+                'gryf': 'Grifinória (Ação, Aventura & Coragem)',
+                'slyth': 'Sonserina (Suspense, Drama & Ambição)',
+                'rave': 'Corvinal (Ficção, Fantasia & Sabedoria)',
+                'huff': 'Lufa-Lufa (Comédia, Família & Lealdade)'
+            };
+
+            const labelEl = document.getElementById('activeHouseLabel');
+            if (labelEl) labelEl.textContent = houseNames[houseKey] || 'Hogwarts';
+
+            renderGenreGalleries(houseKey);
+        }
+
+        // RECOMMENDED CAROUSEL
+        function renderRecommendedCards(items) {
+            const container = document.getElementById('recommendedContainer');
+            if (!container) return;
+            container.innerHTML = '';
+
+            const list = (items && items.length > 0) ? items : harryPotterMovies;
+
+            list.forEach(m => {
+                const card = document.createElement('div');
+                card.className = 'flex-shrink-0 w-28 sm:w-36 group cursor-pointer';
+                card.onclick = () => openMovieDetails(m.id);
+
+                card.innerHTML = `
+                    <div class="relative aspect-[2/3] w-full rounded-2xl overflow-hidden bg-[#16171e] border border-white/10 group-hover:border-[#D4AF37] group-hover:shadow-[0_0_20px_rgba(212,175,55,0.3)] shadow-lg transition duration-300">
+                        <img src="${m.capa}" alt="${m.nome}" class="w-full h-full object-cover group-hover:scale-105 transition duration-500" loading="lazy" onError="this.src='https://images.unsplash.com/photo-1514894780887-121968d00567?auto=format&fit=crop&q=80&w=300'">
+                        <div class="absolute top-2 left-2 px-1.5 py-0.5 rounded-lg bg-black/80 backdrop-blur-md border border-white/10 text-[9px] font-black text-amber-400 flex items-center gap-1 shadow">
+                            <i class="fas fa-star text-[8px]"></i>
+                            <span>4.9</span>
+                        </div>
+                    </div>
+                    <div class="mt-2">
+                        <h4 class="text-xs font-bold text-gray-100 group-hover:text-[#D4AF37] transition line-clamp-1">${m.nome}</h4>
+                        <p class="text-[10px] text-gray-400 font-medium line-clamp-1">${m.categoria || 'Hogwarts'}</p>
+                    </div>
+                `;
+                container.appendChild(card);
+            });
+        }
+
+        // DYNAMIC GENRE GALLERIES (Safely sanitized IDs)
+        function renderGenreGalleries(houseKey = 'all', customFilteredList = null) {
+            const container = document.getElementById('genreSectionsContainer');
+            if (!container) return;
+            container.innerHTML = '';
+
+            const baseList = customFilteredList || allMovies;
+            if (!baseList || baseList.length === 0) {
+                container.innerHTML = `
+                    <div class="py-12 text-center text-gray-400 space-y-2">
+                        <i class="fas fa-hat-wizard text-3xl text-gray-600"></i>
+                        <p class="text-xs font-bold">Nenhum filme mágico encontrado para esta busca.</p>
+                    </div>
+                `;
+                return;
+            }
+
+            const rawCategories = Array.from(new Set(baseList.map(m => (m.categoria || '').toLowerCase()).filter(Boolean)));
+
+            const housePriorityMap = {
+                'gryf': ['ação', 'aventura', 'fantasia', 'crime'],
+                'slyth': ['suspense', 'drama', 'terror', 'crime'],
+                'rave': ['ficção científica', 'animação', 'fantasia', 'aventura'],
+                'huff': ['comédia', 'romance', 'família', 'animação']
+            };
+
+            let sortedCategories = [];
+            if (houseKey in housePriorityMap) {
+                const preferred = housePriorityMap[houseKey];
+                const matches = rawCategories.filter(c => preferred.some(p => c.includes(p)));
+                const remaining = rawCategories.filter(c => !preferred.some(p => c.includes(p)));
+                sortedCategories = [...matches, ...remaining];
+            } else {
+                const defaultOrder = ['ação', 'aventura', 'comédia', 'terror', 'suspense', 'animação', 'ficção científica', 'drama', 'romance', 'família'];
+                const presentDefault = defaultOrder.filter(c => rawCategories.some(rc => rc.includes(c)));
+                const remaining = rawCategories.filter(c => !defaultOrder.some(d => c.includes(d)));
+                sortedCategories = [...presentDefault, ...remaining];
+            }
+
+            sortedCategories.forEach((catKey, index) => {
+                const genreMovies = baseList.filter(m => (m.categoria || '').toLowerCase().includes(catKey));
+                if (genreMovies.length < 3) return;
+
+                const meta = CATCHY_GENRE_TITLES[catKey] || {
+                    title: `${catKey.charAt(0).toUpperCase() + catKey.slice(1)} para maratonar...`,
+                    subtitle: `Os melhores títulos selecionados de ${catKey}`,
+                    icon: '🎬'
+                };
+
+                // Sanitize ID strictly to alphanumeric only
+                const cleanSlug = catKey.toLowerCase().replace(/[^a-z0-9]/g, '');
+                const rowId = `row-genre-${index}-${cleanSlug}`;
+
+                const section = document.createElement('section');
+                section.className = 'space-y-2.5';
+
+                section.innerHTML = `
+                    <div class="flex items-center justify-between">
+                        <div>
+                            <h3 class="text-xs sm:text-sm font-black font-cinzel text-white flex items-center gap-2">
+                                <span class="text-base pulse-icon">${meta.icon}</span> 
+                                <span class="hover:text-[#D4AF37] transition cursor-pointer" onclick="scrollToSection('${rowId}')">${meta.title}</span>
+                            </h3>
+                            <p class="text-[10px] sm:text-[11px] text-gray-400 font-medium">${meta.subtitle}</p>
+                        </div>
+                        
+                        <div class="flex items-center gap-1.5 shrink-0">
+                            <span class="text-[10px] text-gray-400 font-bold mr-1 hidden sm:inline-block">${genreMovies.length} filmes</span>
+                            <button onclick="scrollGalleryRow('${rowId}', -1)" class="w-7 h-7 rounded-full bg-[#16171e] hover:bg-[#232631] border border-white/10 text-gray-300 hover:text-[#D4AF37] flex items-center justify-center text-xs transition cursor-pointer" title="Rolar para esquerda">
+                                <i class="fas fa-chevron-left"></i>
+                            </button>
+                            <button onclick="scrollGalleryRow('${rowId}', 1)" class="w-7 h-7 rounded-full bg-[#16171e] hover:bg-[#232631] border border-white/10 text-gray-300 hover:text-[#D4AF37] flex items-center justify-center text-xs transition cursor-pointer" title="Rolar para direita">
+                                <i class="fas fa-chevron-right"></i>
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="flex gap-3.5 overflow-x-auto no-scrollbar py-1 scroll-smooth" id="${rowId}"></div>
+                `;
+
+                container.appendChild(section);
+                const rowContainer = document.getElementById(rowId);
+                if (!rowContainer) return;
+
+                const displayMovies = genreMovies.slice(0, 24);
+
+                displayMovies.forEach(m => {
+                    const isBookmarked = myLibrary.has(String(m.id));
+                    const card = document.createElement('div');
+                    card.className = 'flex-shrink-0 w-28 sm:w-36 group cursor-pointer';
+                    card.onclick = () => openMovieDetails(m.id);
+
+                    card.innerHTML = `
+                        <div class="relative aspect-[2/3] w-full rounded-2xl overflow-hidden bg-[#16171e] border border-white/10 group-hover:border-[#D4AF37] group-hover:shadow-[0_0_20px_rgba(212,175,55,0.25)] shadow-lg transition duration-300">
+                            <img src="${m.capa}" alt="${m.nome}" class="w-full h-full object-cover group-hover:scale-105 transition duration-500" loading="lazy" onError="this.src='https://images.unsplash.com/photo-1514894780887-121968d00567?auto=format&fit=crop&q=80&w=300'">
+                            
+                            <div class="absolute top-2 left-2 px-1.5 py-0.5 rounded-lg bg-black/80 backdrop-blur-md border border-white/10 text-[9px] font-black text-amber-400 flex items-center gap-1 shadow">
+                                <i class="fas fa-star text-[8px]"></i>
+                                <span>4.8</span>
+                            </div>
+
+                            <button onclick="event.stopPropagation(); toggleLibraryMovie('${m.id}', this)" class="absolute top-2 right-2 w-6 h-6 rounded-lg bg-black/70 backdrop-blur-md text-gray-300 hover:text-[#D4AF37] flex items-center justify-center transition" title="Favoritar">
+                                <i class="${isBookmarked ? 'fas text-[#D4AF37]' : 'far'} fa-bookmark text-[10px]"></i>
+                            </button>
+
+                            <div class="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 transition flex items-center justify-center pointer-events-none">
+                                <div class="w-10 h-10 rounded-full bg-[#740001]/90 border border-[#D4AF37] text-white flex items-center justify-center text-xs shadow-lg transform scale-75 group-hover:scale-100 transition">
+                                    <i class="fas fa-play text-[#D4AF37] ml-0.5"></i>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="mt-2">
+                            <h4 class="text-xs font-bold text-gray-100 group-hover:text-[#D4AF37] transition line-clamp-1">${m.nome}</h4>
+                            <div class="flex items-center justify-between text-[10px] text-gray-400 font-medium mt-0.5">
+                                <span class="line-clamp-1">${m.categoria || 'Filme'}</span>
+                                <span class="text-[#D4AF37] font-semibold flex items-center gap-1"><i class="fas fa-circle-play text-[8px]"></i> Assistir</span>
+                            </div>
+                        </div>
+                    `;
+                    rowContainer.appendChild(card);
+                });
+            });
+        }
+
+        function scrollGalleryRow(rowId, direction) {
+            const el = document.getElementById(rowId);
+            if (!el) return;
+            const scrollAmount = 300 * direction;
+            el.scrollBy({ left: scrollAmount, behavior: 'smooth' });
+        }
+
+        // BANNER SLIDER
+        function setupBannerCarousel() {
+            if (bannerTimer) clearInterval(bannerTimer);
+            updateBannerView();
+
+            bannerTimer = setInterval(() => {
+                if (harryPotterMovies.length > 0) {
+                    currentBannerIndex = (currentBannerIndex + 1) % Math.min(harryPotterMovies.length, 8);
+                    updateBannerView();
+                }
+            }, 6500);
+        }
+
+        function updateBannerView() {
+            if (!harryPotterMovies || harryPotterMovies.length === 0) return;
+            const m = harryPotterMovies[currentBannerIndex];
+            if (!m) return;
+
+            const titleEl = document.getElementById('bannerTitle');
+            const imgEl = document.getElementById('bannerImg');
+            const dotsEl = document.getElementById('bannerDots');
+
+            if (titleEl) titleEl.textContent = m.nome;
+            if (imgEl) {
+                imgEl.style.opacity = '0.4';
+                setTimeout(() => {
+                    imgEl.src = m.capa;
+                    imgEl.style.opacity = '1';
+                }, 200);
+            }
+
+            if (dotsEl) {
+                dotsEl.innerHTML = '';
+                const totalDots = Math.min(harryPotterMovies.length, 6);
+                for (let i = 0; i < totalDots; i++) {
+                    const dot = document.createElement('span');
+                    dot.className = i === currentBannerIndex 
+                        ? 'w-3 h-3 rounded-full bg-[#D4AF37] shadow-[0_0_8px_rgba(212,175,55,0.8)]' 
+                        : 'w-2 h-2 rounded-full bg-white/30 hover:bg-white/60 transition cursor-pointer';
+                    dot.onclick = (e) => { e.stopPropagation(); currentBannerIndex = i; updateBannerView(); };
+                    dotsEl.appendChild(dot);
+                }
+            }
+        }
+
+        function triggerActiveBannerAction() {
+            if (harryPotterMovies && harryPotterMovies[currentBannerIndex]) {
+                openMovieDetails(harryPotterMovies[currentBannerIndex].id);
+            }
+        }
+
+        // OPEN MOVIE DETAILS
+        async function openMovieDetails(movieId) {
+            const baseId = String(movieId).split('_')[0];
+            const target = allMovies.find(m => String(m.id) === String(movieId)) || { id: movieId, nome: 'Harry Potter', capa: '' };
+            currentMovie = target;
+
+            let trailerKey = HP_TRAILERS[baseId] || 'VyHV0BRmydw';
+            currentTrailerKey = trailerKey;
+
+            document.getElementById('detailTitle').textContent = target.nome;
+            document.getElementById('detailDirector').textContent = 'Carregando informações oficiais do TMDB...';
+            document.getElementById('detailSynopsis').textContent = 'Consultando os arquivos do Ministério da Magia...';
+
+            renderTrailerFrame(trailerKey, target.capa);
+            updateLibraryButtonState();
+
+            const related = document.getElementById('sagaRelatedContainer');
+            if (related) {
+                const list = harryPotterMovies.filter(x => String(x.id) !== String(target.id));
+                related.innerHTML = list.slice(0, 8).map(x => `
+                    <div onclick="openMovieDetails('${x.id}')" class="flex-shrink-0 w-20 cursor-pointer group">
+                        <div class="aspect-[2/3] w-full rounded-xl overflow-hidden bg-black border border-white/10 group-hover:border-[#D4AF37] transition">
+                            <img src="${x.capa}" class="w-full h-full object-cover">
+                        </div>
+                        <p class="text-[10px] font-bold text-gray-300 mt-1 truncate group-hover:text-[#D4AF37]">${x.nome}</p>
+                    </div>
+                `).join('');
+            }
+
+            document.getElementById('homeScreen').classList.add('hidden');
+            document.getElementById('detailScreen').classList.remove('hidden');
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+
+            try {
+                const tmdbRes = await fetch(`${TMDB_BASE_URL}/movie/${baseId}?api_key=${TMDB_API_KEY}&language=pt-BR&append_to_response=credits,videos`);
+                if (tmdbRes.ok) {
+                    const data = await tmdbRes.json();
+                    if (data.title) document.getElementById('detailTitle').textContent = data.title;
+                    const year = (data.release_date || '').split('-')[0] || '2001';
+                    document.getElementById('detailYear').textContent = year;
+
+                    if (data.runtime) {
+                        const h = Math.floor(data.runtime / 60);
+                        const m = data.runtime % 60;
+                        document.getElementById('detailRuntime').textContent = `${h}h ${m}min`;
+                    }
+
+                    if (data.vote_average) {
+                        document.getElementById('detailRating').textContent = `${data.vote_average.toFixed(1)} TMDB (${data.vote_count || 0})`;
+                    }
+
+                    if (data.overview) {
+                        document.getElementById('detailSynopsis').textContent = data.overview;
+                    }
+
+                    const director = data.credits?.crew?.find(c => c.job === 'Director')?.name || 'Chris Columbus';
+                    document.getElementById('detailDirector').textContent = `Direção: ${director}`;
+
+                    const cast = data.credits?.cast?.slice(0, 5).map(c => c.name).join(', ');
+                    if (cast) document.getElementById('detailCast').textContent = cast;
+
+                    if (data.genres && data.genres.length > 0) {
+                        const tagsContainer = document.getElementById('detailTags');
+                        if (tagsContainer) {
+                            tagsContainer.innerHTML = data.genres.map(g => 
+                                `<span class="px-3 py-1 rounded-full bg-[#16171e] border border-[#D4AF37]/30 text-[11px] font-bold text-gray-200">${g.name}</span>`
+                            ).join('');
+                        }
+                    }
+
+                    const ptTrailer = data.videos?.results?.find(v => v.type === 'Trailer' && v.site === 'YouTube');
+                    const anyTrailer = data.videos?.results?.find(v => v.site === 'YouTube');
+                    if (ptTrailer && ptTrailer.key) {
+                        currentTrailerKey = ptTrailer.key;
+                        renderTrailerFrame(ptTrailer.key, target.capa);
+                    } else if (anyTrailer && anyTrailer.key) {
+                        currentTrailerKey = anyTrailer.key;
+                        renderTrailerFrame(anyTrailer.key, target.capa);
+                    }
+                }
+            } catch (e) {
+                console.warn('Erro TMDB:', e);
+            }
+        }
+
+        function renderTrailerFrame(trailerKey, backdropUrl) {
+            const container = document.getElementById('trailerFrameContainer');
+            if (!container) return;
+
+            if (trailerKey && isShowingTrailer) {
+                container.innerHTML = `
+                    <iframe src="https://www.youtube.com/embed/${trailerKey}?autoplay=1&mute=0&rel=0&modestbranding=1" 
+                        class="w-full h-full border-0" 
+                        title="Trailer Oficial" 
+                        allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" 
+                        allowfullscreen>
+                    </iframe>
+                `;
+            } else {
+                container.innerHTML = `
+                    <img src="${backdropUrl || 'https://images.unsplash.com/photo-1514894780887-121968d00567?auto=format&fit=crop&q=80&w=1200'}" class="w-full h-full object-cover">
+                    <div class="absolute inset-0 bg-gradient-to-t from-[#0f1015] via-black/40 to-transparent flex items-center justify-center">
+                        <button onclick="toggleTrailerMode()" class="w-14 h-14 rounded-full bg-[#740001] border-2 border-[#D4AF37] text-white flex items-center justify-center text-xl shadow-2xl hover:scale-110 transition cursor-pointer">
+                            <i class="fas fa-play text-[#D4AF37] ml-1"></i>
+                        </button>
+                    </div>
+                `;
+            }
+        }
+
+        function toggleTrailerMode() {
+            isShowingTrailer = !isShowingTrailer;
+            const btnText = document.getElementById('toggleTrailerText');
+            if (btnText) btnText.textContent = isShowingTrailer ? 'Trailer Ativo' : 'Ver Trailer';
+            renderTrailerFrame(currentTrailerKey, currentMovie?.capa);
+        }
+
+        function closeDetails() {
+            const container = document.getElementById('trailerFrameContainer');
+            if (container) container.innerHTML = '';
+            document.getElementById('detailScreen').classList.add('hidden');
+            document.getElementById('homeScreen').classList.remove('hidden');
+        }
+
+        // =========================================================================
+        // DRIBBLE-STYLE CUSTOM VIDEO PLAYER LOGIC & REAL MP4 STREAM RESOLUTION
+        // =========================================================================
+
+        function setupPlayerEventListeners() {
+            const video = document.getElementById('cleanVideoPlayer');
+            const container = document.getElementById('playerModalContainer');
+
+            if (!video) return;
+
+            // Update Timeline Progress
+            video.addEventListener('timeupdate', () => {
+                if (!video.duration) return;
+                const percent = (video.currentTime / video.duration) * 100;
+                document.getElementById('timelineProgress').style.width = `${percent}%`;
+                document.getElementById('timelineThumb').style.left = `${percent}%`;
+                document.getElementById('currentTimeLabel').textContent = formatTime(video.currentTime);
+                document.getElementById('totalDurationLabel').textContent = formatTime(video.duration);
+            });
+
+            // Buffer Progress
+            video.addEventListener('progress', () => {
+                if (video.buffered.length > 0 && video.duration) {
+                    const bufferedEnd = video.buffered.end(video.buffered.length - 1);
+                    const percent = (bufferedEnd / video.duration) * 100;
+                    document.getElementById('timelineBuffer').style.width = `${percent}%`;
+                }
+            });
+
+            // Play / Pause State
+            video.addEventListener('play', () => {
+                document.getElementById('playPauseIcon').className = 'fas fa-pause text-sm text-[#F3E5AB]';
+                hideBuffering();
+                resetControlsAutoHide();
+            });
+
+            video.addEventListener('pause', () => {
+                document.getElementById('playPauseIcon').className = 'fas fa-play text-sm text-[#F3E5AB]';
+                showControls();
+            });
+
+            // Buffering
+            video.addEventListener('waiting', showBuffering);
+            video.addEventListener('playing', hideBuffering);
+            video.addEventListener('canplay', hideBuffering);
+
+            // Error Recovery: If direct stream errors out, automatically fallback to Proxy
+            video.addEventListener('error', (e) => {
+                console.warn('Direct MP4 error, attempting proxy streaming...', e);
+                const currentSrc = video.src;
+                if (currentSrc && !currentSrc.includes('/api/stream-video')) {
+                    const fallbackProxyUrl = `/api/stream-video?url=${encodeURIComponent(currentSrc)}`;
+                    video.src = fallbackProxyUrl;
+                    video.load();
+                    video.play().catch(() => {});
+                }
+            });
+
+            // Video Click & Double-Tap
+            video.addEventListener('click', (e) => {
+                const now = Date.now();
+                const rect = video.getBoundingClientRect();
+                const clickX = e.clientX - rect.left;
+                const isDoubleTap = (now - lastTapTime) < 300;
+
+                if (isDoubleTap) {
+                    if (clickX < rect.width / 2) {
+                        skipSeconds(-10);
+                        showDoubleTapAnim('doubleTapLeft');
+                    } else {
+                        skipSeconds(10);
+                        showDoubleTapAnim('doubleTapRight');
+                    }
+                } else {
+                    toggleVideoPlayback();
+                    showCenterPlayPulse(video.paused);
+                }
+                lastTapTime = now;
+            });
+
+            // Mouse movement auto-hide controls
+            container.addEventListener('mousemove', () => {
+                showControls();
+                resetControlsAutoHide();
+            });
+            container.addEventListener('touchstart', () => {
+                showControls();
+                resetControlsAutoHide();
+            }, { passive: true });
+
+            // Keyboard Shortcuts
+            window.addEventListener('keydown', (e) => {
+                const modal = document.getElementById('playerPopupModal');
+                if (modal.classList.contains('hidden')) return;
+
+                if (e.code === 'Space' || e.key === 'k') {
+                    e.preventDefault();
+                    toggleVideoPlayback();
+                } else if (e.code === 'ArrowLeft' || e.key === 'j') {
+                    e.preventDefault();
+                    skipSeconds(-10);
+                } else if (e.code === 'ArrowRight' || e.key === 'l') {
+                    e.preventDefault();
+                    skipSeconds(10);
+                } else if (e.key === 'f' || e.key === 'F') {
+                    e.preventDefault();
+                    toggleModalFullscreen();
+                } else if (e.key === 'm' || e.key === 'M') {
+                    e.preventDefault();
+                    toggleMute();
+                } else if (e.key === 'Escape') {
+                    closePlayerPopup();
+                }
+            });
+        }
+
+        // FORMAT RESOLVED STREAM URL (Fixes http -> https mixed content)
+        function resolveStreamUrl(rawUrl) {
+            if (!rawUrl) return '';
+            let url = rawUrl.trim();
+            if (url.startsWith('http://awnagk.gviudclrb.com')) {
+                url = url.replace('http://', 'https://');
+            } else if (url.startsWith('http://') && window.location.protocol === 'https:') {
+                // If other HTTP URL, stream via proxy
+                url = `/api/stream-video?url=${encodeURIComponent(url)}`;
+            }
+            return url;
+        }
+
+        // OPEN CUSTOM PLAYER POPUP
+        function openPlayerPopup(movieId = null) {
+            if (movieId) {
+                const target = allMovies.find(m => String(m.id) === String(movieId));
+                if (target) currentMovie = target;
+            }
+            if (!currentMovie) return;
+
+            // Pause Trailer
+            const trailerContainer = document.getElementById('trailerFrameContainer');
+            if (trailerContainer) trailerContainer.innerHTML = '';
+
+            // Update Title & Metadata
+            document.getElementById('modalPlayerTitle').textContent = currentMovie.nome || 'Filme Selecionado';
+            document.getElementById('modalPlayerMeta').textContent = `${currentMovie.categoria || 'Hogwarts'} • Dublado PT-BR`;
+
+            const video = document.getElementById('cleanVideoPlayer');
+            const iframeMount = document.getElementById('iframeMountBackup');
+
+            const rawStream = currentMovie.player || currentMovie.url;
+
+            if (rawStream && (rawStream.includes('redetoons') || rawStream.includes('cards') || rawStream.includes('embed')) && !rawStream.endsWith('.mp4')) {
+                // Iframe Mode
+                video.style.display = 'none';
+                video.pause();
+                iframeMount.classList.remove('hidden');
+                iframeMount.innerHTML = `<iframe src="${rawStream}" class="w-full h-full border-0 bg-black" allow="autoplay; fullscreen; picture-in-picture" allowfullscreen></iframe>`;
+            } else if (rawStream) {
+                // Direct MP4 Mode
+                iframeMount.classList.add('hidden');
+                iframeMount.innerHTML = '';
+                video.style.display = 'block';
+
+                const finalUrl = resolveStreamUrl(rawStream);
+                video.src = finalUrl;
+                video.poster = currentMovie.capa || '';
+                video.load();
+
+                video.play().catch((err) => {
+                    console.log('Autoplay com som pendente de clique do usuário:', err);
+                });
+            } else {
+                // Fallback to player.html
+                iframeMount.classList.remove('hidden');
+                iframeMount.innerHTML = `<iframe src="player.html?id=${currentMovie.id}" class="w-full h-full border-0 bg-black" allow="autoplay; fullscreen" allowfullscreen></iframe>`;
+            }
+
+            // Show modal
+            const modal = document.getElementById('playerPopupModal');
+            modal.classList.remove('hidden');
+            document.body.style.overflow = 'hidden';
+
+            showControls();
+            resetControlsAutoHide();
+        }
+
+        // CLOSE POPUP
+        function closePlayerPopup() {
+            const modal = document.getElementById('playerPopupModal');
+            const video = document.getElementById('cleanVideoPlayer');
+            const iframeMount = document.getElementById('iframeMountBackup');
+
+            if (video) {
+                video.pause();
+                video.removeAttribute('src');
+                video.load();
+            }
+            if (iframeMount) {
+                iframeMount.innerHTML = '';
+                iframeMount.classList.add('hidden');
+            }
+
+            modal.classList.add('hidden');
+            document.body.style.overflow = '';
+
+            if (document.fullscreenElement) {
+                document.exitFullscreen().catch(() => {});
+            }
+
+            if (currentMovie && !document.getElementById('detailScreen').classList.contains('hidden')) {
+                renderTrailerFrame(currentTrailerKey, currentMovie.capa);
+            }
+        }
+
+        // PLAYBACK CONTROLS
+        function toggleVideoPlayback() {
+            const video = document.getElementById('cleanVideoPlayer');
+            if (!video || !video.src) return;
+            if (video.paused) video.play();
+            else video.pause();
+        }
+
+        function skipSeconds(sec) {
+            const video = document.getElementById('cleanVideoPlayer');
+            if (!video || !video.duration) return;
+            video.currentTime = Math.max(0, Math.min(video.duration, video.currentTime + sec));
+        }
+
+        function toggleMute() {
+            const video = document.getElementById('cleanVideoPlayer');
+            if (!video) return;
+            video.muted = !video.muted;
+            updateVolumeUI(video.muted ? 0 : video.volume);
+        }
+
+        function changeVolume(val) {
+            const video = document.getElementById('cleanVideoPlayer');
+            if (!video) return;
+            video.volume = parseFloat(val);
+            video.muted = (video.volume === 0);
+            updateVolumeUI(video.volume);
+        }
+
+        function updateVolumeUI(vol) {
+            const icon = document.getElementById('volIcon');
+            const slider = document.getElementById('volumeSlider');
+            if (slider) slider.value = vol;
+            if (!icon) return;
+            if (vol === 0) icon.className = 'fas fa-volume-xmark text-rose-400';
+            else if (vol < 0.5) icon.className = 'fas fa-volume-low';
+            else icon.className = 'fas fa-volume-high';
+        }
+
+        function cycleSpeed() {
+            const video = document.getElementById('cleanVideoPlayer');
+            if (!video) return;
+            currentSpeedIndex = (currentSpeedIndex + 1) % availableSpeeds.length;
+            const newSpeed = availableSpeeds[currentSpeedIndex];
+            video.playbackRate = newSpeed;
+            document.getElementById('speedLabel').textContent = `${newSpeed.toFixed(1)}x`;
+        }
+
+        function togglePiP() {
+            const video = document.getElementById('cleanVideoPlayer');
+            if (!video) return;
+            if (document.pictureInPictureElement) {
+                document.exitPictureInPicture();
+            } else if (document.pictureInPictureEnabled && video.requestPictureInPicture) {
+                video.requestPictureInPicture();
+            }
+        }
+
+        function toggleModalFullscreen() {
+            const container = document.getElementById('playerModalContainer') || document.getElementById('playerPopupModal');
+            const topIcon = document.getElementById('topFsIcon');
+            const bottomIcon = document.getElementById('bottomFsIcon');
+
+            if (!document.fullscreenElement) {
+                if (container.requestFullscreen) container.requestFullscreen();
+                else if (container.webkitRequestFullscreen) container.webkitRequestFullscreen();
+                if (topIcon) topIcon.className = 'fas fa-compress text-sm text-[#D4AF37]';
+                if (bottomIcon) bottomIcon.className = 'fas fa-compress text-sm text-[#D4AF37]';
+            } else {
+                if (document.exitFullscreen) document.exitFullscreen();
+                if (topIcon) topIcon.className = 'fas fa-expand text-sm';
+                if (bottomIcon) bottomIcon.className = 'fas fa-expand text-sm';
+            }
+        }
+
+        // TIMELINE INTERACTION
+        function seekByTimeline(e) {
+            const video = document.getElementById('cleanVideoPlayer');
+            const track = document.getElementById('timelineTrack');
+            if (!video || !video.duration || !track) return;
+
+            const rect = track.getBoundingClientRect();
+            const pos = Math.max(0, Math.min(1, (e.clientX - rect.left) / rect.width));
+            video.currentTime = pos * video.duration;
+        }
+
+        function hoverTimeline(e) {
+            const video = document.getElementById('cleanVideoPlayer');
+            const track = document.getElementById('timelineTrack');
+            const tooltip = document.getElementById('timelineHoverTooltip');
+            if (!video || !video.duration || !track || !tooltip) return;
+
+            const rect = track.getBoundingClientRect();
+            const pos = Math.max(0, Math.min(1, (e.clientX - rect.left) / rect.width));
+            const hoverTime = pos * video.duration;
+
+            tooltip.style.left = `${e.clientX - rect.left}px`;
+            tooltip.textContent = formatTime(hoverTime);
+            tooltip.style.opacity = '1';
+        }
+
+        function leaveTimeline() {
+            const tooltip = document.getElementById('timelineHoverTooltip');
+            if (tooltip) tooltip.style.opacity = '0';
+        }
+
+        // CONTROLS AUTO-HIDE
+        function showControls() {
+            document.getElementById('playerTopOverlay').style.opacity = '1';
+            document.getElementById('playerBottomOverlay').style.opacity = '1';
+            document.getElementById('playerTopOverlay').style.pointerEvents = 'auto';
+            document.getElementById('playerBottomOverlay').style.pointerEvents = 'auto';
+        }
+
+        function hideControls() {
+            const video = document.getElementById('cleanVideoPlayer');
+            if (video && !video.paused) {
+                document.getElementById('playerTopOverlay').style.opacity = '0';
+                document.getElementById('playerBottomOverlay').style.opacity = '0';
+                document.getElementById('playerTopOverlay').style.pointerEvents = 'none';
+                document.getElementById('playerBottomOverlay').style.pointerEvents = 'none';
+            }
+        }
+
+        function resetControlsAutoHide() {
+            clearTimeout(controlsHideTimeout);
+            controlsHideTimeout = setTimeout(hideControls, 3500);
+        }
+
+        // VISUAL FEEDBACK
+        function showBuffering() {
+            const el = document.getElementById('playerBufferingSpinner');
+            if (el) el.classList.remove('hidden');
+        }
+
+        function hideBuffering() {
+            const el = document.getElementById('playerBufferingSpinner');
+            if (el) el.classList.add('hidden');
+        }
+
+        function showCenterPlayPulse(isPaused) {
+            const pulse = document.getElementById('centerPlayPulse');
+            const icon = document.getElementById('centerPlayPulseIcon');
+            if (!pulse || !icon) return;
+
+            icon.className = isPaused ? 'fas fa-pause text-[#D4AF37]' : 'fas fa-play text-[#D4AF37] ml-1';
+            pulse.classList.remove('hidden');
+            pulse.style.transform = 'scale(0.8)';
+            pulse.style.opacity = '1';
+
+            setTimeout(() => {
+                pulse.style.transform = 'scale(1.2)';
+                pulse.style.opacity = '0';
+                setTimeout(() => pulse.classList.add('hidden'), 200);
+            }, 300);
+        }
+
+        function showDoubleTapAnim(id) {
+            const el = document.getElementById(id);
+            if (!el) return;
+            el.classList.add('ripple-active');
+            setTimeout(() => el.classList.remove('ripple-active'), 600);
+        }
+
+        function formatTime(seconds) {
+            if (isNaN(seconds) || seconds < 0) return '00:00';
+            const h = Math.floor(seconds / 3600);
+            const m = Math.floor((seconds % 3600) / 60);
+            const s = Math.floor(seconds % 60);
+            if (h > 0) {
+                return `${h}:${m < 10 ? '0' : ''}${m}:${s < 10 ? '0' : ''}${s}`;
+            }
+            return `${m < 10 ? '0' : ''}${m}:${s < 10 ? '0' : ''}${s}`;
+        }
+
+        // LIBRARY / BOOKMARK SYSTEM
+        function toggleLibraryMovie(id, btn) {
+            const strId = String(id);
+            if (myLibrary.has(strId)) {
+                myLibrary.delete(strId);
+                if (btn) btn.innerHTML = '<i class="far fa-bookmark text-[10px]"></i>';
+            } else {
+                myLibrary.add(strId);
+                if (btn) btn.innerHTML = '<i class="fas fa-bookmark text-[#D4AF37] text-[10px]"></i>';
+            }
+            localStorage.setItem('my_potter_library', JSON.stringify(Array.from(myLibrary)));
+        }
+
+        function toggleLibraryCurrentMovie() {
+            if (!currentMovie) return;
+            toggleLibraryMovie(currentMovie.id);
+            updateLibraryButtonState();
+        }
+
+        function updateLibraryButtonState() {
+            if (!currentMovie) return;
+            const isSaved = myLibrary.has(String(currentMovie.id));
+            const icon = document.getElementById('addLibraryIcon');
+            const text = document.getElementById('addLibraryText');
+            if (icon) icon.className = isSaved ? 'fas fa-check text-xs text-emerald-400' : 'fas fa-plus text-xs text-[#D4AF37]';
+            if (text) text.textContent = isSaved ? 'Na Minha Lista' : 'Minha Lista';
+        }
+
+        // SEARCH FILTERING
+        function handleSearch(val) {
+            const q = val.toLowerCase().trim();
+            if (!q) {
+                renderRecommendedCards(harryPotterMovies);
+                filterByHouse(activeHouse);
+                return;
+            }
+            const filtered = allMovies.filter(m => 
+                (m.nome || '').toLowerCase().includes(q) ||
+                (m.categoria || '').toLowerCase().includes(q)
+            );
+            renderRecommendedCards(filtered.slice(0, 10));
+            renderGenreGalleries(activeHouse, filtered);
+        }
+
+        // TAB SWITCHING
+        function switchTab(tab) {
+            ['home', 'houses', 'library'].forEach(t => {
+                const btn = document.getElementById(`tab${t.charAt(0).toUpperCase() + t.slice(1)}`);
+                if (!btn) return;
+                const iconBox = btn.querySelector('div');
+                if (t === tab) {
+                    btn.className = 'flex flex-col items-center justify-center text-[#D4AF37] transition group cursor-pointer';
+                    if (iconBox) iconBox.className = 'w-10 h-10 rounded-2xl bg-[#D4AF37]/15 flex items-center justify-center text-[#D4AF37] shadow-lg shadow-[#D4AF37]/10 transition';
+                } else {
+                    btn.className = 'flex flex-col items-center justify-center text-gray-400 hover:text-white transition group cursor-pointer';
+                    if (iconBox) iconBox.className = 'w-10 h-10 rounded-2xl flex items-center justify-center text-gray-400 group-hover:text-white transition';
+                }
+            });
+
+            closeDetails();
+
+            if (tab === 'library') {
+                const saved = allMovies.filter(m => myLibrary.has(String(m.id)));
+                renderRecommendedCards(saved.length ? saved : harryPotterMovies);
+                renderGenreGalleries('all', saved.length ? saved : harryPotterMovies);
+            } else if (tab === 'houses') {
+                scrollToSection('housesFilterBar');
+            } else {
+                filterByHouse('all');
+            }
+        }
+
+        function toggleNotifications() {
+            const m = document.getElementById('notificationMenu');
+            if (m) m.classList.toggle('hidden');
+        }
+
+        function shareCurrentItem() {
+            if (navigator.share && currentMovie) {
+                navigator.share({
+                    title: currentMovie.nome,
+                    text: `Assista a ${currentMovie.nome} no portal de Hogwarts!`,
+                    url: window.location.href
+                }).catch(() => {});
+            } else {
+                alert('Link copiado para a área de transferência!');
+            }
+        }
+
+        function scrollToSection(id) {
+            const el = document.getElementById(id);
+            if (el) el.scrollIntoView({ behavior: 'smooth' });
+        }
+    </script>
+</body>
+
+</html>

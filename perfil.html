@@ -1,0 +1,806 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+ <meta charset="UTF-8">
+ <meta name="viewport" content="width=device-width, initial-scale=1.0">
+ <title>PK FILMES - Meu Perfil</title>
+ <noscript>
+  <meta http-equiv="refresh" content="0;url=/login.html">
+  <style>
+   body > *:not(#pkAuthGateOverlay) { display: none !important; visibility: hidden !important; }
+  </style>
+ </noscript>
+ <style id="pkAuthGateCss">
+  html.pk-auth-locked,
+  html.pk-auth-locked body {
+   overflow: hidden !important;
+   background: #000000 !important;
+   min-height: 100vh !important;
+  }
+  html.pk-auth-locked body > *:not(#pkAuthGateOverlay) {
+   display: none !important;
+   visibility: hidden !important;
+   pointer-events: none !important;
+  }
+  #pkAuthGateOverlay {
+   position: fixed;
+   inset: 0;
+   z-index: 2147483647;
+   background: #000000;
+   display: flex;
+   flex-direction: column;
+   align-items: center;
+   justify-content: center;
+   gap: clamp(14px, 2.5vh, 22px);
+   padding: 20px;
+  }
+  .pk-gate-brand {
+   font-family: 'Antonio', 'Plus Jakarta Sans', sans-serif;
+   font-weight: 700;
+   font-size: clamp(22px, 3vw, 34px);
+   letter-spacing: 0.8px;
+   color: #ffffff;
+   border: 1px solid rgba(161, 161, 170, 0.45);
+   padding: clamp(5px, 0.8vw, 8px) clamp(11px, 1.4vw, 18px);
+   border-radius: 6px;
+   text-transform: uppercase;
+   line-height: 1;
+  }
+  .pk-gate-spinner {
+   width: clamp(26px, 3vw, 38px);
+   height: clamp(26px, 3vw, 38px);
+   border-radius: 9999px;
+   border: 2.5px solid rgba(255, 255, 255, 0.16);
+   border-top-color: #e50914;
+   animation: pkGateSpin 0.8s linear infinite;
+  }
+  @keyframes pkGateSpin {
+   to { transform: rotate(360deg); }
+  }
+  html:not(.pk-auth-locked) #pkAuthGateOverlay {
+   display: none !important;
+  }
+ </style>
+ <script>
+  (function () {
+   var root = document.documentElement;
+   root.classList.add('pk-auth-locked');
+   function getSafeNext() {
+    try {
+     var cleanPath = (window.location.pathname || '').replace(/^\/+/, '');
+     var seg = (cleanPath.indexOf('profile/') === 0) ? cleanPath : (cleanPath.split('/')[0] || 'perfil.html');
+     var qs = window.location.search || '';
+     var hash = window.location.hash || '';
+     return encodeURIComponent(seg + qs + hash);
+    } catch (_) {
+     return '';
+    }
+   }
+   function kickOut() {
+    try {
+     localStorage.removeItem('pkfilmes_supabase_auth');
+     localStorage.removeItem('currentUserProfile');
+     localStorage.removeItem('pk_device_onboarded');
+     sessionStorage.removeItem('pk_profile_gate_done');
+     sessionStorage.removeItem('pk_profile_gate_uid');
+    } catch (_) {}
+    var next = getSafeNext();
+    window.location.replace(next ? ('/login.html?next=' + next) : '/login.html');
+   }
+   try {
+    var params = new URLSearchParams(window.location.search);
+    var isAuthCallback = /(?:#|&)(?:access_token|refresh_token|type=recovery|error_description)=/i.test(window.location.hash || '') ||
+     params.has('code') ||
+     params.get('type') === 'recovery';
+    if (isAuthCallback) {
+     root.classList.remove('pk-auth-locked');
+     return;
+    }
+    var rawAuth = localStorage.getItem('pkfilmes_supabase_auth');
+    if (!rawAuth) { kickOut(); return; }
+    var parsed = JSON.parse(rawAuth);
+    var sessionObj = (parsed && parsed.currentSession) ? parsed.currentSession : parsed;
+    var accessToken = sessionObj && typeof sessionObj.access_token === 'string' ? sessionObj.access_token.trim() : '';
+    var refreshToken = sessionObj && typeof sessionObj.refresh_token === 'string' ? sessionObj.refresh_token.trim() : '';
+    var userObj = (sessionObj && sessionObj.user) || (parsed && parsed.user) || null;
+    var jwtRegex = /^[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+$/;
+    if (!accessToken || !jwtRegex.test(accessToken) || !userObj || !userObj.id) {
+     kickOut();
+     return;
+    }
+    try {
+     var payloadB64 = accessToken.split('.')[1].replace(/-/g, '+').replace(/_/g, '/');
+     var payload = JSON.parse(atob(payloadB64));
+     if (!payload || !payload.sub || (payload.exp && payload.exp * 1000 < Date.now() && !refreshToken)) {
+      kickOut();
+      return;
+     }
+    } catch (_) {
+     kickOut();
+     return;
+    }
+    var isUnlockedByModule = false;
+    var gateObserver = new MutationObserver(function () {
+     if (isUnlockedByModule) return;
+     if (!root.classList.contains('pk-auth-locked')) {
+      root.classList.add('pk-auth-locked');
+     }
+     var cssEl = document.getElementById('pkAuthGateCss');
+     var overlayEl = document.getElementById('pkAuthGateOverlay');
+     if (!cssEl || (document.body && !overlayEl)) {
+      try { if (document.body) document.body.innerHTML = ''; } catch (_) {}
+      window.location.replace('/login.html');
+     }
+    });
+    gateObserver.observe(root, { attributes: true, attributeFilter: ['class'], childList: true, subtree: true });
+    window.__pkClaimGateControl = function () {
+     delete window.__pkClaimGateControl;
+     return {
+      unlock: function () {
+       isUnlockedByModule = true;
+       gateObserver.disconnect();
+       root.classList.remove('pk-auth-locked');
+       var overlayEl = document.getElementById('pkAuthGateOverlay');
+       if (overlayEl) overlayEl.remove();
+      },
+      lockAndRedirect: function (target) {
+       isUnlockedByModule = false;
+       root.classList.add('pk-auth-locked');
+       try { if (document.body) document.body.innerHTML = ''; } catch (_) {}
+       window.location.replace(target || '/login.html');
+      }
+     };
+    };
+   } catch (_) {
+    kickOut();
+   }
+  })();
+ </script>
+ <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+ <link rel="preconnect" href="https://fonts.googleapis.com">
+ <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+ <link href="https://fonts.googleapis.com/css2?family=Antonio:wght@700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+ <script src="https://cdn.tailwindcss.com"></script>
+ <script src="https://unpkg.com/@lottiefiles/dotlottie-wc@0.9.14/dist/dotlottie-wc.js" type="module"></script>
+ <link rel="stylesheet" href="/perfil.css">
+</head>
+<body class="bg-black text-white antialiased">
+ <div id="pkAuthGateOverlay" role="status" aria-live="polite" aria-label="Verificando autenticação">
+  <div class="pk-gate-brand">PK FILMES</div>
+  <div class="pk-gate-spinner"></div>
+ </div>
+ <!-- Header -->
+ <header class="nf-header" id="nfHeader">
+  <div class="nf-header-inner">
+   <div class="nf-left-zone">
+    <a href="/index.html" class="nf-brand" title="PK FILMES">PK FILMES</a>
+    <nav class="nf-nav" aria-label="Navegação principal">
+     <a href="/index.html" class="nf-nav-link">Início</a>
+     <button type="button" class="nf-nav-link" onclick="navigateToSection('series')">Séries</button>
+     <button type="button" class="nf-nav-link" onclick="navigateToSection('filmes')">Filmes</button>
+     <a href="/pkparty.html" class="nf-nav-link">PK Party</a>
+     <div class="nf-more-wrap" id="nfMoreWrap">
+      <button type="button" class="nf-nav-link" onclick="toggleHeaderDropdown('nfMoreWrap', event)">
+       Mais <i class="fas fa-chevron-down text-[10px]"></i>
+      </button>
+      <div class="nf-dropdown-menu left-align" role="menu">
+       <a href="/catalogo.html" class="nf-dropdown-item"><i class="fas fa-th-large"></i> Catálogo Completo</a>
+       <a href="/canais.html" class="nf-dropdown-item"><i class="fas fa-tv"></i> <span>Canais ao Vivo</span></a>
+       <a href="/vip.html" class="nf-dropdown-item"><i class="fas fa-crown text-amber-400"></i> <span>Seja VIP</span></a>
+       <a href="/amigos.html" class="nf-dropdown-item"><i class="fas fa-user-friends"></i> <span>Amigos</span></a>
+      </div>
+     </div>
+    </nav>
+   </div>
+   <div class="nf-right-zone">
+    <a href="/pesquisar.html" class="nf-search-btn" aria-label="Pesquisar" title="Pesquisar">
+     <i class="fas fa-search"></i>
+    </a>
+    <div class="nf-notif-wrap" id="nfNotifWrap">
+     <button type="button" class="nf-icon-btn" id="nfNotifBtn" onclick="toggleHeaderDropdown('nfNotifWrap', event)" aria-label="Notificações">
+      <i class="far fa-bell"></i>
+      <span class="nf-notif-badge hidden" id="nfNotifBadge">0</span>
+     </button>
+     <div class="nf-dropdown-menu nf-notif-menu" id="nfNotifMenu">
+      <div class="nf-notif-title">Notificações</div>
+      <div id="nfNotifList">
+       <div style="color: #8c8c8c; font-size: 12px; padding: 12px 8px; text-align: center;">Carregando...</div>
+      </div>
+     </div>
+    </div>
+    <button type="button" class="nf-kids-btn" id="nfKidsBtn" onclick="navigateToSection('kids')" title="Conteúdo Infantil e Família">
+     <span class="nf-kids-tile">Infantil</span>
+     <span class="nf-kids-label">Infantil</span>
+    </button>
+    <div class="nf-profile-wrap" id="nfProfileWrap">
+     <button type="button" class="nf-profile-btn" onclick="toggleHeaderDropdown('nfProfileWrap', event)" aria-label="Menu do perfil">
+      <div class="nf-profile-avatar mobile-profile-avatar" id="rightProfileAvatar">PK</div>
+      <i class="fas fa-caret-down nf-profile-caret"></i>
+     </button>
+     <div class="nf-dropdown-menu" role="menu">
+      <div style="padding: 8px 12px 6px; font-size: 12px; color: #a3a3a3; font-weight: 700;" id="rightProfileName">PK User</div>
+      <div class="nf-dropdown-divider"></div>
+      <a href="/perfil.html" class="nf-dropdown-item active"><i class="fas fa-user-cog"></i> Meu Perfil</a>
+      <a href="/login.html?view=profiles" class="nf-dropdown-item"><i class="fas fa-users-cog"></i> Trocar Perfil</a>
+      <a href="/amigos.html" class="nf-dropdown-item"><i class="fas fa-user-friends"></i> <span>Amigos</span></a>
+      <a href="/pkparty.html" class="nf-dropdown-item"><i class="fas fa-users"></i> <span>PK Party</span></a>
+      <a href="/vip.html" class="nf-dropdown-item"><i class="fas fa-crown text-amber-400"></i> <span>Seja VIP</span></a>
+      <a href="/catalogo.html" class="nf-dropdown-item"><i class="fas fa-film"></i> Catálogo</a>
+      <div class="nf-dropdown-divider"></div>
+      <button type="button" id="headerLogoutBtn" class="nf-dropdown-item" style="color: #f87171;">
+       <i class="fas fa-sign-out-alt" style="color: #f87171;"></i> Sair da conta
+      </button>
+     </div>
+    </div>
+   </div>
+  </div>
+  <nav class="nf-mobile-subnav" aria-label="Navegação rápida mobile">
+   <a href="/index.html" class="nf-nav-link">Início</a>
+   <button type="button" class="nf-nav-link" onclick="navigateToSection('series')">Séries</button>
+   <button type="button" class="nf-nav-link" onclick="navigateToSection('filmes')">Filmes</button>
+   <a href="/catalogo.html" class="nf-nav-link">Catálogo</a>
+   <a href="/pkparty.html" class="nf-nav-link">PK Party</a>
+   <a href="/vip.html" class="nf-nav-link">Seja VIP</a>
+   <a href="/amigos.html" class="nf-nav-link">Amigos</a>
+  </nav>
+ </header>
+ <!-- Main Profile Workspace -->
+ <main class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-6 pb-28 space-y-6">
+  <!-- Public Profile Viewing Back Banner (hidden on self) -->
+  <div id="publicBackBar" class="hidden items-center justify-between gap-3 px-4 py-3 rounded-xl bg-zinc-900/90 border border-white/10">
+   <div class="flex items-center gap-2.5 text-sm text-zinc-300">
+    <i class="fas fa-user-circle text-zinc-400"></i>
+    <span>Visualizando perfil público</span>
+   </div>
+   <div class="flex items-center gap-2">
+    <a href="/amigos.html" class="pk-btn-secondary text-xs py-1.5 px-3 min-h-[34px]">
+     <i class="fas fa-user-friends"></i> Amigos
+    </a>
+    <a href="/perfil.html" class="pk-btn-primary text-xs py-1.5 px-3 min-h-[34px]">
+     <i class="fas fa-arrow-left"></i> Meu Perfil
+    </a>
+   </div>
+  </div>
+  <!-- Not Found / Error State -->
+  <section id="profileNotFoundBox" class="hidden pk-surface p-10 text-center space-y-4">
+   <div class="w-16 h-16 mx-auto rounded-full bg-red-500/10 border border-red-500/30 flex items-center justify-center text-red-400 text-2xl">
+    <i class="fas fa-user-slash"></i>
+   </div>
+   <h1 class="text-xl font-bold text-white">Perfil não encontrado</h1>
+   <p id="profileNotFoundText" class="text-sm text-zinc-400 max-w-md mx-auto">
+    Este perfil pode ter sido removido, alterado ou está temporariamente indisponível.
+   </p>
+   <div class="flex items-center justify-center gap-3 pt-2">
+    <a href="/amigos.html" class="pk-btn-secondary">Explorar Amigos</a>
+    <a href="/perfil.html" class="pk-btn-primary">Ir para Meu Perfil</a>
+   </div>
+  </section>
+  <!-- Main Profile Container -->
+  <div id="profileContentRoot" class="space-y-6">
+   <!-- Hero Card -->
+   <section class="pk-surface overflow-hidden shadow-2xl">
+    <div id="heroCoverEl" class="pk-hero-cover flex flex-col justify-end p-5 sm:p-8">
+     <div class="pk-hero-scrim"></div>
+     <div class="relative z-10 flex flex-col md:flex-row md:items-end justify-between gap-6">
+      <div class="flex flex-col sm:flex-row items-center sm:items-end gap-5 text-center sm:text-left">
+       <div class="pk-avatar-frame">
+        <img id="heroAvatarImg" src="https://ui-avatars.com/api/?name=PK&background=e50914&color=fff" alt="Avatar" class="pk-avatar-img">
+        <img id="heroBorderImg" src="" alt="" class="pk-avatar-border-overlay hidden">
+       </div>
+       <div class="space-y-2 min-w-0">
+        <div class="flex flex-wrap items-center justify-center sm:justify-start gap-2">
+         <h1 id="heroDisplayName" class="text-2xl sm:text-3xl font-extrabold text-white tracking-tight truncate max-w-full">Carregando...</h1>
+         <span id="heroVipBadge" class="hidden inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-md text-xs font-extrabold uppercase tracking-wide bg-amber-400 text-zinc-950">
+          <i class="fas fa-crown"></i> VIP
+         </span>
+         <span id="heroDuoBadge" class="hidden inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-md text-xs font-extrabold uppercase tracking-wide bg-purple-500/20 text-purple-300 border border-purple-400/40">
+          <i class="fas fa-heart"></i> VIP Duo
+         </span>
+         <span id="heroAdminBadge" class="hidden inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[11px] font-bold uppercase bg-red-500/20 text-red-300 border border-red-500/40">
+          Admin
+         </span>
+        </div>
+        <div class="flex flex-wrap items-center justify-center sm:justify-start gap-x-4 gap-y-1 text-xs sm:text-sm text-zinc-400">
+         <span id="heroUsername" class="font-semibold text-zinc-300 hidden">@usuario</span>
+         <span id="heroLevelBadge" class="inline-flex items-center gap-1.5 text-zinc-300 font-semibold">
+          <i class="fas fa-bolt text-amber-400"></i> Nível <span id="heroLevelNum">1</span>
+         </span>
+         <span id="heroMemberSince" class="inline-flex items-center gap-1.5">
+          <i class="far fa-calendar-alt text-zinc-500"></i> Membro PK
+         </span>
+        </div>
+        <p id="heroBio" class="text-sm text-zinc-300 max-w-2xl leading-relaxed">
+         Carregando biografia...
+        </p>
+       </div>
+      </div>
+      <!-- Hero Action Buttons -->
+      <div id="heroActionButtons" class="flex flex-wrap items-center justify-center md:justify-end gap-2.5 shrink-0"></div>
+     </div>
+    </div>
+    <!-- Stats Strip -->
+    <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 divide-y sm:divide-y-0 sm:divide-x divide-white/10 bg-[#0a0a0d] border-t border-white/10">
+     <div class="p-4 text-center">
+      <div id="statMoviesCount" class="text-xl font-extrabold text-white tabular-nums">0</div>
+      <div class="text-[11px] font-semibold uppercase tracking-wider text-zinc-400 mt-0.5">Assistidos</div>
+     </div>
+     <div class="p-4 text-center">
+      <div id="statWatchHours" class="text-xl font-extrabold text-white tabular-nums">0h</div>
+      <div class="text-[11px] font-semibold uppercase tracking-wider text-zinc-400 mt-0.5">Tempo de Tela</div>
+     </div>
+     <div class="p-4 text-center">
+      <div id="statFriendsCount" class="text-xl font-extrabold text-white tabular-nums">0</div>
+      <div class="text-[11px] font-semibold uppercase tracking-wider text-zinc-400 mt-0.5">Amigos</div>
+     </div>
+     <div class="p-4 text-center">
+      <div id="statRoomsCount" class="text-xl font-extrabold text-white tabular-nums">0</div>
+      <div class="text-[11px] font-semibold uppercase tracking-wider text-zinc-400 mt-0.5">Salas Criadas</div>
+     </div>
+     <div class="p-4 text-center">
+      <div id="statFavCategory" class="text-base sm:text-lg font-extrabold text-amber-400 truncate px-1">—</div>
+      <div class="text-[11px] font-semibold uppercase tracking-wider text-zinc-400 mt-0.5">Gênero Favorito</div>
+     </div>
+     <div id="statExtraBox" class="p-4 text-center">
+      <div id="statExtraValue" class="text-xl font-extrabold text-emerald-400 tabular-nums">0</div>
+      <div class="text-[11px] font-semibold uppercase tracking-wider text-zinc-400 mt-0.5">Fichas Party</div>
+     </div>
+    </div>
+   </section>
+   <!-- Tabs Navigation -->
+   <div class="pk-tab-strip" id="profileTabsBar" role="tablist">
+    <button type="button" class="pk-tab-btn active" data-tab="overview" role="tab">
+     <i class="fas fa-film"></i> Visão Geral
+    </button>
+    <button type="button" class="pk-tab-btn self-only-tab" data-tab="edit" role="tab">
+     <i class="fas fa-user-edit"></i> Editar Perfil & Avatares
+    </button>
+    <button type="button" class="pk-tab-btn self-only-tab" data-tab="pet" role="tab">
+     <i class="fas fa-paw text-amber-400"></i> Mascote Faísca
+    </button>
+    <button type="button" class="pk-tab-btn" data-tab="friends" role="tab">
+     <i class="fas fa-user-friends"></i> Amigos
+    </button>
+    <button type="button" class="pk-tab-btn self-only-tab" data-tab="iptv" role="tab">
+     <i class="fas fa-satellite-dish text-sky-400"></i> Meu IPTV
+    </button>
+    <button type="button" class="pk-tab-btn self-only-tab" data-tab="account" role="tab">
+     <i class="fas fa-shield-alt"></i> Conta & Segurança
+    </button>
+   </div>
+   <!-- TAB 1: OVERVIEW -->
+   <section id="tabPanel-overview" class="tab-panel space-y-6">
+    <!-- Daily Room Quota Banner (self only) -->
+    <div id="quotaBanner" class="hidden pk-card p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+     <div class="flex items-center gap-3.5">
+      <div class="w-11 h-11 rounded-xl bg-red-500/15 border border-red-500/30 flex items-center justify-center text-red-400 shrink-0">
+       <i class="fas fa-couch text-lg"></i>
+      </div>
+      <div>
+       <div class="text-sm font-bold text-white" id="quotaTitle">Cota Diária PK Party</div>
+       <div class="text-xs text-zinc-400 mt-0.5" id="quotaSubtitle">Carregando limite diário de salas...</div>
+      </div>
+     </div>
+     <div class="flex items-center gap-2.5">
+      <a href="/pkparty.html" class="pk-btn-primary text-xs py-2 px-4 min-h-[36px]">
+       <i class="fas fa-play"></i> Abrir PK Party
+      </a>
+      <a id="quotaVipCta" href="/vip.html" class="pk-btn-vip text-xs py-2 px-4 min-h-[36px] hidden">
+       <i class="fas fa-crown"></i> Salas Ilimitadas
+      </a>
+     </div>
+    </div>
+    <!-- Watched History -->
+    <div class="pk-surface p-5 sm:p-6 space-y-4">
+     <div class="flex items-center justify-between gap-3">
+      <h2 class="text-lg font-bold text-white flex items-center gap-2.5">
+       <i class="fas fa-history text-red-500"></i>
+       <span>Assistidos Recentemente</span>
+      </h2>
+      <a href="/catalogo.html" class="text-xs font-semibold text-zinc-400 hover:text-white transition">
+       Explorar catálogo <i class="fas fa-chevron-right ml-1"></i>
+      </a>
+     </div>
+     <div id="watchedHistoryGrid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-3.5">
+      <div class="col-span-full text-sm text-zinc-500 py-6 text-center">Carregando histórico...</div>
+     </div>
+    </div>
+    <!-- Favorites / Minha Lista -->
+    <div class="pk-surface p-5 sm:p-6 space-y-4">
+     <div class="flex items-center justify-between gap-3">
+      <h2 class="text-lg font-bold text-white flex items-center gap-2.5">
+       <i class="fas fa-bookmark text-amber-400"></i>
+       <span>Minha Lista / Favoritos</span>
+      </h2>
+      <span id="favoritesCountLabel" class="text-xs text-zinc-400 font-semibold">0 itens</span>
+     </div>
+     <div id="favoritesGrid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-3.5">
+      <div class="col-span-full text-sm text-zinc-500 py-6 text-center">Carregando favoritos...</div>
+     </div>
+    </div>
+    <!-- Rooms Created -->
+    <div class="pk-surface p-5 sm:p-6 space-y-4">
+     <div class="flex items-center justify-between gap-3">
+      <h2 class="text-lg font-bold text-white flex items-center gap-2.5">
+       <i class="fas fa-users text-purple-400"></i>
+       <span>Salas PK Party Recentes</span>
+      </h2>
+      <a href="/pkparty.html" class="text-xs font-semibold text-zinc-400 hover:text-white transition">
+       Ir para PK Party <i class="fas fa-chevron-right ml-1"></i>
+      </a>
+     </div>
+     <div id="roomsHistoryGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5">
+      <div class="col-span-full text-sm text-zinc-500 py-6 text-center">Nenhuma sala criada ainda.</div>
+     </div>
+    </div>
+   </section>
+   <!-- TAB 2: EDIT PROFILE & AVATARS (self only) -->
+   <section id="tabPanel-edit" class="tab-panel hidden space-y-6">
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+     <form id="editProfileForm" class="lg:col-span-5 pk-surface p-5 sm:p-6 space-y-5">
+      <div class="flex items-center justify-between">
+       <h2 class="text-lg font-bold text-white">Informações do Perfil</h2>
+       <span class="text-xs text-zinc-400">Alterações em tempo real</span>
+      </div>
+      <div class="space-y-1.5">
+       <label for="editDisplayName" class="block text-xs font-bold uppercase tracking-wider text-zinc-400">Nome de Exibição</label>
+       <input id="editDisplayName" type="text" maxlength="80" required class="pk-input" placeholder="Seu nome no PK FILMES">
+      </div>
+      <div class="space-y-1.5">
+       <label for="editUsername" class="block text-xs font-bold uppercase tracking-wider text-zinc-400">@Usuário (link público)</label>
+       <div class="relative">
+        <span class="absolute left-3.5 top-1/2 -translate-y-1/2 text-zinc-500 font-bold">@</span>
+        <input id="editUsername" type="text" maxlength="30" class="pk-input pl-8" placeholder="seunome.pk">
+       </div>
+       <p class="text-[11px] text-zinc-500">3 a 30 caracteres (letras minúsculas, números, ponto ou underline).</p>
+      </div>
+      <div class="space-y-1.5">
+       <div class="flex items-center justify-between">
+        <label for="editBio" class="block text-xs font-bold uppercase tracking-wider text-zinc-400">Biografia</label>
+        <span id="editBioCounter" class="text-[11px] text-zinc-500">0/300</span>
+       </div>
+       <textarea id="editBio" rows="3" maxlength="300" class="pk-input resize-none" placeholder="Conte seus filmes e séries favoritos..."></textarea>
+      </div>
+      <div class="space-y-2">
+       <label for="editBackgroundUrl" class="block text-xs font-bold uppercase tracking-wider text-zinc-400">Imagem de Capa (URL HTTPS)</label>
+       <input id="editBackgroundUrl" type="url" maxlength="500" class="pk-input" placeholder="https://... (opcional)">
+       <div class="flex flex-wrap gap-2 pt-1" id="coverPresetsRow">
+        <button type="button" class="cover-preset-btn text-[11px] px-2.5 py-1 rounded-md bg-zinc-800 hover:bg-zinc-700 text-zinc-300 border border-white/10" data-cover="">Padrão Escuro</button>
+        <button type="button" class="cover-preset-btn text-[11px] px-2.5 py-1 rounded-md bg-zinc-800 hover:bg-zinc-700 text-zinc-300 border border-white/10" data-cover="/assets/course_cinema_banner.jpg">Cinema VIP</button>
+       </div>
+      </div>
+      <div class="pt-2 flex items-center gap-3">
+       <button type="submit" id="saveProfileBtn" class="pk-btn-primary flex-1">
+        <i class="fas fa-save"></i> Salvar Alterações
+       </button>
+       <button type="button" id="resetEditBtn" class="pk-btn-secondary">
+        Descartar
+       </button>
+      </div>
+     </form>
+     <div class="lg:col-span-7 pk-surface p-5 sm:p-6 space-y-5">
+      <div class="pk-card p-4 flex items-center gap-4">
+       <div class="relative w-16 h-16 shrink-0">
+        <img id="editPreviewAvatar" src="" alt="Preview" class="w-full h-full rounded-full object-cover bg-zinc-800 border border-white/15">
+        <img id="editPreviewBorder" src="" alt="" class="absolute -inset-[12%] w-[124%] h-[124%] object-contain pointer-events-none hidden">
+       </div>
+       <div class="min-w-0 flex-1">
+        <div class="text-xs font-bold uppercase tracking-wider text-amber-400">Pré-visualização</div>
+        <div id="editPreviewName" class="text-base font-bold text-white truncate">Usuário PK</div>
+        <div id="editPreviewBorderLabel" class="text-xs text-zinc-400 truncate">Sem borda animada</div>
+       </div>
+       <a id="editVipUpsellBtn" href="/vip.html" class="pk-btn-vip text-xs py-1.5 px-3 min-h-[34px] hidden">
+        <i class="fas fa-crown"></i> Liberar VIP
+       </a>
+      </div>
+      <div class="space-y-2.5">
+       <div class="flex items-center justify-between">
+        <h3 class="text-sm font-bold text-white">Bordas Animadas</h3>
+        <span class="text-xs text-zinc-400">10 grátis + 23 exclusivas VIP</span>
+       </div>
+       <div id="bordersPickerGrid" class="grid grid-cols-5 sm:grid-cols-7 gap-2.5 max-h-52 overflow-y-auto pr-1"></div>
+      </div>
+      <div class="space-y-3">
+       <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+        <h3 class="text-sm font-bold text-white">Coleção de Avatares</h3>
+        <input id="avatarSearchInput" type="search" placeholder="Filtrar personagem..." class="pk-input py-1.5 px-3 text-xs sm:w-48">
+       </div>
+       <div id="avatarCategoryTabs" class="flex gap-2 overflow-x-auto pb-1 scrollbar-none"></div>
+       <div id="avatarsPickerGrid" class="grid grid-cols-4 sm:grid-cols-6 gap-2.5 max-h-72 overflow-y-auto pr-1"></div>
+      </div>
+     </div>
+    </div>
+   </section>
+   <!-- TAB 3: MASCOTE FAISCA & VIP DUO (self only) -->
+   <section id="tabPanel-pet" class="tab-panel hidden space-y-6">
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+     <div class="lg:col-span-7 pk-surface p-5 sm:p-6 space-y-5">
+      <div class="flex flex-wrap items-center justify-between gap-3">
+       <div>
+        <div class="flex items-center gap-2">
+         <h2 id="petDisplayName" class="text-xl font-extrabold text-white">Faísca</h2>
+         <span id="petSharedBadge" class="hidden px-2 py-0.5 rounded-md text-[11px] font-bold bg-purple-500/20 text-purple-300 border border-purple-500/30">
+          <i class="fas fa-heart mr-1"></i> Mascote Duo Compartilhado
+         </span>
+        </div>
+        <p id="petLevelTitle" class="text-xs font-semibold text-amber-400 mt-0.5">Ovo</p>
+       </div>
+       <button type="button" id="petRenameBtn" class="pk-btn-secondary text-xs py-1.5 px-3 min-h-[34px]">
+        <i class="fas fa-pen"></i> Renomear
+       </button>
+      </div>
+      <div class="pk-card p-5 flex flex-col sm:flex-row items-center gap-6">
+       <div id="petLottieStage" class="w-36 h-36 shrink-0 rounded-2xl bg-black/50 border border-white/10 flex items-center justify-center p-2"></div>
+       <div class="flex-1 w-full space-y-3.5">
+        <p id="petDescription" class="text-xs sm:text-sm text-zinc-300 leading-relaxed"></p>
+        <div class="space-y-1">
+         <div class="flex justify-between text-xs font-semibold">
+          <span class="text-amber-300"><i class="fas fa-star mr-1"></i> Experiência (XP)</span>
+          <span id="petXpLabel" class="text-zinc-300 tabular-nums">0 / 50 XP</span>
+         </div>
+         <div class="h-2.5 rounded-full bg-zinc-800 overflow-hidden">
+          <div id="petXpBar" class="h-full bg-gradient-to-r from-amber-500 to-yellow-300 rounded-full transition-all duration-300" style="width: 0%;"></div>
+         </div>
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+         <div class="space-y-1">
+          <div class="flex justify-between text-xs font-semibold">
+           <span class="text-pink-400"><i class="fas fa-smile mr-1"></i> Felicidade</span>
+           <span id="petHappinessLabel" class="text-zinc-300 tabular-nums">80%</span>
+          </div>
+          <div class="h-2 rounded-full bg-zinc-800 overflow-hidden">
+           <div id="petHappinessBar" class="h-full bg-pink-500 rounded-full transition-all duration-300" style="width: 80%;"></div>
+          </div>
+         </div>
+         <div class="space-y-1">
+          <div class="flex justify-between text-xs font-semibold">
+           <span class="text-emerald-400"><i class="fas fa-bolt mr-1"></i> Energia</span>
+           <span id="petEnergyLabel" class="text-zinc-300 tabular-nums">80%</span>
+          </div>
+          <div class="h-2 rounded-full bg-zinc-800 overflow-hidden">
+           <div id="petEnergyBar" class="h-full bg-emerald-500 rounded-full transition-all duration-300" style="width: 80%;"></div>
+          </div>
+         </div>
+        </div>
+       </div>
+      </div>
+      <div class="grid grid-cols-3 gap-3">
+       <button type="button" class="pet-care-btn pk-btn-secondary flex-col py-3 h-auto" data-pet-action="feed">
+        <span class="text-lg">🍿</span>
+        <span class="text-xs font-bold">Alimentar</span>
+        <span class="text-[10px] text-zinc-400">+20 Energia • +5 XP</span>
+       </button>
+       <button type="button" class="pet-care-btn pk-btn-secondary flex-col py-3 h-auto" data-pet-action="play">
+        <span class="text-lg">🎮</span>
+        <span class="text-xs font-bold">Brincar</span>
+        <span class="text-[10px] text-zinc-400">+20 Fel. • +8 XP</span>
+       </button>
+       <button type="button" class="pet-care-btn pk-btn-secondary flex-col py-3 h-auto" data-pet-action="rest">
+        <span class="text-lg">😴</span>
+        <span class="text-xs font-bold">Descansar</span>
+        <span class="text-[10px] text-zinc-400">+30 Energia</span>
+       </button>
+      </div>
+      <p class="text-[11px] text-zinc-500">
+       <i class="fas fa-info-circle mr-1"></i> Dica: Assista filmes no PK Party (contas VIP) para o Faísca ganhar +10 XP automaticamente por minuto assistido.
+      </p>
+     </div>
+     <div class="lg:col-span-5 space-y-6">
+      <div class="pk-surface p-5 sm:p-6 space-y-4">
+       <h3 class="text-base font-bold text-white flex items-center gap-2">
+        <i class="fas fa-heart text-purple-400"></i>
+        <span>Conexão VIP Duo</span>
+       </h3>
+       <div id="vipDuoPanelBody" class="space-y-3 text-sm text-zinc-300">
+        Carregando status VIP Duo...
+       </div>
+      </div>
+      <div class="pk-surface p-5 sm:p-6 space-y-3">
+       <h3 class="text-base font-bold text-white flex items-center gap-2">
+        <i class="fas fa-list-ul text-amber-400"></i>
+        <span>Diário do Mascote</span>
+       </h3>
+       <div id="petActivitiesList" class="space-y-2 max-h-60 overflow-y-auto pr-1 text-xs text-zinc-400">
+        Carregando atividades recentes...
+       </div>
+      </div>
+     </div>
+    </div>
+   </section>
+   <!-- TAB 4: FRIENDS -->
+   <section id="tabPanel-friends" class="tab-panel hidden space-y-6">
+    <div id="pendingRequestsCard" class="hidden pk-surface p-5 sm:p-6 space-y-4">
+     <div class="flex items-center justify-between">
+      <h2 class="text-lg font-bold text-white flex items-center gap-2">
+       <i class="fas fa-user-plus text-emerald-400"></i>
+       <span>Solicitações Recebidas</span>
+      </h2>
+      <span id="pendingRequestsCount" class="text-xs font-bold px-2.5 py-0.5 rounded-full bg-red-500/20 text-red-300 border border-red-500/30">0</span>
+     </div>
+     <div id="pendingRequestsGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5"></div>
+    </div>
+    <div class="pk-surface p-5 sm:p-6 space-y-4">
+     <div class="flex flex-wrap items-center justify-between gap-3">
+      <h2 class="text-lg font-bold text-white flex items-center gap-2">
+       <i class="fas fa-user-friends text-sky-400"></i>
+       <span id="friendsSectionTitle">Meus Amigos</span>
+      </h2>
+      <a href="/amigos.html" class="pk-btn-secondary text-xs py-2 px-3.5 min-h-[36px]">
+       <i class="fas fa-search"></i> Encontrar Novos Amigos
+      </a>
+     </div>
+     <div id="friendsListGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5">
+      <div class="col-span-full text-sm text-zinc-500 py-6 text-center">Carregando lista de amigos...</div>
+     </div>
+    </div>
+   </section>
+   <!-- TAB 5: IPTV CREDENTIALS (self only) -->
+   <section id="tabPanel-iptv" class="tab-panel hidden space-y-6">
+    <div class="pk-surface p-5 sm:p-6 space-y-5 max-w-3xl">
+     <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+      <div>
+       <h2 class="text-xl font-bold text-white flex items-center gap-2.5">
+        <i class="fas fa-satellite-dish text-sky-400"></i>
+        <span>Configuração Pessoal de IPTV</span>
+       </h2>
+       <p class="text-xs sm:text-sm text-zinc-400 mt-1">
+        Suas credenciais são salvas com segurança apenas na sua conta pessoal e aplicadas no catálogo e player.
+       </p>
+      </div>
+     </div>
+     <div id="iptvStatusBox" class="pk-card p-4 text-sm"></div>
+     <form id="iptvConfigForm" class="space-y-4">
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+       <div class="space-y-1.5">
+        <label for="iptvUsername" class="block text-xs font-bold uppercase tracking-wider text-zinc-400">Usuário Xtream / IPTV</label>
+        <input id="iptvUsername" type="text" autocomplete="off" class="pk-input" placeholder="Seu usuário IPTV">
+       </div>
+       <div class="space-y-1.5">
+        <label for="iptvPassword" class="block text-xs font-bold uppercase tracking-wider text-zinc-400">Senha IPTV</label>
+        <div class="relative">
+         <input id="iptvPassword" type="password" autocomplete="off" class="pk-input pr-10" placeholder="Sua senha IPTV">
+         <button type="button" id="toggleIptvPassBtn" class="absolute right-3 top-1/2 -translate-y-1/2 text-zinc-400 hover:text-white" aria-label="Mostrar senha">
+          <i class="far fa-eye"></i>
+         </button>
+        </div>
+       </div>
+      </div>
+      <div class="space-y-1.5">
+       <label for="iptvHost" class="block text-xs font-bold uppercase tracking-wider text-zinc-400">Servidor / Host (opcional)</label>
+       <input id="iptvHost" type="text" autocomplete="off" class="pk-input" placeholder="http://seuservidor.com:8080 (deixe em branco para usar o padrão)">
+      </div>
+      <label class="flex items-center gap-2.5 text-sm text-zinc-300 cursor-pointer select-none">
+       <input id="iptvAutoApply" type="checkbox" checked class="w-4 h-4 accent-red-600 rounded">
+       <span>Aplicar minhas credenciais automaticamente ao abrir filmes e canais</span>
+      </label>
+      <div class="flex flex-wrap items-center gap-3 pt-2">
+       <button type="submit" id="saveIptvBtn" class="pk-btn-primary">
+        <i class="fas fa-check"></i> Salvar Credenciais IPTV
+       </button>
+       <button type="button" id="clearIptvBtn" class="pk-btn-secondary text-red-300 hover:text-red-200">
+        <i class="fas fa-trash-alt"></i> Remover IPTV Salvo
+       </button>
+      </div>
+     </form>
+    </div>
+   </section>
+   <!-- TAB 6: ACCOUNT & SECURITY (self only) -->
+   <section id="tabPanel-account" class="tab-panel hidden space-y-6">
+    <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+     <form id="changePasswordForm" class="pk-surface p-5 sm:p-6 space-y-4">
+      <div class="flex items-center justify-between">
+       <h2 class="text-lg font-bold text-white flex items-center gap-2">
+        <i class="fas fa-key text-amber-400"></i>
+        <span>Alterar Senha</span>
+       </h2>
+       <span id="recoveryModeTag" class="hidden text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-500/30">
+        Recuperação de Senha Ativa
+       </span>
+      </div>
+      <div class="space-y-1.5">
+       <label for="newPasswordInput" class="block text-xs font-bold uppercase tracking-wider text-zinc-400">Nova Senha</label>
+       <input id="newPasswordInput" type="password" minlength="6" required class="pk-input" placeholder="Mínimo 6 caracteres">
+      </div>
+      <div class="space-y-1.5">
+       <label for="confirmPasswordInput" class="block text-xs font-bold uppercase tracking-wider text-zinc-400">Confirmar Nova Senha</label>
+       <input id="confirmPasswordInput" type="password" minlength="6" required class="pk-input" placeholder="Repita a nova senha">
+      </div>
+      <button type="submit" id="savePasswordBtn" class="pk-btn-primary w-full">
+       <i class="fas fa-lock"></i> Atualizar Senha
+      </button>
+     </form>
+     <div class="pk-surface p-5 sm:p-6 space-y-5 flex flex-col justify-between">
+      <div class="space-y-3">
+       <h2 class="text-lg font-bold text-white flex items-center gap-2">
+        <i class="fas fa-id-card text-sky-400"></i>
+        <span>Detalhes da Conta</span>
+       </h2>
+       <div class="pk-card p-4 space-y-2 text-xs sm:text-sm">
+        <div class="flex justify-between gap-2">
+         <span class="text-zinc-400">E-mail:</span>
+         <span id="accountEmailVal" class="font-semibold text-white truncate">—</span>
+        </div>
+        <div class="flex justify-between gap-2">
+         <span class="text-zinc-400">ID da Conta:</span>
+         <span id="accountUidVal" class="font-mono text-xs text-zinc-300 truncate">—</span>
+        </div>
+        <div class="flex justify-between gap-2">
+         <span class="text-zinc-400">Plano:</span>
+         <span id="accountPlanVal" class="font-bold text-amber-400">Gratuito</span>
+        </div>
+       </div>
+       <div class="flex flex-wrap gap-3 pt-1">
+        <a href="/login.html?view=profiles" class="pk-btn-secondary flex-1">
+         <i class="fas fa-users-cog"></i> Trocar Perfil
+        </a>
+        <button type="button" id="accountLogoutBtn" class="pk-btn-secondary flex-1 text-red-300">
+         <i class="fas fa-sign-out-alt"></i> Sair da Conta
+        </button>
+       </div>
+      </div>
+      <div class="border-t border-white/10 pt-4 space-y-2.5">
+       <div class="text-xs font-bold uppercase tracking-wider text-red-400">Zona de Risco</div>
+       <p class="text-xs text-zinc-400">
+        A exclusão apaga permanentemente seu perfil, amigos, salas criadas e progresso no PK FILMES.
+       </p>
+       <button type="button" id="deleteAccountBtn" class="w-full py-2.5 px-4 rounded-xl bg-red-950/50 hover:bg-red-900/60 border border-red-500/30 text-red-300 text-xs font-bold transition cursor-pointer">
+        <i class="fas fa-exclamation-triangle mr-1.5"></i> Excluir Minha Conta Permanentemente
+       </button>
+      </div>
+     </div>
+    </div>
+   </section>
+  </div>
+ </main>
+ <!-- Mobile Bottom Nav -->
+ <nav class="mobile-bottom-nav" aria-label="Navegação inferior mobile">
+  <a href="/index.html" class="mobile-nav-item">
+   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+    <path d="M3 10.5L12 3l9 7.5V20a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 20v-9.5z"/>
+    <line x1="9.5" y1="15.5" x2="14.5" y2="15.5"/>
+   </svg>
+   <span>Início</span>
+  </a>
+  <a href="/catalogo.html" class="mobile-nav-item">
+   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+    <rect x="7" y="5" width="13" height="15" rx="2.5"/>
+    <path d="M4 8.5v9A2.5 2.5 0 0 0 6.5 20H15"/>
+    <polygon points="12,10 16,12.5 12,15" fill="currentColor" stroke="none"/>
+   </svg>
+   <span>Catálogo</span>
+  </a>
+  <a href="/pesquisar.html" class="mobile-nav-item">
+   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+    <circle cx="11" cy="11" r="7"/>
+    <line x1="20" y1="20" x2="16.2" y2="16.2"/>
+   </svg>
+   <span>Buscar</span>
+  </a>
+  <a href="/perfil.html" class="mobile-nav-item active" id="mobileNavPerfilItem">
+   <div class="mobile-nav-avatar mobile-profile-avatar">PK</div>
+   <span>Perfil</span>
+  </a>
+ </nav>
+ <!-- Custom Modal Overlay -->
+ <div id="pkModalOverlay" class="hidden fixed inset-0 z-[2000] bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
+  <div class="w-full max-w-md pk-surface p-6 space-y-4 shadow-2xl">
+   <div class="flex items-start justify-between gap-3">
+    <h3 id="pkModalTitle" class="text-lg font-bold text-white">Confirmação</h3>
+    <button type="button" id="pkModalCloseBtn" class="text-zinc-400 hover:text-white p-1" aria-label="Fechar">
+     <i class="fas fa-times"></i>
+    </button>
+   </div>
+   <p id="pkModalMessage" class="text-sm text-zinc-300 leading-relaxed"></p>
+   <div id="pkModalInputWrap" class="hidden space-y-1.5">
+    <input id="pkModalInput" type="text" class="pk-input" autocomplete="off">
+   </div>
+   <div class="flex items-center justify-end gap-2.5 pt-2">
+    <button type="button" id="pkModalCancelBtn" class="pk-btn-secondary">Cancelar</button>
+    <button type="button" id="pkModalConfirmBtn" class="pk-btn-primary">Confirmar</button>
+   </div>
+  </div>
+ </div>
+ <!-- Toast Container -->
+ <div id="pkToastContainer" class="fixed bottom-20 md:bottom-6 right-4 z-[2100] flex flex-col gap-2 pointer-events-none"></div>
+ <script type="module" src="/perfilPage.js"></script>
+</body>
+</html>

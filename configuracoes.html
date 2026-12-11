@@ -1,0 +1,345 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Configurações - PK Filmes</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        :root {
+            --bg-color: #000000;
+            --sidebar-bg: #0a0a0a;
+            --accent-color: #6A5ACD;
+            --text-color: #ffffff;
+            --gray-text: #a3a3a3;
+            --transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            --sidebar-width: 70px;
+            --sidebar-expanded-width: 240px;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            font-family: 'Inter', sans-serif;
+            overflow-x: hidden;
+        }
+
+        /* SIDEBAR */
+        .sidebar {
+            width: var(--sidebar-width);
+            height: 100vh;
+            background-color: var(--sidebar-bg);
+            position: fixed;
+            left: 0;
+            top: 0;
+            display: flex;
+            flex-direction: column;
+            align-items: flex-start;
+            padding: 20px 0;
+            z-index: 1000;
+            border-right: 1px solid rgba(255, 255, 255, 0.05);
+            transition: var(--transition);
+            overflow: hidden;
+        }
+
+        .sidebar:hover, .sidebar.mobile-active { width: var(--sidebar-expanded-width); }
+        .sidebar:hover ~ .page-overlay { opacity: 1; pointer-events: auto; }
+
+        .sidebar-header { width: 100%; padding: 0 17px; margin-bottom: 40px; display: flex; align-items: center; }
+        .sidebar-logo { width: 35px; height: 35px; background: white; border-radius: 10px; display: flex; justify-content: center; align-items: center; color: black; font-weight: 800; font-size: 18px; text-decoration: none; flex-shrink: 0; }
+        .logo-text { margin-left: 15px; font-weight: 800; font-size: 18px; white-space: nowrap; opacity: 0; transition: var(--transition); color: white; }
+        .sidebar:hover .logo-text, .sidebar.mobile-active .logo-text { opacity: 1; }
+
+        .nav-icons { display: flex; flex-direction: column; gap: 15px; flex-grow: 1; width: 100%; }
+        .nav-item { color: var(--gray-text); text-decoration: none; display: flex; align-items: center; width: 100%; height: 50px; padding: 0 22px; transition: var(--transition); white-space: nowrap; border-left: 3px solid transparent; }
+        .nav-item i { font-size: 20px; width: 25px; text-align: center; flex-shrink: 0; }
+        .nav-item span { margin-left: 20px; font-size: 15px; font-weight: 500; opacity: 0; transition: var(--transition); }
+        .sidebar:hover .nav-item span, .sidebar.mobile-active .nav-item span { opacity: 1; }
+        .nav-item:hover, .nav-item.active { color: white; background: rgba(255, 255, 255, 0.1); }
+        .nav-item.active { color: var(--accent-color); border-left-color: var(--accent-color); }
+
+        .sidebar-footer { width: 100%; display: flex; flex-direction: column; gap: 10px; }
+        .profile-section { display: flex; align-items: center; padding: 10px 17px; width: 100%; text-decoration: none; color: white; }
+        .profile-pic { width: 35px; height: 35px; border-radius: 50%; object-fit: cover; border: 2px solid #ffffff33; flex-shrink: 0; }
+
+        .main-content {
+            margin-left: var(--sidebar-width);
+            padding: 40px 6%;
+            transition: var(--transition);
+        }
+
+        @media (max-width: 768px) {
+            .sidebar { transform: translateX(-100%); }
+            .sidebar.mobile-active { transform: translateX(0); width: var(--sidebar-expanded-width); }
+            .main-content { margin-left: 0; padding: 20px; }
+        }
+
+        /* TOGGLE SWITCH */
+        .switch {
+            position: relative;
+            display: inline-block;
+            width: 44px;
+            height: 24px;
+        }
+
+        .switch input { opacity: 0; width: 0; height: 0; }
+
+        .slider {
+            position: absolute;
+            cursor: pointer;
+            top: 0; left: 0; right: 0; bottom: 0;
+            background-color: #333;
+            transition: .4s;
+            border-radius: 24px;
+        }
+
+        .slider:before {
+            position: absolute;
+            content: "";
+            height: 18px; width: 18px;
+            left: 3px; bottom: 3px;
+            background-color: white;
+            transition: .4s;
+            border-radius: 50%;
+        }
+
+        input:checked + .slider { background-color: var(--accent-color); }
+        input:checked + .slider:before { transform: translateX(20px); }
+
+        /* CARDS */
+        .settings-card {
+            background: #0f0f0f;
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            border-radius: 16px;
+            padding: 24px;
+            margin-bottom: 24px;
+        }
+
+        .group-card {
+            background: linear-gradient(135deg, #1a1a1a 0%, #0f0f0f 100%);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 12px;
+            padding: 16px;
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            transition: 0.3s;
+            text-decoration: none;
+            color: white;
+        }
+        .group-card:hover { transform: translateY(-3px); border-color: var(--accent-color); background: rgba(106, 90, 205, 0.05); }
+
+        .whatsapp-icon {
+            width: 45px;
+            height: 45px;
+            background: #25D366;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 24px;
+            color: white;
+        }
+
+        .mobile-header {
+            display: none;
+            padding: 15px 20px;
+            background: #0a0a0a;
+            position: sticky;
+            top: 0;
+            z-index: 900;
+            border-bottom: 1px solid rgba(255,255,255,0.05);
+        }
+        @media (max-width: 768px) { .mobile-header { display: flex; justify-content: space-between; align-items: center; } }
+        
+        .page-overlay {
+            position: fixed;
+            inset: 0;
+            background: rgba(0,0,0,0.6);
+            backdrop-filter: blur(10px);
+            z-index: 950;
+            opacity: 0;
+            pointer-events: none;
+            transition: 0.3s;
+        }
+        body.sidebar-open .page-overlay { opacity: 1; pointer-events: auto; }
+    </style>
+</head>
+<body>
+    <div class="page-overlay" id="pageOverlay"></div>
+
+    <div class="mobile-header">
+        <div onclick="toggleSidebar()"><i class="fas fa-bars text-xl"></i></div>
+        <div class="font-bold">CONFIGURAÇÕES</div>
+        <div style="width: 20px;"></div>
+    </div>
+
+    <!-- SIDEBAR -->
+    <aside class="sidebar" id="sidebar">
+        <div class="sidebar-header">
+            <a href="index.html" class="sidebar-logo">PK</a>
+            <span class="logo-text">PK FILMES</span>
+        </div>
+        
+        <nav class="nav-icons">
+            <a href="index.html" class="nav-item"><i class="fas fa-home"></i><span>Início</span></a>
+            <a href="search.html" class="nav-item"><i class="fas fa-search"></i><span>Pesquisar</span></a>
+            <a href="catalogo.html" class="nav-item"><i class="fas fa-th-large"></i><span>Catálogo</span></a>
+            <a href="canais.html" class="nav-item"><i class="fas fa-broadcast-tower"></i><span>Ao Vivo</span></a>
+            <a href="cartaz.html" class="nav-item"><i class="fas fa-calendar-alt"></i><span>Agenda</span></a>
+        </nav>
+
+        <div class="sidebar-footer">
+            <a href="configuracoes.html" class="nav-item active"><i class="fas fa-cog"></i><span>Configurações</span></a>
+            <a href="perfil.html" class="profile-section">
+                <img src="https://urobotsy.com/storage/avatars/viloes-disney/c62fcfe1-a45b-48b5-9e1f-7e8ac6252c4f.png" class="profile-pic" alt="Perfil">
+                <span class="logo-text" style="margin-left: 15px; font-size: 14px;">Meu Perfil</span>
+            </a>
+        </div>
+    </aside>
+
+    <main class="main-content">
+        <h1 class="text-3xl font-extrabold mb-8">CONFIGURAÇÕES</h1>
+
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+            <!-- Reprodução Section -->
+            <div>
+                <h2 class="text-lg font-bold text-gray-400 mb-4 uppercase tracking-wider">Reprodução</h2>
+                <div class="settings-card">
+                    <div class="flex items-center justify-between mb-6">
+                        <div>
+                            <h3 class="font-bold text-lg">Pular Abertura Automático</h3>
+                            <p class="text-sm text-gray-500">Pular automaticamente os primeiros segundos em séries e filmes.</p>
+                        </div>
+                        <label class="switch">
+                            <input type="checkbox" id="autoSkipIntro">
+                            <span class="slider"></span>
+                        </label>
+                    </div>
+
+                    <button onclick="clearCache()" class="w-full py-3 bg-red-600/10 hover:bg-red-600/20 text-red-500 rounded-xl font-bold transition-all border border-red-600/20">
+                        <i class="fas fa-trash-alt mr-2"></i> LIMPAR CACHE DO APP
+                    </button>
+                </div>
+
+                <h2 class="text-lg font-bold text-gray-400 mb-4 uppercase tracking-wider">Conta</h2>
+                <div class="settings-card">
+                    <div class="flex items-center gap-4 mb-6">
+                        <img src="https://urobotsy.com/storage/avatars/viloes-disney/c62fcfe1-a45b-48b5-9e1f-7e8ac6252c4f.png" class="w-16 h-16 rounded-full object-cover border-2 border-accent-color">
+                        <div>
+                            <h3 class="font-bold text-xl">USÚARIO NÃO CRIADO</h3>
+                            <p class="text-sm text-gray-500">****</p>
+                        </div>
+                    </div>
+                    <a href="perfil.html" class="block w-full py-3 bg-white/5 hover:bg-white/10 text-white text-center rounded-xl font-bold transition-all border border-white/10">
+                        EDITAR PERFIL
+                    </a>
+                </div>
+            </div>
+
+            <!-- Suporte e Grupos Section -->
+            <div>
+                <h2 class="text-lg font-bold text-gray-400 mb-4 uppercase tracking-wider">Suporte e Comunidade</h2>
+                <div class="settings-card flex flex-col gap-4">
+                    
+                    <div class="mb-2">
+                        <h3 class="font-bold text-accent-color mb-3 flex items-center gap-2">
+                            <i class="fas fa-star"></i> PEDIDOS PAGOS
+                        </h3>
+                        <div class="p-4 bg-accent-color/10 border border-accent-color/20 rounded-xl">
+                            <p class="font-bold text-sm">Chamar No Número - Vendas e Suporte ou algum adm responsável</p>
+                        </div>
+                    </div>
+
+                    <div>
+                        <h3 class="text-sm font-bold text-gray-500 mb-3 uppercase">Grupo de Bate Papo</h3>
+                        <a href="https://chat.whatsapp.com/JQmg7JX6ZMCE81VycCVtV9?mode=ac_t" target="_blank" class="group-card">
+                            <div class="whatsapp-icon"><i class="fab fa-whatsapp"></i></div>
+                            <div>
+                                <h4 class="font-bold">PK - Chat Oficial</h4>
+                                <p class="text-xs text-gray-500">Converse com outros membros</p>
+                            </div>
+                        </a>
+                    </div>
+
+                    <div>
+                        <h3 class="text-sm font-bold text-gray-500 mb-3 uppercase">Alternativos para Pedidos</h3>
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                            <a href="https://chat.whatsapp.com/LG8ZPekuM751OnVsHo3ydb?mode=ac_t" target="_blank" class="group-card">
+                                <div class="whatsapp-icon" style="background: #e67e22;"><i class="fab fa-whatsapp"></i></div>
+                                <div>
+                                    <h4 class="font-bold text-sm">🦊 PK - Rave 2°</h4>
+                                    <p class="text-[10px] text-gray-500">Faça seus pedidos</p>
+                                </div>
+                            </a>
+                            <a href="https://chat.whatsapp.com/IVG9127tV0wGjox36wslGB?mode=ac_t" target="_blank" class="group-card">
+                                <div class="whatsapp-icon" style="background: #9b59b6;"><i class="fab fa-whatsapp"></i></div>
+                                <div>
+                                    <h4 class="font-bold text-sm">💜 PK - Rave 3°</h4>
+                                    <p class="text-[10px] text-gray-500">Pedidos e Novidades</p>
+                                </div>
+                            </a>
+                        </div>
+                    </div>
+
+                    <div>
+                        <h3 class="text-sm font-bold text-gray-500 mb-3 uppercase">Suporte Técnico</h3>
+                        <a href="https://chat.whatsapp.com/KwaOX0j9nlgEI6monYpLxW?mode=ac_t" target="_blank" class="group-card">
+                            <div class="whatsapp-icon" style="background: #3498db;"><i class="fab fa-whatsapp"></i></div>
+                            <div>
+                                <h4 class="font-bold">Grupo de Suporte</h4>
+                                <p class="text-xs text-gray-500">Dúvidas e problemas técnicos</p>
+                            </div>
+                        </a>
+                    </div>
+                </div>
+
+                <div class="text-center text-gray-600 text-xs mt-4">
+                    <p>Versão do App: 4.2.0 Build 2026</p>
+                    <p class="mt-1">PK FILMES 2026, TODOS OS DIREITOS RESERVADOS, NETPED COMPANY</p>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <script>
+        // Init Settings
+        const autoSkipCheck = document.getElementById('autoSkipIntro');
+        
+        // Load initial state
+        const savedAutoSkip = localStorage.getItem('autoSkipIntro');
+        // Se for null (primeira vez), deixar desativado (false)
+        if (savedAutoSkip === null) {
+            autoSkipCheck.checked = false;
+        } else {
+            autoSkipCheck.checked = savedAutoSkip === 'true';
+        }
+
+        // Save on change
+        autoSkipCheck.addEventListener('change', (e) => {
+            localStorage.setItem('autoSkipIntro', e.target.checked);
+        });
+
+        function toggleSidebar() {
+            const sidebar = document.getElementById('sidebar');
+            sidebar.classList.toggle('mobile-active');
+            document.body.classList.toggle('sidebar-open');
+        }
+
+        document.getElementById('pageOverlay').onclick = () => {
+            document.getElementById('sidebar').classList.remove('mobile-active');
+            document.body.classList.remove('sidebar-open');
+        };
+
+        function clearCache() {
+            if(confirm("Tem certeza que deseja limpar o cache? Isso irá redefinir suas configurações e histórico.")) {
+                localStorage.clear();
+                alert("Cache limpo com sucesso! Recarregando...");
+                window.location.reload();
+            }
+        }
+    </script>
+</body>
+</html>

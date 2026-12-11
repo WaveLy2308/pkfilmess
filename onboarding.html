@@ -1,0 +1,410 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Criação de Sites pelo Celular com IA - Curso Completo</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        body {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            background-color: #030014;
+        }
+        .glow-button {
+            box-shadow: 0 0 20px rgba(139, 92, 246, 0.4);
+            transition: all 0.3s ease;
+        }
+        .glow-button:hover {
+            box-shadow: 0 0 35px rgba(236, 72, 153, 0.6);
+            transform: translateY(-2px);
+        }
+        .bento-card {
+            background: rgba(255, 255, 255, 0.02);
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            backdrop-filter: blur(12px);
+            transition: all 0.3s ease;
+        }
+        .bento-card:hover {
+            border-color: rgba(139, 92, 246, 0.3);
+            background: rgba(255, 255, 255, 0.04);
+            transform: translateY(-2px);
+        }
+    </style>
+</head>
+<body class="text-slate-100 min-h-screen selection:bg-purple-500 selection:text-white overflow-x-hidden">
+
+    <!-- Background Decoration Grid -->
+    <div class="absolute inset-0 -z-10 h-full w-full bg-[#030014]" style="background-image: radial-gradient(rgba(124, 58, 237, 0.1) 1px, transparent 1px); background-size: 24px 24px;"></div>
+    
+    <!-- Giant Purple Aura in Background -->
+    <div class="absolute top-0 left-1/2 -translate-x-1/2 -z-10 w-[600px] h-[600px] bg-purple-600/10 rounded-full blur-[160px] pointer-events-none"></div>
+    <div class="absolute top-[800px] right-0 -z-10 w-[400px] h-[400px] bg-pink-600/5 rounded-full blur-[140px] pointer-events-none"></div>
+
+    <!-- Navigation Header -->
+    <header class="w-full max-w-6xl mx-auto px-4 py-6 flex items-center justify-between border-b border-white/5">
+        <a href="index.html" class="flex items-center gap-2 text-white font-extrabold text-lg tracking-wider hover:opacity-80 transition">
+            <i class="fas fa-play-circle text-purple-500 text-2xl"></i>
+            <span>PK FILMES <span class="text-xs bg-purple-500/30 text-purple-200 border border-purple-500/40 font-black px-2.5 py-0.5 rounded-full uppercase ml-1"><i class="fas fa-check-circle text-emerald-400 mr-1"></i>Curso Oficial</span></span>
+        </a>
+        <a href="index.html" class="text-xs md:text-sm font-semibold text-slate-400 hover:text-white flex items-center gap-1.5 transition">
+            <i class="fas fa-arrow-left"></i> Voltar para o Site
+        </a>
+    </header>
+
+    <!-- Main Content Hero Section -->
+    <main class="w-full max-w-5xl mx-auto px-4 py-12 md:py-20 space-y-20">
+        
+        <!-- Hero Title & Urgency -->
+        <div class="text-center space-y-6 max-w-3xl mx-auto">
+            <div class="inline-flex items-center gap-2 bg-gradient-to-r from-purple-500/20 to-pink-500/20 border border-purple-500/40 px-4 py-1.5 rounded-full text-[11px] md:text-xs font-black text-purple-200 uppercase tracking-widest animate-pulse shadow-lg">
+                <i class="fas fa-check-circle text-emerald-400"></i> CURSO OFICIAL PK FILMES ACADEMY
+            </div>
+            
+            <h1 class="text-3xl md:text-5xl font-black text-white leading-tight">
+                Aprenda a criar <span class="bg-gradient-to-r from-purple-400 via-pink-400 to-rose-400 bg-clip-text text-transparent">seu próprio site de filmes</span> usando apenas o Celular! 🚀
+            </h1>
+            
+            <p class="text-slate-300 text-sm md:text-base leading-relaxed max-w-2xl mx-auto font-medium">
+                <strong>Aprendizado 100% Garantido!</strong> Receba o projeto pronto com <strong>+2.000 Filmes, Watch Party ao Vivo e Sistema VIP</strong>. Aprenda o passo a passo exato para personalizar e publicar tudo usando <strong>IA Gratuita no seu Celular</strong> — sem computador e sem saber programar!
+            </p>
+
+            <!-- Urgent Promotion Header Block -->
+            <div class="bg-gradient-to-r from-purple-950/40 via-slate-900/40 to-pink-950/40 border border-purple-500/20 rounded-2xl p-4 max-w-lg mx-auto flex flex-col md:flex-row items-center justify-between gap-4">
+                <div class="text-left">
+                    <span class="text-[10px] uppercase font-bold text-slate-400 tracking-wider">Oferta de Lançamento</span>
+                    <div class="flex items-baseline gap-2 mt-0.5">
+                        <span class="text-xs text-slate-500 line-through">R$ 130</span>
+                        <span class="text-2xl font-extrabold text-emerald-400">R$ 50</span>
+                    </div>
+                </div>
+                <!-- Countdown Ticker Container -->
+                <div class="flex items-center gap-2 bg-black/40 border border-white/5 rounded-xl px-3 py-2">
+                    <div class="text-center min-w-[32px]">
+                        <span id="hoursVal" class="block text-sm font-extrabold text-rose-400">23</span>
+                        <span class="text-[8px] uppercase text-slate-500">Horas</span>
+                    </div>
+                    <span class="text-slate-600">:</span>
+                    <div class="text-center min-w-[32px]">
+                        <span id="minsVal" class="block text-sm font-extrabold text-rose-400">59</span>
+                        <span class="text-[8px] uppercase text-slate-500">Minutos</span>
+                    </div>
+                    <span class="text-slate-600">:</span>
+                    <div class="text-center min-w-[32px]">
+                        <span id="secsVal" class="block text-sm font-extrabold text-rose-400">59</span>
+                        <span class="text-[8px] uppercase text-slate-500">Segundos</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Main Pulsing CTA Button -->
+            <div class="pt-4">
+                <a href="https://pay.kiwify.com.br/6IRFz4L" target="_blank" rel="noopener noreferrer" class="glow-button inline-flex items-center justify-center gap-3 px-8 py-4 bg-gradient-to-r from-purple-600 to-pink-600 text-white font-extrabold text-sm md:text-base rounded-2xl tracking-wider uppercase">
+                    <i class="fab fa-apple-pay text-lg"></i> Quero Aprender Pelo Celular Por R$ 50 <i class="fas fa-arrow-right"></i>
+                </a>
+                <p class="text-[11px] text-slate-400 mt-2.5">
+                    <i class="fas fa-lock text-purple-400 mr-1"></i> Pagamento 100% Seguro via Kiwify • Acesso imediato
+                </p>
+            </div>
+        </div>
+
+        <!-- Bento Grid: What You Will Learn -->
+        <div class="space-y-8">
+            <div class="text-center max-w-xl mx-auto space-y-2">
+                <h2 class="text-xl md:text-2xl font-extrabold text-white">Conteúdo do Treinamento</h2>
+                <p class="text-xs md:text-sm text-slate-400">Tudo o que você precisa saber para se tornar um mestre da criação de sites pelo celular.</p>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                <!-- Card 1 -->
+                <div class="bento-card rounded-2xl p-6 space-y-4">
+                    <div class="w-10 h-10 rounded-xl bg-purple-500/10 border border-purple-500/20 flex items-center justify-center text-purple-400">
+                        <i class="fas fa-mobile-alt text-lg"></i>
+                    </div>
+                    <h3 class="font-bold text-sm md:text-base text-white">Criação 100% Mobile</h3>
+                    <p class="text-slate-400 text-xs leading-relaxed">
+                        Esqueça computadores caros. Você aprenderá a estruturar, editar, testar e publicar sites de altíssima qualidade utilizando apenas o navegador do seu celular de forma descomplicada.
+                    </p>
+                </div>
+
+                <!-- Card 2 -->
+                <div class="bento-card rounded-2xl p-6 space-y-4">
+                    <div class="w-10 h-10 rounded-xl bg-pink-500/10 border border-pink-500/20 flex items-center justify-center text-pink-400">
+                        <i class="fas fa-robot text-lg"></i>
+                    </div>
+                    <h3 class="font-bold text-sm md:text-base text-white">Inteligência Artificial Grátis</h3>
+                    <p class="text-slate-400 text-xs leading-relaxed">
+                        Aprenda a usar ferramentas de inteligência artificial gratuitas como assistentes pessoais para gerar designs, criar o código HTML, CSS, JavaScript e corrigir qualquer bug instantaneamente.
+                    </p>
+                </div>
+
+                <!-- Card 3 -->
+                <div class="bento-card rounded-2xl p-6 space-y-4">
+                    <div class="w-10 h-10 rounded-xl bg-indigo-500/10 border border-indigo-500/20 flex items-center justify-center text-indigo-400">
+                        <i class="fas fa-users text-lg"></i>
+                    </div>
+                    <h3 class="font-bold text-sm md:text-base text-white">Sistemas em Tempo Real</h3>
+                    <p class="text-slate-400 text-xs leading-relaxed">
+                        Implemente as funcionalidades avançadas deste site: salas de <strong>Watch Party</strong> sincronizadas para assistir filmes com amigos, sistema inteligente para <strong>Continuar Assistindo</strong> e chat dinâmico.
+                    </p>
+                </div>
+
+                <!-- Card 4 -->
+                <div class="bento-card rounded-2xl p-6 space-y-4">
+                    <div class="w-10 h-10 rounded-xl bg-rose-500/10 border border-rose-500/20 flex items-center justify-center text-rose-400">
+                        <i class="fas fa-palette text-lg"></i>
+                    </div>
+                    <h3 class="font-bold text-sm md:text-base text-white">Segredos de Design (UIs)</h3>
+                    <p class="text-slate-400 text-xs leading-relaxed">
+                        Descubra onde os grandes web designers buscam referências estéticas e como reproduzir interfaces de tirar o fôlego usando estilos fluidos, modernos e compatíveis com dispositivos móveis.
+                    </p>
+                </div>
+
+                <!-- Card 5 -->
+                <div class="bento-card rounded-2xl p-6 space-y-4">
+                    <div class="w-10 h-10 rounded-xl bg-emerald-500/10 border border-emerald-500/20 flex items-center justify-center text-emerald-400">
+                        <i class="fas fa-cloud-upload-alt text-lg"></i>
+                    </div>
+                    <h3 class="font-bold text-sm md:text-base text-white">Como Lançar Online</h3>
+                    <p class="text-slate-400 text-xs leading-relaxed">
+                        Aprenda a hospedar seu site de forma 100% gratuita na nuvem com certificado de segurança SSL, domínio personalizado e servidores de alta performance que aguentam milhares de acessos.
+                    </p>
+                </div>
+
+                <!-- Card 6 -->
+                <div class="bento-card rounded-2xl p-6 space-y-4">
+                    <div class="w-10 h-10 rounded-xl bg-amber-500/10 border border-amber-500/20 flex items-center justify-center text-amber-400">
+                        <i class="fas fa-bullhorn text-lg"></i>
+                    </div>
+                    <h3 class="font-bold text-sm md:text-base text-white">Atrair Usuários (Tráfego)</h3>
+                    <p class="text-slate-400 text-xs leading-relaxed">
+                        Aprenda técnicas de otimização (SEO) e tráfego orgânico para fazer as pessoas encontrarem seu site no Google, redes sociais e gerarem milhares de visitas diárias de forma gratuita.
+                    </p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Aesthetic Interactive Showcase of PK FILMES Features -->
+        <div class="bento-card border border-purple-500/20 rounded-3xl p-6 md:p-10 flex flex-col lg:flex-row items-center gap-10 overflow-hidden relative">
+            <div class="absolute top-0 right-0 w-80 h-80 bg-purple-500/5 rounded-full blur-3xl pointer-events-none"></div>
+            
+            <div class="space-y-6 flex-1">
+                <div class="inline-flex items-center gap-1.5 bg-purple-500/10 text-purple-300 border border-purple-500/20 rounded-lg px-3 py-1 text-[10px] font-bold uppercase tracking-wider">
+                    <i class="fas fa-magic"></i> Projeto Prático Real
+                </div>
+                <h3 class="text-xl md:text-3xl font-black text-white">Crie Plataformas Iguais a Esta!</h3>
+                <p class="text-slate-300 text-xs md:text-sm leading-relaxed">
+                    Durante o curso, você verá como cada engrenagem do site **PK FILMES** foi encaixada: o banco de dados Firebase Realtime, a autenticação de contas, o sistema de amizades, as salas de cinema sincronizadas e a organização do catálogo. 
+                </p>
+                
+                <div class="space-y-3.5">
+                    <div class="flex items-center gap-2.5 text-xs text-slate-300">
+                        <i class="fas fa-check-circle text-emerald-400 text-sm"></i>
+                        <span>Interface Premium em Modo Escuro</span>
+                    </div>
+                    <div class="flex items-center gap-2.5 text-xs text-slate-300">
+                        <i class="fas fa-check-circle text-emerald-400 text-sm"></i>
+                        <span>Watch Party com Controle de Play/Pause Sincronizado</span>
+                    </div>
+                    <div class="flex items-center gap-2.5 text-xs text-slate-300">
+                        <i class="fas fa-check-circle text-emerald-400 text-sm"></i>
+                        <span>Salvamento de Histórico para Continuar de Onde Parou</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Movie posters showcase block -->
+            <div class="flex-1 w-full max-w-md bg-slate-950/80 border border-white/5 rounded-2xl p-4 shadow-2xl relative overflow-hidden">
+                <div class="flex items-center justify-between border-b border-white/5 pb-3 mb-4">
+                    <div class="flex items-center gap-2">
+                        <span class="w-3 h-3 rounded-full bg-rose-500"></span>
+                        <span class="w-3 h-3 rounded-full bg-amber-500"></span>
+                        <span class="w-3 h-3 rounded-full bg-emerald-500"></span>
+                    </div>
+                    <span class="text-[9px] text-slate-500 uppercase font-mono">pkparty_room_preview</span>
+                </div>
+                
+                <!-- Room Card Mock -->
+                <div class="bg-gradient-to-r from-purple-950/50 to-slate-900 border border-purple-500/20 rounded-xl p-3 flex items-center gap-3">
+                    <div class="relative w-16 h-20 rounded-lg overflow-hidden bg-slate-800 flex-shrink-0">
+                        <div class="absolute inset-0 bg-gradient-to-t from-black via-transparent to-transparent flex items-end p-1">
+                            <span class="text-[7px] bg-purple-600 text-white font-extrabold px-1 rounded">SÉRIE</span>
+                        </div>
+                        <img src="https://images.unsplash.com/photo-1536440136628-849c177e76a1?auto=format&fit=crop&w=150&q=80" class="w-full h-full object-cover">
+                    </div>
+                    <div class="min-w-0 flex-1 space-y-1">
+                        <h4 class="text-xs font-black text-white truncate">Sala Especial de Maratona</h4>
+                        <p class="text-[10px] text-slate-400">Assistindo: Stranger Things 🍿</p>
+                        <div class="flex items-center gap-2 pt-1">
+                            <span class="text-[8px] bg-purple-500/20 text-purple-300 px-1.5 py-0.5 rounded font-semibold"><i class="fas fa-circle text-[6px] text-emerald-400 mr-1 animate-pulse"></i> 12 Online</span>
+                            <span class="text-[8px] bg-white/5 text-slate-400 px-1.5 py-0.5 rounded">Código: WP7B8</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Chat Box Simulation inside the course showcase -->
+                <div class="mt-4 space-y-2 bg-black/40 rounded-xl p-3 border border-white/5 max-h-[110px] overflow-hidden">
+                    <div class="flex items-start gap-2">
+                        <div class="w-5 h-5 rounded-full bg-purple-600 flex items-center justify-center text-[8px] font-bold text-white">G</div>
+                        <div class="flex-1 min-w-0">
+                            <span class="text-[9px] font-bold text-slate-300 block">Grazy_S</span>
+                            <span class="text-[10px] text-slate-400">Nossa, a qualidade está fantástica! 🎬</span>
+                        </div>
+                    </div>
+                    <div class="flex items-start gap-2">
+                        <div class="w-5 h-5 rounded-full bg-pink-600 flex items-center justify-center text-[8px] font-bold text-white">P</div>
+                        <div class="flex-1 min-w-0">
+                            <span class="text-[9px] font-bold text-slate-300 block">Pedro_PK</span>
+                            <span class="text-[10px] text-purple-300">O play sintonizou certinho aqui no meu celular! 😍</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Guarantee Section & Final Offer -->
+        <div class="border-t border-white/5 pt-16 flex flex-col md:flex-row items-center justify-between gap-12">
+            <!-- Guarantee text and badge -->
+            <div class="flex items-start gap-5 max-w-xl">
+                <div class="w-16 h-16 rounded-2xl bg-emerald-500/10 border border-emerald-500/20 flex items-center justify-center flex-shrink-0 text-emerald-400">
+                    <i class="fas fa-shield-alt text-3xl"></i>
+                </div>
+                <div class="space-y-2">
+                    <h3 class="text-lg md:text-xl font-extrabold text-white">Garantia Incondicional de 7 Dias</h3>
+                    <p class="text-slate-400 text-xs md:text-sm leading-relaxed">
+                        Experimente o curso sem riscos. Se em até 7 dias você achar que o conteúdo não é para você, basta solicitar o reembolso na plataforma de pagamento que devolvemos **100% do seu dinheiro de forma imediata**, sem qualquer complicação.
+                    </p>
+                </div>
+            </div>
+
+            <!-- Small Purchase Action Box -->
+            <div class="bg-gradient-to-br from-[#110e2e] to-[#0a081a] border border-purple-500/30 rounded-3xl p-6 w-full max-w-sm text-center space-y-6 shadow-2xl relative overflow-hidden">
+                <div class="absolute -top-12 -right-12 w-28 h-28 bg-pink-500/10 rounded-full blur-2xl"></div>
+                
+                <div class="space-y-1">
+                    <span class="text-[9px] font-bold tracking-wider text-pink-400 uppercase bg-pink-500/10 px-2.5 py-0.5 rounded-full">Aproveite HOJE</span>
+                    <h4 class="text-white font-extrabold text-sm md:text-base">Preço Promocional de Lançamento</h4>
+                </div>
+
+                <div class="space-y-1">
+                    <div class="flex justify-center items-baseline gap-2">
+                        <span class="text-xs text-slate-500 line-through">R$ 130</span>
+                        <span class="text-3xl font-extrabold text-emerald-400">R$ 50</span>
+                    </div>
+                    <p class="text-[10px] text-rose-400 font-bold animate-pulse">
+                        <i class="fas fa-hourglass-half mr-1"></i> O preço volta ao normal em 1 dia!
+                    </p>
+                </div>
+
+                <a href="https://pay.kiwify.com.br/6IRFz4L" target="_blank" rel="noopener noreferrer" class="glow-button w-full py-3.5 bg-gradient-to-r from-purple-600 to-pink-600 text-white font-extrabold text-xs md:text-sm rounded-xl tracking-wider uppercase inline-flex items-center justify-center gap-2">
+                    <i class="fas fa-shopping-cart"></i> Garantir Minha Vaga por R$ 50
+                </a>
+                
+                <div class="flex items-center justify-center gap-4 text-[10px] text-slate-500">
+                    <span><i class="fas fa-shield-alt text-emerald-400 mr-1"></i> Compra Segura</span>
+                    <span><i class="fas fa-check-circle text-purple-400 mr-1"></i> Acesso Vitalício</span>
+                </div>
+            </div>
+        </div>
+        
+    </main>
+
+    <!-- Footer -->
+    <footer class="w-full max-w-6xl mx-auto px-4 py-8 border-t border-white/5 mt-12 text-center text-slate-500 text-xs space-y-2">
+        <p>&copy; 2026 PK FILMES Academy. Todos os direitos reservados.</p>
+        <p class="max-w-2xl mx-auto leading-relaxed">
+            Este site não é afiliado ou endossado pelo Facebook, Google ou qualquer outra rede social. O acesso à internet e um celular smartphone atualizado são os únicos pré-requisitos para a aplicação das técnicas explicadas.
+        </p>
+    </footer>
+
+    <!-- Countdown Javascript Timer Logic -->
+    <script>
+        function initializeCountdown() {
+            // Obter ou definir a data limite no localStorage para simular "válida por apenas mais 1 dia" de forma consistente
+            let targetTime = localStorage.getItem('coursePromoTargetTime');
+            if (!targetTime) {
+                // Definir 23 horas, 59 minutos e 59 segundos a partir de agora
+                targetTime = Date.now() + (23 * 3600 + 59 * 60 + 59) * 1000;
+                localStorage.setItem('coursePromoTargetTime', targetTime);
+            } else {
+                targetTime = parseInt(targetTime, 10);
+                // Se o tempo já expirou, vamos reiniciar para manter a urgência ativa para cada novo usuário
+                if (targetTime < Date.now()) {
+                    targetTime = Date.now() + (23 * 3600 + 59 * 60 + 59) * 1000;
+                    localStorage.setItem('coursePromoTargetTime', targetTime);
+                }
+            }
+
+            const hoursEl = document.getElementById('hoursVal');
+            const minsEl = document.getElementById('minsVal');
+            const secsEl = document.getElementById('secsVal');
+
+            function updateTimer() {
+                const now = Date.now();
+                const difference = targetTime - now;
+
+                if (difference <= 0) {
+                    // Reiniciar para manter a urgência rodando
+                    const newTarget = Date.now() + (23 * 3600 + 59 * 60 + 59) * 1000;
+                    localStorage.setItem('coursePromoTargetTime', newTarget);
+                    return;
+                }
+
+                const hours = Math.floor(difference / (1000 * 60 * 60));
+                const mins = Math.floor((difference % (1000 * 60 * 60)) / (1000 * 60));
+                const secs = Math.floor((difference % (1000 * 60)) / 1000);
+
+                if (hoursEl) hoursEl.textContent = String(hours).padStart(2, '0');
+                if (minsEl) minsEl.textContent = String(mins).padStart(2, '0');
+                if (secsEl) secsEl.textContent = String(secs).padStart(2, '0');
+            }
+
+            updateTimer();
+            setInterval(updateTimer, 1000);
+        }
+
+        initializeCountdown();
+    </script>
+
+    <!-- Supabase Analytics for Course Views & Clicks -->
+    <script type="module">
+        import { supabase } from './supabaseClient.js';
+
+        const srcParam = new URLSearchParams(window.location.search).get('src') || 'direto';
+        let hasTrackedView = false;
+
+        async function recordPageView() {
+            if (hasTrackedView) return;
+            hasTrackedView = true;
+            try {
+                await supabase.rpc('track_course_event', {
+                    p_event_type: 'view',
+                    p_referrer: srcParam
+                });
+            } catch (err) {
+                console.warn('Erro ao registrar visualização no Supabase:', err);
+            }
+        }
+
+        supabase.auth.getSession().finally(() => {
+            recordPageView();
+        });
+
+        setTimeout(() => {
+            recordPageView();
+        }, 1000);
+
+        document.querySelectorAll('a[href*="kiwify.com.br"]').forEach((link) => {
+            link.addEventListener('click', () => {
+                supabase.rpc('track_course_event', {
+                    p_event_type: 'click',
+                    p_referrer: srcParam
+                }).catch((err) => {
+                    console.warn('Erro ao registrar clique no Supabase:', err);
+                });
+            });
+        });
+    </script>
+</body>
+</html>

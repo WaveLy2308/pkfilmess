@@ -1,0 +1,77 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "framework": "vite",
+  "buildCommand": "npm run build",
+  "outputDirectory": "dist",
+  "installCommand": "npm install",
+  "trailingSlash": false,
+  "functions": {
+    "api/stream-video.ts": {
+      "maxDuration": 60,
+      "supportsCancellation": true
+    },
+    "api/index.ts": {
+      "maxDuration": 30
+    },
+    "api/redemuvi.js": {
+      "maxDuration": 30
+    }
+  },
+  "headers": [
+    {
+      "source": "/assets/(.*-[A-Za-z0-9_-]{8}\\.(?:js|css|woff2))$",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=31536000, immutable"
+        }
+      ]
+    },
+    {
+      "source": "/(.*)",
+      "headers": [
+        {
+          "key": "X-Content-Type-Options",
+          "value": "nosniff"
+        },
+        {
+          "key": "Referrer-Policy",
+          "value": "strict-origin-when-cross-origin"
+        }
+      ]
+    }
+  ],
+  "rewrites": [
+    { "source": "/api/stream-video", "destination": "/api/stream-video" },
+    { "source": "/api/redemuvi", "destination": "/api/redemuvi" },
+    { "source": "/api/index", "destination": "/api/index" },
+    { "source": "/api/(.*)", "destination": "/api/index?__pk_route=/api/$1" },
+    { "source": "/play/(.*)", "destination": "/api/index?__pk_route=/play/$1" },
+    { "source": "/rave", "destination": "/api/index" },
+    { "source": "/rave.html", "destination": "/api/index" },
+    { "source": "/canais", "destination": "/api/index" },
+    { "source": "/canais.html", "destination": "/api/index" },
+    { "source": "/scraper", "destination": "/api/index" },
+    { "source": "/scraper.html", "destination": "/api/index" },
+    { "source": "/index", "destination": "/index.html" },
+    { "source": "/pkparty", "destination": "/pkparty.html" },
+    { "source": "/amigos", "destination": "/amigos.html" },
+    { "source": "/vip", "destination": "/vip.html" },
+    { "source": "/perfil", "destination": "/perfil.html" },
+    { "source": "/profile/:slug", "destination": "/perfil.html" },
+    { "source": "/infantil", "destination": "/infantil.html" },
+    { "source": "/tv", "destination": "/tv.html" },
+    { "source": "/catalogo", "destination": "/catalogo.html" },
+    { "source": "/player", "destination": "/player.html" },
+    { "source": "/pesquisar", "destination": "/pesquisar.html" },
+    { "source": "/search", "destination": "/pesquisar.html" },
+    { "source": "/detalhes", "destination": "/detalhes.html" },
+    { "source": "/login", "destination": "/login.html" },
+    { "source": "/onboarding", "destination": "/onboarding.html" },
+    { "source": "/voice", "destination": "/voice.html" },
+    { "source": "/curso", "destination": "/curso.html" },
+    { "source": "/sitegrazy", "destination": "/sitegrazy.html" },
+    { "source": "/admin", "destination": "/admin.html" },
+    { "source": "/test", "destination": "/test.html" }
+  ]
+}
